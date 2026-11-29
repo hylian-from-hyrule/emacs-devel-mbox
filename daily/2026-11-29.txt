@@ -1,0 +1,1540 @@
+emacs-devel messages from 2026-11-28T18:15:00+01:00 to 2026-11-29T18:15:00+01:00
+
+================================================================================
+Date: 2026-11-28T19:06:29+01:00
+From: arthur miller <arthur.miller@live.com>
+Subject: Sv: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+In-Reply-To: <86jylxbejr.fsf@gnu.org>
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+
+Sorry, I just saw this.
+
+Patch 1 is about text properties, in Fprevious_char_property_change; if
+LIMIT < point-min (for example after narrowing), the function will
+signal error.
+
+LIMIT could be 1, and point-min 3, the search would see that 3 > 1 try
+to read position 2 and signal (args-out-of-range 2).
+
+Also, there is no check for LIMIT, so the user can pass a negative
+number too.
+
+The loop reads it with XFIXNAT, which assumes a nonnegative integer:
+
+  if (XFIXNAT (position) <= XFIXNAT (limit))
+    {
+      position = limit;
+      break;
+    }
+
+With negative number for LIMIT, the behaviour becomes different whether
+it is an optimized or debug build. Negative LIMIT is garbage so you get
+a garbage result: (error "Odd length text property list") or something
+else since compiler can do whatever it wants with UB. In debug build it
+is better, it gives the right result when change is found,
+args-out-of-range otherwise. Easiest solution is to just set LIMIT to
+point-min, earliest as possible.
+
+Fix is to set LIMIT to point-min, i.e. this:
+
+
+      if (NILP (limit))
+	XSETFASTINT (limit, BEGV);
+      else
+	CHECK_FIXNUM_COERCE_MARKER (limit);
+
+has to become:
+
+      if (NILP (limit))
+	XSETFASTINT (limit, BEGV);
+      else
+	{
+	  CHECK_FIXNUM_COERCE_MARKER (limit);
+	  /* Ensure LIMIT is capped at point-min.  */
+	  if (XFIXNUM (limit) < BEGV)
+	    XSETFASTINT (limit, BEGV);
+	}
+
+Once you have that, than in the block below this becomes dead code:
+
+	  if (XFIXNUM (position) < BEGV)
+	    XSETFASTINT (position, BEGV);
+
+and can just be removed. In:
+
+To be frank, I am not sure how or why one would rewrite that in a
+different way. I think it is just the natural way of writing that in you
+C code, so I think the llm couldn't write it differently, and couldn't
+claim it the copyright.
+
+Even if there would be some legal way for a company to claim some sort
+of copyright for a patch like that, it is still GPLv3 license on the
+original source that was input into the llm, so what would be the
+problem, whomever wrote the llm, still has to release the source code
+for patch, since it is a derived work from GNU Emacs, so it has to be
+GPLv3 also, and thus you are allow to look at it? Isn't it, or am I
+wrong about it? Also, llms are software, code generatos, like compilers,
+not legal entities, aren't they? Isn't copyright applicable only to
+legal entities? However, considering how much LLMs already are used in
+industry and public services, I have hard time to believe and
+llm-service provider will suddenly start to claim IP ownership of the
+code and analytical knowledge produced by LLM fed with the original
+source. IDK, I have started using LLMs just recently, so I am curious
+myself, I hope you have access to some FSF lawyer who can look at it.
+
+I see from the mail conversation you didn't even want to look at it; I
+didn't thought it would be such a big deal TBH, I appologize for that.
+I do understand if you don't want thousands of sloc of slope in, that is
+a completely different question and completely understandable. I think
+both should be addressed.
+
+Patch 4 is about transpose-intervals in editfns.c. It segfaults Emacs:
+
+(with-temp-buffer
+  (insert "abcdef")
+  (put-text-property 4 6 'some-prop 1)
+  (transpose-regions 4 5 5 6))   ; swap "d" and "e" => segfault
+
+The problem is in text with properties. transpose-regions saves the root
+of the interval tree in cur_intv. The first copy_intervals can rebalance
+the tree so another becomes the root. However, when called again it
+still uses the old root pointer which is now a node further down and
+positions computations can become completely wrong with a segfault as
+result when a wrong position is accessed.
+
+The fix is to not use cur_intv (the one computed at the beginning), but
+to recompute the root when needed:
+
+  tmp_interval1 = copy_intervals (buffer_intervals (current_buffer),
+				  start1, len1);
+  tmp_interval2 = copy_intervals (buffer_intervals (current_buffer),
+				  start2, len2);
+
+  ....
+
+  tmp_interval_mid = copy_intervals (buffer_intervals (current_buffer) ...
+
+And since cur_intv is not longer used, it can be just removed from both
+the declaration and it's computation at the beginning of the function.
+
+Patch 5 is also about a crash (sigabrt), also in editfns.c, in
+replace-region-contents, if SOURCE is a vector with reversed bounds. The
+corrected bounds were only kept in local variables, but replace_range
+used old ones from the passed in vector. The patch creates a new vector
+with the corrected bounds and passes that on, so the caller's vector is
+left untouched. After line 2020:
+
+      /* replace_range needs the bounds as fixnums, in order.  */
+      source = CALLN (Fvector, AREF (source, 0), sbeg, send);
+
+Patch 3 is about INHERIT not actually inheriting and is a continuation
+on patch 2.  The problem is that the new text does not pick up
+properties from the around it. I am not sure if you want it to be so, or
+not TBH:
+
+(with-temp-buffer
+  (insert (propertize "aaa" 'face 'bold) "bbb")
+  (replace-region-contents 4 7 "foo" 0 nil t)   ; INHERIT
+  (buffer-string))
+
+"foo" is not bold, but it should be since it inherits it from "aaa". At
+least I think it is meant to inherit it. The fix is to do it in two
+steps:
+
+if (inherit)
+  {
+    offset_intervals (current_buffer, from, - nchars_del);
+    offset_intervals (current_buffer, from, inschars);
+  }
+else
+  offset_intervals (current_buffer, from, inschars - nchars_del);
+
+The problem is that overwrite mode also uses replace_range with INHERIT,
+so its behaviour changes too. If we type over the first of two italic
+characters that follow bold text, it generates an italic character. With
+the patch you get a bold one. So I don't know, bug or feature? Looks
+like a bug to me, but no idea TBH.
+
+All this was found by LLM fuzzing my CL implementation and comparing
+inputs/outputs with GNU Emacs. Perhaps I shouldn't have asked it to
+generate patches for Emacs, but it was literally a two minutes job for
+LLM.
+
+Anyway, hope it helps, sorry for the inconvinience. The mail is all
+written by me.
+
+================================================================================
+Date: 2026-11-28T19:21:16+01:00
+From: "Pedro A. Aranda" <paaguti@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+In-Reply-To: <878q2choj2.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+
+Hi
+
+On 28/11/26 18:10, Juri Linkov wrote:
+>> thanks for the review. WIll work on it. But just a question...
+>> wouldn't it be easier to have the key mappings in tab-line-mode-map.
+>> Thus when a buffer doesn't use the tab-line, the global-map and the mode
+>> maps are active and when tab-line-mode is active, the bindings in this map
+>> take over-
+> 
+> We already had all keys in tab-line-mode-map
+> until bug#79323 was reported.
+Hmm... wasn't aware of this. I'm only switching tabs and groups in one 
+direction (I use the -switch-to-next- only) and have mapped them to 
+C-<tab> and C-S-<tab> for the tab and group respectively... never goto 
+bed without learning something new :-)
+> 
+>> BTW one last question... In this function, would it make sense to check
+>> that there is an actual grouping in place?
+>>   IE,  `(equal tab-line-tabs-function  'tab-line-tabs-buffer-groups)`
+> 
+> While this is not a nice style, there are already such comparisons as
+> (eq tab-line-tabs-function #'tab-line-tabs-window-buffers),
+> and I see no other way to detect when groups are in use.
+
+OK. but my question is whether it makes sense or not ;-)
+
+Best, /PA
+
+-- 
+Pedro A. Aranda
+ox-latex & ox-beamer maintainer
+
+Sagen's Paradeiser! (ORF: Als Radiohören gefährlich war) => write BE!
+IA: onomatopeya del rebuzno
+2nd year of the New Koprocracy
+
+================================================================================
+Date: 2026-11-28T20:00:05+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <87zeusg4sq.fsf@mail.linkov.net>
+In-Reply-To: <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+
+>> We already had all keys in tab-line-mode-map
+>> until bug#79323 was reported.
+> Hmm... wasn't aware of this. I'm only switching tabs and groups in one
+> direction (I use the -switch-to-next- only) and have mapped them to C-<tab>
+> and C-S-<tab> for the tab and group respectively... never goto bed without
+> learning something new :-)
+
+You can bind them in tab-line-mode-map to any other keys
+for local customization in your init file.
+
+>>> BTW one last question... In this function, would it make sense to check
+>>> that there is an actual grouping in place?
+>>>   IE,  `(equal tab-line-tabs-function  'tab-line-tabs-buffer-groups)`
+>> While this is not a nice style, there are already such comparisons as
+>> (eq tab-line-tabs-function #'tab-line-tabs-window-buffers),
+>> and I see no other way to detect when groups are in use.
+>
+> OK. but my question is whether it makes sense or not ;-)
+
+Yes, unless you could invent a way how 'C-x <up>' could be used
+in non-group cases.
+
+Or maybe since 'C-x M-<right>' currently is unused in the group case,
+it could be used for group navigation.  Or maybe moving tabs with
+'C-x M-<right>' will be supported later in the group case as well.
+
+================================================================================
+Date: 2026-11-28T20:05:33+01:00
+From: Stephen Gildea <stephen+emacs@gildea.com>
+Subject: Re: backup-by-copying-when-privileged-mismatch seems too low
+Message-ID: <408261.1795892733@pental.sg.gildea.net>
+In-Reply-To: Message from eliz@gnu.org of 28 Nov 2026 12:01:36 +0200
+ <86tsl19svz.fsf@gnu.org>
+References: 
+
+Eli Zaretskii <eliz@gnu.org> wrote:
+
+>   Thanks.  Would you please install this on the master branch, and
+>   include a suitable NEWS entry describing the behavior change?
+
+Done, in commit c2d0638e427.
+
+On researching this further, I learned that MS-Windows systems
+don't have POSIX's notion of a group associated with a file.
+So I installed the version of my patch that ignores groups on
+MS-Windows.
+
+This solution doesn't correctly handle, for example, NTFS file
+systems mounted on GNU/Linux, but it is no worse than the
+previous code.  When deciding whether to ignore gid, it would
+be better to query the file system type, but that information
+is not exposed in Lisp.
+
+ < Stephen
+
+================================================================================
+Date: 2026-11-28T20:36:43+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [nongnu] elpa/proof-general b4e90ca5a8 1/2: Coq: a face of its
+ own for the location of an error in the script.
+Message-ID: <87wlpwlpdi.fsf@posteo.net>
+In-Reply-To: <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+References: <179580279523.27125.10337568963763080251@vcs2.savannah.gnu.org>
+ <20261127180635.A42EAC1F570@vcs2.savannah.gnu.org>
+ <jwvecc6dm1e.fsf-monnier+emacs@gnu.org> <877bhxqlb9.fsf@gmail.com>
+ <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+
+Pierre Courtieu <pierre.courtieu@gmail.com> writes:
+
+> Good point! If I understand correctly:
+>
+> - inheriting from compilation-error-face would be for the error
+> message itself in the "response buffer", which is more or less a
+> "compilation" window.
+> - and for highlighting the error in the source code that would be
+> inherited from 'error' itself?
+
+This sounds to me like you want to have two different faces?
+
+> Best.
+> Pierre
+>
+> Le sam. 28 nov. 2026 à 11:53, Robert Pluim <rpluim@gmail.com> a écrit :
+>>
+>> >>>>> On Fri, 27 Nov 2026 16:06:44 -0500, Stefan Monnier <monnier@iro.umontreal.ca> said:
+>>
+>>     >> +(defface coq-error-location-face
+>>     >> +  '((((supports :underline (:style wave)))
+>>     >> +     :underline (:style wave :color "red"))
+>>     >> +    (t :underline t))
+>>     >> +  "Face of the location of an error in the script.
+>>     >> +Added to `proof-boring-face', the face of the failed command."
+>>     >> +  :group 'proof-faces)
+>>
+>>     Stefan> To ease the work of theme maintainers as well as to improve interaction
+>>     Stefan> with other customizations, it's usually best to try and define new faces
+>>     Stefan> by inheriting from other faces.
+>>
+>>     Stefan> I don't know what a good parent face would be, admittedly, but if there
+>>     Stefan> isn't any, maybe it's wroth asking for one (i.e. report its lack as
+>>     Stefan> a bug).
+>>
+>> 'compilation-error-face'?
+
+In this specific case I think `flymake-error' would be closer?
+
+>> Robert
+>> --
+
+================================================================================
+Date: 2026-11-28T21:02:10+01:00
+From: Pierre Courtieu <pierre.courtieu@gmail.com>
+Subject: Re: [nongnu] elpa/proof-general b4e90ca5a8 1/2: Coq: a face of its
+ own for the location of an error in the script.
+Message-ID: <CAACJUksmxeP0c0BVMQJuodHF4j7oWSPkq6BX_ED666G+4TDc6g@mail.gmail.com>
+In-Reply-To: <87wlpwlpdi.fsf@posteo.net>
+References: <179580279523.27125.10337568963763080251@vcs2.savannah.gnu.org>
+ <20261127180635.A42EAC1F570@vcs2.savannah.gnu.org>
+ <jwvecc6dm1e.fsf-monnier+emacs@gnu.org> <877bhxqlb9.fsf@gmail.com>
+ <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+ <87wlpwlpdi.fsf@posteo.net>
+
+Yes flymake would be nice. Since I am working on an eglot backend for
+proofgeneral it will require flymake anyways...
+And actually I think 'next-error' is better suited than 'boring-face':
+it is closer to the meaning and does not remove syntax highlighting.
+I will push this soon.
+Thanks for the suggestions!
+Best
+Pierre
+
+
+Le sam. 28 nov. 2026 à 20:36, Philip Kaludercic <philipk@posteo.net> a écrit :
+>
+> Pierre Courtieu <pierre.courtieu@gmail.com> writes:
+>
+> > Good point! If I understand correctly:
+> >
+> > - inheriting from compilation-error-face would be for the error
+> > message itself in the "response buffer", which is more or less a
+> > "compilation" window.
+> > - and for highlighting the error in the source code that would be
+> > inherited from 'error' itself?
+>
+> This sounds to me like you want to have two different faces?
+>
+> > Best.
+> > Pierre
+> >
+> > Le sam. 28 nov. 2026 à 11:53, Robert Pluim <rpluim@gmail.com> a écrit :
+> >>
+> >> >>>>> On Fri, 27 Nov 2026 16:06:44 -0500, Stefan Monnier <monnier@iro.umontreal.ca> said:
+> >>
+> >>     >> +(defface coq-error-location-face
+> >>     >> +  '((((supports :underline (:style wave)))
+> >>     >> +     :underline (:style wave :color "red"))
+> >>     >> +    (t :underline t))
+> >>     >> +  "Face of the location of an error in the script.
+> >>     >> +Added to `proof-boring-face', the face of the failed command."
+> >>     >> +  :group 'proof-faces)
+> >>
+> >>     Stefan> To ease the work of theme maintainers as well as to improve interaction
+> >>     Stefan> with other customizations, it's usually best to try and define new faces
+> >>     Stefan> by inheriting from other faces.
+> >>
+> >>     Stefan> I don't know what a good parent face would be, admittedly, but if there
+> >>     Stefan> isn't any, maybe it's wroth asking for one (i.e. report its lack as
+> >>     Stefan> a bug).
+> >>
+> >> 'compilation-error-face'?
+>
+> In this specific case I think `flymake-error' would be closer?
+>
+> >> Robert
+> >> --
+
+================================================================================
+Date: 2026-11-28T21:10:55+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [nongnu] elpa/proof-general b4e90ca5a8 1/2: Coq: a face of its
+ own for the location of an error in the script.
+Message-ID: <87fqwklnsh.fsf@posteo.net>
+In-Reply-To: <CAACJUksmxeP0c0BVMQJuodHF4j7oWSPkq6BX_ED666G+4TDc6g@mail.gmail.com>
+References: <179580279523.27125.10337568963763080251@vcs2.savannah.gnu.org>
+ <20261127180635.A42EAC1F570@vcs2.savannah.gnu.org>
+ <jwvecc6dm1e.fsf-monnier+emacs@gnu.org> <877bhxqlb9.fsf@gmail.com>
+ <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+ <87wlpwlpdi.fsf@posteo.net>
+ <CAACJUksmxeP0c0BVMQJuodHF4j7oWSPkq6BX_ED666G+4TDc6g@mail.gmail.com>
+
+Pierre Courtieu <pierre.courtieu@gmail.com> writes:
+
+> Yes flymake would be nice. Since I am working on an eglot backend for
+> proofgeneral it will require flymake anyways...
+
+You are planning to integrate LSP into Proof General?  As someone who
+uses PG on a daily basis, I would be curious to hear what the plan is.
+
+> And actually I think 'next-error' is better suited than 'boring-face':
+> it is closer to the meaning and does not remove syntax highlighting.
+> I will push this soon.
+
+Why is the `next-error' face closer to your intended meaning?  That face
+is specifically meant to be used by the `next-error' functionality that
+will (temporarily?) highlight the next error location (it could
+presumably be replaced by `pulse-highlight-face').
+
+> Thanks for the suggestions!
+> Best
+> Pierre
+>
+>
+> Le sam. 28 nov. 2026 à 20:36, Philip Kaludercic <philipk@posteo.net> a écrit :
+>>
+>> Pierre Courtieu <pierre.courtieu@gmail.com> writes:
+>>
+>> > Good point! If I understand correctly:
+>> >
+>> > - inheriting from compilation-error-face would be for the error
+>> > message itself in the "response buffer", which is more or less a
+>> > "compilation" window.
+>> > - and for highlighting the error in the source code that would be
+>> > inherited from 'error' itself?
+>>
+>> This sounds to me like you want to have two different faces?
+>>
+>> > Best.
+>> > Pierre
+>> >
+>> > Le sam. 28 nov. 2026 à 11:53, Robert Pluim <rpluim@gmail.com> a écrit :
+>> >>
+>> >> >>>>> On Fri, 27 Nov 2026 16:06:44 -0500, Stefan Monnier <monnier@iro.umontreal.ca> said:
+>> >>
+>> >>     >> +(defface coq-error-location-face
+>> >>     >> +  '((((supports :underline (:style wave)))
+>> >>     >> +     :underline (:style wave :color "red"))
+>> >>     >> +    (t :underline t))
+>> >>     >> +  "Face of the location of an error in the script.
+>> >>     >> +Added to `proof-boring-face', the face of the failed command."
+>> >>     >> +  :group 'proof-faces)
+>> >>
+>> >>     Stefan> To ease the work of theme maintainers as well as to improve interaction
+>> >>     Stefan> with other customizations, it's usually best to try and define new faces
+>> >>     Stefan> by inheriting from other faces.
+>> >>
+>> >>     Stefan> I don't know what a good parent face would be, admittedly, but if there
+>> >>     Stefan> isn't any, maybe it's wroth asking for one (i.e. report its lack as
+>> >>     Stefan> a bug).
+>> >>
+>> >> 'compilation-error-face'?
+>>
+>> In this specific case I think `flymake-error' would be closer?
+>>
+>> >> Robert
+>> >> --
+
+================================================================================
+Date: 2026-11-28T21:15:49+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [PATCH] [NonGNU ELPA] Add au-themes
+Message-ID: <878q2clnkb.fsf@posteo.net>
+In-Reply-To: <87mrr5bxrm.fsf@gmail.com>
+References: <CAJRoVwhWcEJAF-VUXiXPRgRhG9e+2d2_MPx2W4tb1K9zm+XN2Q@mail.gmail.com>
+ <87jymciozr.fsf@posteo.net> <87o6bocsan.fsf@gmail.com>
+ <87cxs4ghed.fsf@posteo.net> <874idfd5qa.fsf@gmail.com>
+ <875wxvgke5.fsf@posteo.net> <87y0aravd5.fsf@gmail.com>
+ <87bj7lga71.fsf@posteo.net> <87se0xc24a.fsf@gmail.com>
+ <87mrr5erbp.fsf@posteo.net> <87mrr5bxrm.fsf@gmail.com>
+
+Szymon Wilczek <swilczek.lx@gmail.com> writes:
+
+> Philip Kaludercic <philipk@posteo.net> writes:
+>
+>> OK, I have added the package and it ought to appear sooner or later on
+>> the archive.  I hope you have otherwise seen
+>> https://elpa.gnu.org/contributing.html and understand how to release new
+>> versions of the package?  Regardless, if you have any further questions
+>> or issues ping the list or me directly, whatever you prefer.
+>
+> Thank you so much! I appreciate the guidance and help throughout review
+> process.
+>
+> I know and understand the release flow. I will reach out if anything
+> comes up.
+
+One thing I forgot to comment on is that in the README you write
+
+   Or with package-vc-install on Emacs 30 or newer:
+
+   (use-package au-themes
+     :vc (:url "https://github.com/szymonwilczek/au-themes" :rev :newest)
+     :config
+     (load-theme 'au-salina-night t))
+
+I would recommend replacing this with an instruction to invoke
+
+  M-x package-vc-install https://github.com/szymonwilczek/au-themes RET
+
+instead.  The ":rev :newest" flag is really an anti-feature, and I don't
+think that :vc keyword ought to be encouraged IMO.  I like to remind
+everyone that package-vc exists in the first instance to make it easier
+to contribute to packages, not just to install packages as though they
+were regular packages.
+
+> Thanks again,
+> Szymon
+
+================================================================================
+Date: 2026-11-28T21:31:15+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <86jylw8zqk.fsf@gnu.org>
+In-Reply-To: <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ (message from arthur miller on Sat, 28 Nov 2026 18:06:29 +0000)
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org> 
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+
+> From: arthur miller <arthur.miller@live.com>
+> CC: "emacs-devel@gnu.org" <emacs-devel@gnu.org>, "monnier@iro.umontreal.ca"
+> 	<monnier@iro.umontreal.ca>
+> Date: Sat, 28 Nov 2026 18:06:29 +0000
+> 
+> Sorry, I just saw this.
+
+No sweat.
+
+> Patch 1 is about text properties, in Fprevious_char_property_change; if
+> LIMIT < point-min (for example after narrowing), the function will
+> signal error.
+
+Why only test vs point-min? what if LIMIT > point-max?
+
+> The loop reads it with XFIXNAT, which assumes a nonnegative integer:
+> 
+>   if (XFIXNAT (position) <= XFIXNAT (limit))
+>     {
+>       position = limit;
+>       break;
+>     }
+
+Which loop is that, and where in replace-region-contents do you see
+XFIXNAT? or in Fprevious_char_property_change, for that matter?
+
+> With negative number for LIMIT, the behaviour becomes different whether
+> it is an optimized or debug build. Negative LIMIT is garbage so you get
+> a garbage result: (error "Odd length text property list") or something
+> else since compiler can do whatever it wants with UB. In debug build it
+> is better, it gives the right result when change is found,
+> args-out-of-range otherwise. Easiest solution is to just set LIMIT to
+> point-min, earliest as possible.
+
+If LIMIT is nonsensical, why is it a problem to signal an error for
+it?
+
+> Fix is to set LIMIT to point-min, i.e. this:
+> 
+> 
+>       if (NILP (limit))
+> 	XSETFASTINT (limit, BEGV);
+>       else
+> 	CHECK_FIXNUM_COERCE_MARKER (limit);
+> 
+> has to become:
+> 
+>       if (NILP (limit))
+> 	XSETFASTINT (limit, BEGV);
+>       else
+> 	{
+> 	  CHECK_FIXNUM_COERCE_MARKER (limit);
+> 	  /* Ensure LIMIT is capped at point-min.  */
+> 	  if (XFIXNUM (limit) < BEGV)
+> 	    XSETFASTINT (limit, BEGV);
+> 	}
+
+This silently "corrects" nonsensical values.  Our conventions, OTOH,
+are for primitives to signal errors for nonsensical values of
+arguments.
+
+> Even if there would be some legal way for a company to claim some sort
+> of copyright for a patch like that, it is still GPLv3 license on the
+> original source that was input into the llm, so what would be the
+> problem, whomever wrote the llm, still has to release the source code
+> for patch, since it is a derived work from GNU Emacs, so it has to be
+> GPLv3 also, and thus you are allow to look at it? Isn't it, or am I
+> wrong about it? Also, llms are software, code generatos, like compilers,
+> not legal entities, aren't they? Isn't copyright applicable only to
+> legal entities? However, considering how much LLMs already are used in
+> industry and public services, I have hard time to believe and
+> llm-service provider will suddenly start to claim IP ownership of the
+> code and analytical knowledge produced by LLM fed with the original
+> source. IDK, I have started using LLMs just recently, so I am curious
+> myself, I hope you have access to some FSF lawyer who can look at it.
+
+This all may or may not be true, but as long as there's a moratorium
+on accepting LLM-generated code into Emacs, it doesn't matter: we are
+supposed to unconditionally reject any such code.
+
+> Anyway, hope it helps, sorry for the inconvinience. The mail is all
+> written by me.
+
+Thanks.
+
+================================================================================
+Date: 2026-11-28T21:56:17+01:00
+From: Pierre Courtieu <pierre.courtieu@gmail.com>
+Subject: Re: [nongnu] elpa/proof-general b4e90ca5a8 1/2: Coq: a face of its
+ own for the location of an error in the script.
+Message-ID: <CAACJUkvtoit-0366dK+LJ=7-A8ExTww2Kp00Kd9pQnMaXfeVgw@mail.gmail.com>
+In-Reply-To: <87fqwklnsh.fsf@posteo.net>
+References: <179580279523.27125.10337568963763080251@vcs2.savannah.gnu.org>
+ <20261127180635.A42EAC1F570@vcs2.savannah.gnu.org>
+ <jwvecc6dm1e.fsf-monnier+emacs@gnu.org> <877bhxqlb9.fsf@gmail.com>
+ <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+ <87wlpwlpdi.fsf@posteo.net>
+ <CAACJUksmxeP0c0BVMQJuodHF4j7oWSPkq6BX_ED666G+4TDc6g@mail.gmail.com>
+ <87fqwklnsh.fsf@posteo.net>
+
+Le sam. 28 nov. 2026 à 21:10, Philip Kaludercic <philipk@posteo.net> a écrit :
+>
+> Pierre Courtieu <pierre.courtieu@gmail.com> writes:
+>
+> > Yes flymake would be nice. Since I am working on an eglot backend for
+> > proofgeneral it will require flymake anyways...
+>
+> You are planning to integrate LSP into Proof General?  As someone who
+> uses PG on a daily basis, I would be curious to hear what the plan is.
+
+It work quite well already already. The idea is
+
+- it is in proofgeneral itself, but does not use the generic proof-shell code
+- it does share most of pg/rocq user config though
+- the look&feel remains as close as possible to the usual
+proofgeneral. In particular the "locked" region is still there.
+- it is faster
+- it is instantaneous when you go back and forth on places you have
+already scripted (as far as you don't edit things) because coq-lsp
+don't throw states as rocq top does
+- you can have many active rocq sessions in the same emacs session,
+each on a different file, each with its own rocq version (rocq-lsp
+version that is). It is opam friendly.
+- there is now a "twin" mode allowing to script two similar files in
+synchrony (the two locked regions mimick each other). diffs between
+the two sessions are highlighted (in the goals and the responses too).
+This is nice to:
+  - port a file to a new version of rocq while seeing the
+reference/original session.
+  - adapt a proof to a change in definitions while seeing the
+reference/original version
+
+It is still rough at edges but I would welcome remarks! You can
+experiment from here:
+https://github.com/Matafou/PG/tree/new-eglot-backend
+
+- you need coq-lsp (for rocq-9.2 currently you need opam pin add
+coq-lsp "git+https://github.com/rocq-community/rocq-lsp.git#v9.2").
+- you need to (setq coq-backend 'eglot) before loading proof-site.
+- you may need to hide a few pg configs of your init files if they
+fail (I have not ported everything yet).
+
+Then you start pg as usually and you should feel more or less at home.
+To be sure
+I also plan to try to make pg collaborate with agent-shell and/or
+similar llm modes. Possibly reusing the twin mode stuff.
+
+
+> > And actually I think 'next-error' is better suited than 'boring-face':
+> > it is closer to the meaning and does not remove syntax highlighting.
+> > I will push this soon.
+>
+> Why is the `next-error' face closer to your intended meaning?  That face
+> is specifically meant to be used by the `next-error' functionality that
+> will (temporarily?) highlight the next error location (it could
+> presumably be replaced by `pulse-highlight-face').
+
+Imagine you are scripting a file (~"compiling"). You ask pg to script
+a whole part of a file. An error occurs and the buffer jumps at the
+error and displays the error message. It looks pretty much like when
+you hit next-error after compiling, doen't it?
+That's a bit far fetched but it fits my need: a discrete face for the
+sentence, then the precise error location is underlined. And syntax
+highlighting is till there. Currently the error faces are displayed 5
+seconds.
+
+Best.
+Pierre
+
+> > Thanks for the suggestions!
+> > Best
+> > Pierre
+> >
+> >
+> > Le sam. 28 nov. 2026 à 20:36, Philip Kaludercic <philipk@posteo.net> a écrit :
+> >>
+> >> Pierre Courtieu <pierre.courtieu@gmail.com> writes:
+> >>
+> >> > Good point! If I understand correctly:
+> >> >
+> >> > - inheriting from compilation-error-face would be for the error
+> >> > message itself in the "response buffer", which is more or less a
+> >> > "compilation" window.
+> >> > - and for highlighting the error in the source code that would be
+> >> > inherited from 'error' itself?
+> >>
+> >> This sounds to me like you want to have two different faces?
+> >>
+> >> > Best.
+> >> > Pierre
+> >> >
+> >> > Le sam. 28 nov. 2026 à 11:53, Robert Pluim <rpluim@gmail.com> a écrit :
+> >> >>
+> >> >> >>>>> On Fri, 27 Nov 2026 16:06:44 -0500, Stefan Monnier <monnier@iro.umontreal.ca> said:
+> >> >>
+> >> >>     >> +(defface coq-error-location-face
+> >> >>     >> +  '((((supports :underline (:style wave)))
+> >> >>     >> +     :underline (:style wave :color "red"))
+> >> >>     >> +    (t :underline t))
+> >> >>     >> +  "Face of the location of an error in the script.
+> >> >>     >> +Added to `proof-boring-face', the face of the failed command."
+> >> >>     >> +  :group 'proof-faces)
+> >> >>
+> >> >>     Stefan> To ease the work of theme maintainers as well as to improve interaction
+> >> >>     Stefan> with other customizations, it's usually best to try and define new faces
+> >> >>     Stefan> by inheriting from other faces.
+> >> >>
+> >> >>     Stefan> I don't know what a good parent face would be, admittedly, but if there
+> >> >>     Stefan> isn't any, maybe it's wroth asking for one (i.e. report its lack as
+> >> >>     Stefan> a bug).
+> >> >>
+> >> >> 'compilation-error-face'?
+> >>
+> >> In this specific case I think `flymake-error' would be closer?
+> >>
+> >> >> Robert
+> >> >> --
+
+================================================================================
+Date: 2026-11-28T23:18:00+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xXQk4-00GI0B-KM@fencepost.gnu.org>
+In-Reply-To: <868q2jg1qm.fsf@gnu.org> (message from Eli Zaretskii on Mon, 23
+ Nov 2026 14:40:17 +0200)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <E1xVLSd-00EBUN-IE@fencepost.gnu.org> <868q2jg1qm.fsf@gnu.org>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > By contrast, using LLM output is reported to be a very different
+  > > kind of situation.  It reportedly makes further changes by hand
+  > > harder than they would otherwise have been.
+
+  > If the code is well-written and understandable, I don't see why this
+  > would the case.
+
+I don't see concretely why, either, but we would be foolish to dismiss
+the warning we have received without checking it directly.
+
+How about if we ask to see some of the code for which "the tower
+continues to rise"?  That way we could determine whether it is the
+case.
+
+  >   How is that different from reading non-trivial code
+  > written by someone else, who is no longer available for explaining the
+  > details, and modifying that code in significant ways?
+
+There is no rush to add any of these programs, and this problem, if it
+is serious, can be devastating.  Instead of arguing abstractly about
+whether this can be a big problem, we must find out whether it is one.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-11-29T05:44:41+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m28q2c5jra.fsf@gmail.com>
+In-Reply-To: <m2zeutdn2v.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>>> Can you perhaps give me a number of files I can work on if I get bored
+>>> again? Doesn't matter what.
+>>
+>> Just do how many you like.  I will go over the list from the top; I have
+>> re-read the diffs myself and probably fix minor things as I write the
+>> changelog entry.  If you are concerned about duplicated work, then maybe
+>> start from the bottom.
+>
+> Okay, thanks. I'll then just continue where I was in the diff.
+
+Please find attached a patch for the merge-changelog.
+
+================================================================================
+Date: 2026-11-29T06:03:11+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m24id05iwg.fsf@gmail.com>
+In-Reply-To: <m28q2c5jra.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>>> Can you perhaps give me a number of files I can work on if I get bored
+>>>> again? Doesn't matter what.
+>>>
+>>> Just do how many you like.  I will go over the list from the top; I have
+>>> re-read the diffs myself and probably fix minor things as I write the
+>>> changelog entry.  If you are concerned about duplicated work, then maybe
+>>> start from the bottom.
+>>
+>> Okay, thanks. I'll then just continue where I was in the diff.
+>
+> Please find attached a patch for the merge-changelog.
+
+Please forget the patch. I hadn't noticed that things changed upstream.
+I guess it's easiest when I include my stuff here and let you pick what
+you want. And I think I'll take a break now. Please don't hesitate to
+tell me if you want me to do something.
+
+	* src/buffer.h (struct buffer): vectorlike_neader is now a
+	struct.
+	(DO_MARKERS), END_DOMARKERS): Macros for iterating over markers,
+	with private implementations for igc and old GC.
+	(struct marker_it, slot_to_index, marker_it_init, marker_it_valid)
+	(marker_it_next, marker_it_marker): Iteration API in variants for
+	HAVE_MPS and old GC-
+
+	* src/buffer.c (Fget_buffer_create) [HAVE_MPS]: Init buffer
+	markers to nil instead of NULL.
+	(Fkill_buffer) [HAVE_MPS]: Use DO_MARKERS.
+	(Fkill_buffer) [HAVE_MPS]: Use igc_remove_all_markers.
+	(Fbuffer_swap_text, Fset_buffer_multibyte): Use DO_MARKERS.
+	(Fset_buffer_multibyte): Use DO_MARKERS.
+	(overlays_in, record_overlay_string, Foverlays_at) [HAVE_MPS]: Use
+	igc_xpalloc_ambig.
+	(Foverlays_at) [HAVE_MPS]: Use igc_xfree.
+	(Foverlays_in) [HAVE_MPS]: Use igc_xpalloc_ambig and igc_xfree.
+
+	* src/bytecode.c (bc_next_frame) [HAVE_MPS]: New function
+	(free_bc_thread) [HAVE_MPS]: xfree the byte stack.
+	(mark_bytecode)  [HAVE_MPS]: Don't define for HAVE_MPS.
+	(Finternal_stack_stats, exec_byte_code): Adapt to change of
+	thread's member bc, wich is no longer embedded in struct thread in
+	the HAVE_MPS case.
+	(exec_byte_code): Use unbind_discard_to instead of decrementing
+	specpdl_otr.
+
+	* src/callproc.c (call_process): Use SAFE_ALLOCA_LISP instead of
+	SAFE_ALLOCA.
+	(call_process): ENCODE_FILE earlier.
+	(call_process) [HAVE_MPS]: xstrdup string contents and
+	record_unwind_protect to free them again.
+
+!!	* src/charset.c (syms_of_charset) [HAVE_MPS]: staticpro
+	Vcharset_non_preferred_head
+	(CODING_ISO_REQUEST): There are changes made by Pip which he can
+	describe better.
+
+!!	* src/charset.h: There are changes made by Pip which he can
+	describe better.
+
+	* src/comp.h (struct Lisp_Native_Comp_Unit): vectorlike_header is
+	now a struct.
+	(struct Lisp_Native_Comp_Unit) [HAVE_MPS]: Add members for igc
+	roots.
+
+	* src/comp.c: DEF_DLL_FN gcc_jit_context_zero.
+	(init_gccjit_functions): LOAD_DLL_FN gcc_jit_context_zero.
+	(gcc_jit_context_zero): #define gcc_jit_context_zero.
+	(comp_t) [HAVE_MPS]: New members gc_header_v, gc_header_s,
+	lisp_cons_gc_header, lisp_symbol_with_position_gc_header
+	(define_lisp_cons) [HAVE_MPS]: Init lisp_cons_gc_header.
+	(define_lisp_symbol_with_position) [HAVE_MPS]: Init
+	lisp_symbol_with_position_gc_header.
+	(Fcomp__init_ctxt) [HAVE_MPS]: Init gc_header_v, gc_header_s.
+	(helper_PSEUDOVECTOR_TYPEP_XUNTAG): vectorlike_header is now a struct.
+	(load_comp_unit) [HAVE_MPS]: Make some things roots using
+	igc_root_create_b.
+	(unload_comp_unit) [HAVE_MPS]: Destroy roots with
+	igc_root_destroy_comp_unit.
+	(syms_of_comp): Add more staticpros.
+
+================================================================================
+Date: 2026-11-29T07:14:48+01:00
+From: Jiames Thomas <jimjoe@gmx.net>
+Subject: Re: Future history discoverability
+Message-ID: <s48pkvonoyv.fsf@gmx.net>
+In-Reply-To: <m1wlpzac6n.fsf@fastmail.fm>
+References: <f104f17c32829a7be42bed2e5f8453bf.matthewktromp@gmail.com>
+ <m1h5w8ottq.fsf@fastmail.fm> <s2dseey7nov.fsf@gmx.net>
+ <m1ikftzqn7.fsf@fastmail.fm> <s48ikd1mjp3.fsf@gmx.net>
+ <s48ecnpmi86.fsf@gmx.net> <m1tswlqgmc.fsf@fastmail.fm>
+ <s48cxrs5llm.fsf@gmx.net> <m1wlpzac6n.fsf@fastmail.fm>
+
+Filipp Gunbin <> writes:
+
+> On 26/11/2026 08:45 +0530, James Thomas wrote:
+>
+>> FWIW just want to let you know that what I actually wanted was:
+>>
+>>>>> reaching the _most recently buried_ buffer
+>>
+>> ...for which I use 'C-x b C-s *info C-s...' until it fails, then
+>> 'RET'.
+>
+> But searching by name is not the best thing when you have such generic
+> buffer names.
+
+I mean, it could even be just: "Oh, that last '.el' I'd buried..."
+
+> In the particular case of info files, a better thing would be using a
+> numeric prefix arg to C-h i to assign a number to a new buffer, and
+> then
+> access it with the same key sequence.
+>
+> A numeric prefix argument of N selects an Info buffer named "*info*<N>".
+
+Yes, but I never really remember the number of the one I buried last
+anyway.
+
+Best regards.
+
+================================================================================
+Date: 2026-11-29T07:26:30+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86cxro886h.fsf@gnu.org>
+In-Reply-To: <E1xXQk4-00GI0B-KM@fencepost.gnu.org> (message from Richard
+ Stallman on Sat, 28 Nov 2026 17:18:00 -0500)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <E1xVLSd-00EBUN-IE@fencepost.gnu.org> <868q2jg1qm.fsf@gnu.org>
+ <E1xXQk4-00GI0B-KM@fencepost.gnu.org>
+
+> From: Richard Stallman <rms@gnu.org>
+> Cc: joel.reicher@gmail.com, arne_bab@web.de, philipk@posteo.net,
+> 	shipmints@gmail.com, arstoffel@gmail.com, emacs-devel@gnu.org
+> Date: Sat, 28 Nov 2026 17:18:00 -0500
+> 
+>   > > By contrast, using LLM output is reported to be a very different
+>   > > kind of situation.  It reportedly makes further changes by hand
+>   > > harder than they would otherwise have been.
+> 
+>   > If the code is well-written and understandable, I don't see why this
+>   > would the case.
+> 
+> I don't see concretely why, either, but we would be foolish to dismiss
+> the warning we have received without checking it directly.
+
+We don't dismiss any warnings.  Our procedures for reviewing
+submissions didn't change, and they certainly don't make it easier to
+accept LLM-generated code.
+
+> How about if we ask to see some of the code for which "the tower
+> continues to rise"?  That way we could determine whether it is the
+> case.
+
+Ask whom and how?
+
+>   >   How is that different from reading non-trivial code
+>   > written by someone else, who is no longer available for explaining the
+>   > details, and modifying that code in significant ways?
+> 
+> There is no rush to add any of these programs, and this problem, if it
+> is serious, can be devastating.  Instead of arguing abstractly about
+> whether this can be a big problem, we must find out whether it is one.
+
+I don't see how we can find that out before something similar happens.
+And this isn't an abstract argument, at least not on my side: in the
+few examples we had till now, where people submitted to us
+LLM-generated code, I didn't see any problem, let alone a devastating
+one.
+
+================================================================================
+Date: 2026-11-29T07:44:11+01:00
+From: arthur miller <arthur.miller@live.com>
+Subject: Sv: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <VI1PR09MB249661E936844987CD6A4F90964F2@VI1PR09MB2496.eurprd09.prod.outlook.com>
+In-Reply-To: <86jylw8zqk.fsf@gnu.org>
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <86jylw8zqk.fsf@gnu.org>
+
+>> The loop reads it with XFIXNAT, which assumes a nonnegative integer:
+>>
+>>   if (XFIXNAT (position) <= XFIXNAT (limit))
+>>     {
+>>       position = limit;
+>>       break;
+>>     }
+>
+> Which loop is that, and where in replace-region-contents do you see
+> XFIXNAT? or in Fprevious_char_property_change, for that matter?
+
+I meant Fprevious_single_char_property_change but typed
+Fprevious_char_property_change.  Sorry, just my brain. Line 935-939.
+
+> Why only test vs point-min? what if LIMIT > point-max?
+
+Because the loop does not run if limit > position, and position
+can't be > point-max:
+
+   ...
+      if (XFIXNUM (position) <= XFIXNUM (limit))
+	{
+	  position = limit;
+	  if (XFIXNUM (position) < BEGV)
+	    XSETFASTINT (position, BEGV);
+	}
+      else
+	{
+	  Lisp_Object initial_value
+	    = Fget_char_property (make_fixnum (XFIXNUM (position)
+					       - (0 <= XFIXNUM (position))),
+				  prop, object);
+
+	  while (true)
+	    {
+                ...
+
+The result:
+
+(previous-single-char-property-change 5 'foo nil 20)  ; => 20
+
+And if you check the doc string:
+
+" ... If the optional fourth argument LIMIT is non-nil, don't search back past
+position LIMIT; return LIMIT if nothing is found before reaching LIMIT. ..."
+
+So it sorts of fits the bill so to say. But sure you could check for too big
+limit too.
+
+> This silently "corrects" nonsensical values.  Our conventions, OTOH,
+> are for primitives to signal errors for nonsensical values of
+> arguments.
+
+Yes, I understand what you mean, but I don't know, that is your
+decision.
+
+Sure you could  check LIMIT if in valid range and signal if it is out of range,
+but that could potentially break code that works, which now correctly
+finds a result when a hit is found before the search reaches
+point-min. It is an incompatible change so to say. Also, I am not sure
+how LIMIT could be used by real code: say a program keeps LIMIT that is
+sensical, but than do some text manipulations, narrow, and than LIMIT
+becomes lower than point-min. This was found by fuzzing, and since no
+code seem to have bounced into it, I wonder if it is a real-life bug and
+you can just leave it as is.
+
+> we are supposed to unconditionally reject any such code.
+
+Sure, I understand, np for me.
+
+================================================================================
+Date: 2026-11-29T08:39:23+01:00
+From: "Pedro A. Aranda" <paaguti@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+In-Reply-To: <87zeusg4sq.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+
+Hi Juri
+
+find attached a new version of the patch. I Have finally opted for C-x 
+<UP> and C-x <DOWN> to create a second "axis" for the groups besides the 
+(horizontal) switching between buffers. I hope I could improve 
+windows.texi enough with a more explanations for the tab groups.
+
+Best, /PA
+On 28/11/26 20:00, Juri Linkov wrote:
+>>> We already had all keys in tab-line-mode-map
+>>> until bug#79323 was reported.
+>> Hmm... wasn't aware of this. I'm only switching tabs and groups in one
+>> direction (I use the -switch-to-next- only) and have mapped them to C-<tab>
+>> and C-S-<tab> for the tab and group respectively... never goto bed without
+>> learning something new :-)
+> 
+> You can bind them in tab-line-mode-map to any other keys
+> for local customization in your init file.
+> 
+>>>> BTW one last question... In this function, would it make sense to check
+>>>> that there is an actual grouping in place?
+>>>>    IE,  `(equal tab-line-tabs-function  'tab-line-tabs-buffer-groups)`
+>>> While this is not a nice style, there are already such comparisons as
+>>> (eq tab-line-tabs-function #'tab-line-tabs-window-buffers),
+>>> and I see no other way to detect when groups are in use.
+>>
+>> OK. but my question is whether it makes sense or not ;-)
+> 
+> Yes, unless you could invent a way how 'C-x <up>' could be used
+> in non-group cases.
+> 
+> Or maybe since 'C-x M-<right>' currently is unused in the group case,
+> it could be used for group navigation.  Or maybe moving tabs with
+> 'C-x M-<right>' will be supported later in the group case as well.
+
+-- 
+Pedro A. Aranda
+ox-latex & ox-beamer maintainer
+
+Sagen's Paradeiser! (ORF: Als Radiohören gefährlich war) => write BE!
+IA: onomatopeya del rebuzno
+2nd year of the New Koprocracy
+
+================================================================================
+Date: 2026-11-29T09:06:30+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87v75gjc3f.fsf@posteo.net>
+In-Reply-To: <86cxro886h.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <E1xVLSd-00EBUN-IE@fencepost.gnu.org> <868q2jg1qm.fsf@gnu.org>
+ <E1xXQk4-00GI0B-KM@fencepost.gnu.org> <86cxro886h.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Richard Stallman <rms@gnu.org>
+>> Cc: joel.reicher@gmail.com, arne_bab@web.de, philipk@posteo.net,
+>> 	shipmints@gmail.com, arstoffel@gmail.com, emacs-devel@gnu.org
+>> Date: Sat, 28 Nov 2026 17:18:00 -0500
+>> 
+>>   > > By contrast, using LLM output is reported to be a very different
+>>   > > kind of situation.  It reportedly makes further changes by hand
+>>   > > harder than they would otherwise have been.
+>> 
+>>   > If the code is well-written and understandable, I don't see why this
+>>   > would the case.
+>> 
+>> I don't see concretely why, either, but we would be foolish to dismiss
+>> the warning we have received without checking it directly.
+>
+> We don't dismiss any warnings.  Our procedures for reviewing
+> submissions didn't change, and they certainly don't make it easier to
+> accept LLM-generated code.
+>
+>> How about if we ask to see some of the code for which "the tower
+>> continues to rise"?  That way we could determine whether it is the
+>> case.
+>
+> Ask whom and how?
+>
+>>   >   How is that different from reading non-trivial code
+>>   > written by someone else, who is no longer available for explaining the
+>>   > details, and modifying that code in significant ways?
+>> 
+>> There is no rush to add any of these programs, and this problem, if it
+>> is serious, can be devastating.  Instead of arguing abstractly about
+>> whether this can be a big problem, we must find out whether it is one.
+>
+> I don't see how we can find that out before something similar happens.
+> And this isn't an abstract argument, at least not on my side: in the
+> few examples we had till now, where people submitted to us
+> LLM-generated code, I didn't see any problem, let alone a devastating
+> one.
+
+At the same time, we can gather experiences how LLM-generated code
+affects Elisp projects, which will help us come to a better informed
+decision if the question ever comes up whether or not Emacs may accept
+generated code.
+
+================================================================================
+Date: 2026-11-29T16:02:06+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [nongnu] elpa/proof-general 44fd9a60f4 1/3: Coq: fix the
+ fontification of the response, broken by #927.
+Message-ID: <jwvld6b3d2i.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261129030226.96652C1D07D@vcs2.savannah.gnu.org>
+References: <179592134452.16274.4021240430786680312@vcs2.savannah.gnu.org>
+ <20261129030226.96652C1D07D@vcs2.savannah.gnu.org>
+
+> +(defconst coq-error-header-face 'coq-error-header-face
+> +  "Expression that evaluates to a face.
+> +Required so that \\+`coq-error-header-face' is a proper facename in
+> +the font-lock keywords of the response.")
+
+`font-lock-keywords` contain expressions whose value should be a face
+name (or a few other things).  You don't need a "variable whose value is
+its name" like above.  Instead you need to quote the face name in the
+`font-lock-keywords`, just like we do anywhere else in ELisp code.
+
+Indeed, nowadays, the `font-lock-*-face` variables are marked
+as obsolete, and the above `coq-error-header-face` variable would
+similarly be marked as obsolete (except it doesn't make much sense
+since you can just as easily remove it).
+
+> +(defun coq-test-faces-invalid (keywords)
+> +  "The face expressions of KEYWORDS that do not evaluate to a face.
+> +Each one with its value, or the error of its evaluation.  nil, no face,
+> +is valid: a keyword without face, like (proof-zap-commas), has it."
+> +  (let (invalid)
+> +    (dolist (expression (coq-test-faces-expressions keywords))
+> +      (condition-case err
+> +          (let ((face (eval expression t)))
+> +            (unless (or (null face) (facep face))
+> +              (push (list expression face) invalid)))
+> +        (error (push (list expression err) invalid))))
+> +    (nreverse invalid)))
+
+And the above test is risky: the EXPRESSIONs you're testing are meant to
+run during font-locking.  They can do all kinds of things beside just
+returning a face name, so they can signal errors here because they're
+run in the wrong context (e.g. they may do (match-string N) which may
+use invalid positions), and also it's perfectly valid for them to return
+nil or a list.
+
+I think a more useful thing to do if you want to "check" the EXPRESSIONs
+is to pass them to `byte-compile` and make sure that doesn't emit warnings.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-11-29T16:28:02+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Packages for adoption: codex-ide, jabber, forgejo, {,org-}gnosis,
+ keymap-popup
+Message-ID: <87ecc3k67y.fsf@posteo.net>
+In-Reply-To: 
+References: 
+
+I have been notified by the maintainer of the packages mentioned in the
+subject line, that he is not planning to maintain the packages in the
+future.  They have been marked as without an upstream in gnu.git and
+nongnu.git, and ownership can be transferred to a new maintainer,
+ideally if they have contributed to the packages one would wish to take
+over, or at least they use them.
+
+================================================================================
+Date: 2026-11-29T16:36:11+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: Weird HTML generated from README.org
+Message-ID: <877bhvk5ue.fsf@posteo.net>
+In-Reply-To: <jwv1p8fkugy.fsf-monnier+emacs@gnu.org>
+References: <CAJRoVwhWcEJAF-VUXiXPRgRhG9e+2d2_MPx2W4tb1K9zm+XN2Q@mail.gmail.com>
+ <87jymciozr.fsf@posteo.net> <87o6bocsan.fsf@gmail.com>
+ <87cxs4ghed.fsf@posteo.net> <874idfd5qa.fsf@gmail.com>
+ <875wxvgke5.fsf@posteo.net> <87y0aravd5.fsf@gmail.com>
+ <87bj7lga71.fsf@posteo.net> <jwvjym8hlvt.fsf-monnier+emacs@gnu.org>
+ <87h5hcbuln.fsf@gmail.com> <jwvqzggfria.fsf-monnier+emacs@gnu.org>
+ <jwvfqwwfqdd.fsf-monnier+emacs@gnu.org> <87bj7kbhyy.fsf@gmail.com>
+ <jwvy0aoe9ek.fsf-monnier+emacs@gnu.org>
+ <jwv1p8fkugy.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier <monnier@iro.umontreal.ca> writes:
+
+> Looks like the new README.org renders well in
+> https://elpa.nongnu.org/nongnu-devel/au-themes.html
+
+That looks OK, but I still feel that it doesn't look that readable in
+`describe-package'.
+
+> === Stefan
+
+================================================================================
+Date: 2026-11-29T16:50:32+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [New package] org-yaap
+Message-ID: <8733sjk56h.fsf@posteo.net>
+In-Reply-To: <31154.4716985495$1795442063@news.gmane.org>
+References: <31154.4716985495$1795442063@news.gmane.org>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> Hi Peter, Emacs,
+>
+> I would like to propose adding yet another alert package for Org mode[1]
+> to GNU ELPA.
+
+I have collected a few comments and suggestions here:
+
+================================================================================
+Date: 2026-11-29T16:52:19+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [NonGNU ELPA] New package: card-games
+Message-ID: <87y0abiqj0.fsf@posteo.net>
+In-Reply-To: <5589.76653717167$1795520977@news.gmane.org>
+References: <CAJf-WoRWYo1OCR3QzWqdX29SA3fP45DXOi+BNDHF9JA+ZjzKBg@mail.gmail.com>
+ <5589.76653717167$1795520977@news.gmane.org>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> Corwin Brust <corwin@bru.st> writes:
+>
+>> Greetings,
+>>
+>
+> Hi Corwin,
+>
+>>              I used Claude (mostly Opus 4.8, recently Opus 5.2) to
+>> refine from a pair of hand-written proofs of concept. Each LLM
+>> supported commit for this package is so marked with an Assisted-by
+>> trailer.
+>
+> I don't believe you.  I don't believe that only 12 of the 57 commits
+> were assisted or fully authored by an llm, or that you hand-wrote 1600
+> lines of the 2000 line test file.  For example, it's hard for me to
+> accept 09adcaa or 905d598 were written fully by you.
+
+For context and convenience, these are the changes:
+
+https://code.bru.st/corwin/card-game.el/commit/09adcaa
+https://code.bru.st/corwin/card-game.el/commit/905d598
+
+>
+> I have no authority over you, or over Emacs or anything, and I really do
+> appreciate the work you do for Emacs, it is simply too blatant not to
+> call it out; truth matters.
+
+================================================================================
+Date: 2026-11-29T17:10:27+01:00
+From: Pierre Courtieu <pierre.courtieu@gmail.com>
+Subject: Re: [nongnu] elpa/proof-general 44fd9a60f4 1/3: Coq: fix the
+ fontification of the response, broken by #927.
+Message-ID: <CAACJUkufKWigqc=hOPXPx=K94A328HRxDO1uFGgMWoZjihTAqw@mail.gmail.com>
+In-Reply-To: <jwvld6b3d2i.fsf-monnier+emacs@gnu.org>
+References: <179592134452.16274.4021240430786680312@vcs2.savannah.gnu.org>
+ <20261129030226.96652C1D07D@vcs2.savannah.gnu.org>
+ <jwvld6b3d2i.fsf-monnier+emacs@gnu.org>
+
+Oh my... The same pattern is all around:
+
+• Coq font-lock keywords in coq-syntax.el: coq-font-lock-terms,
+coq-response-font-lock-keywords and coq-goals-font-lock-keywords.
+• The face constants in coq-db.el that exist only for those rules.
+• EasyCrypt font-lock keywords and face constants (easycrypt-syntax.el).
+• A few unquoted faces in generic code (proof-script.el).
+• The generic proof-*-face compatibility constants in proof-faces.el.
+
+OK maybe I will propose a fix for all of these at once.
+P.
+
+Le dim. 29 nov. 2026 à 16:02, Stefan Monnier
+<monnier@iro.umontreal.ca> a écrit :
+>
+> > +(defconst coq-error-header-face 'coq-error-header-face
+> > +  "Expression that evaluates to a face.
+> > +Required so that \\+`coq-error-header-face' is a proper facename in
+> > +the font-lock keywords of the response.")
+>
+> `font-lock-keywords` contain expressions whose value should be a face
+> name (or a few other things).  You don't need a "variable whose value is
+> its name" like above.  Instead you need to quote the face name in the
+> `font-lock-keywords`, just like we do anywhere else in ELisp code.
+>
+> Indeed, nowadays, the `font-lock-*-face` variables are marked
+> as obsolete, and the above `coq-error-header-face` variable would
+> similarly be marked as obsolete (except it doesn't make much sense
+> since you can just as easily remove it).
+>
+> > +(defun coq-test-faces-invalid (keywords)
+> > +  "The face expressions of KEYWORDS that do not evaluate to a face.
+> > +Each one with its value, or the error of its evaluation.  nil, no face,
+> > +is valid: a keyword without face, like (proof-zap-commas), has it."
+> > +  (let (invalid)
+> > +    (dolist (expression (coq-test-faces-expressions keywords))
+> > +      (condition-case err
+> > +          (let ((face (eval expression t)))
+> > +            (unless (or (null face) (facep face))
+> > +              (push (list expression face) invalid)))
+> > +        (error (push (list expression err) invalid))))
+> > +    (nreverse invalid)))
+>
+> And the above test is risky: the EXPRESSIONs you're testing are meant to
+> run during font-locking.  They can do all kinds of things beside just
+> returning a face name, so they can signal errors here because they're
+> run in the wrong context (e.g. they may do (match-string N) which may
+> use invalid positions), and also it's perfectly valid for them to return
+> nil or a list.
+>
+> I think a more useful thing to do if you want to "check" the EXPRESSIONs
+> is to pass them to `byte-compile` and make sure that doesn't emit warnings.
+>
+>
+> === Stefan
+>
+
+================================================================================
+Date: 2026-11-29T17:34:55+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [nongnu] elpa/proof-general 44fd9a60f4 1/3: Coq: fix the
+ fontification of the response, broken by #927.
+Message-ID: <jwvwlpv1txs.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <CAACJUkufKWigqc=hOPXPx=K94A328HRxDO1uFGgMWoZjihTAqw@mail.gmail.com>
+References: <179592134452.16274.4021240430786680312@vcs2.savannah.gnu.org>
+ <20261129030226.96652C1D07D@vcs2.savannah.gnu.org>
+ <jwvld6b3d2i.fsf-monnier+emacs@gnu.org>
+ <CAACJUkufKWigqc=hOPXPx=K94A328HRxDO1uFGgMWoZjihTAqw@mail.gmail.com>
+
+> Oh my... The same pattern is all around:
+
+Yup: `font-lock.el` used that weird setup at some point and then
+everyone else cargo-culted that misfeature.  AFAICT the only thing it
+does is encourage confusion where people don't realize that the FACE
+part of font-lock-keywords is "code that returns a face" rather than
+a face name.
+
+My best guess as to why font-lock did that is that initially FACE was
+probably just a face name and then it proved useful to allow an
+arbitrary expression, and at that point, defining  "variables holding
+their own name" was a cute way to preserve compatibility with
+existing rules?
+
+
+=== Stefan
+
+
+> • Coq font-lock keywords in coq-syntax.el: coq-font-lock-terms,
+> coq-response-font-lock-keywords and coq-goals-font-lock-keywords.
+> • The face constants in coq-db.el that exist only for those rules.
+> • EasyCrypt font-lock keywords and face constants (easycrypt-syntax.el).
+> • A few unquoted faces in generic code (proof-script.el).
+> • The generic proof-*-face compatibility constants in proof-faces.el.
+>
+> OK maybe I will propose a fix for all of these at once.
+> P.
+>
+> Le dim. 29 nov. 2026 à 16:02, Stefan Monnier
+> <monnier@iro.umontreal.ca> a écrit :
+>>
+>> > +(defconst coq-error-header-face 'coq-error-header-face
+>> > +  "Expression that evaluates to a face.
+>> > +Required so that \\+`coq-error-header-face' is a proper facename in
+>> > +the font-lock keywords of the response.")
+>>
+>> `font-lock-keywords` contain expressions whose value should be a face
+>> name (or a few other things).  You don't need a "variable whose value is
+>> its name" like above.  Instead you need to quote the face name in the
+>> `font-lock-keywords`, just like we do anywhere else in ELisp code.
+>>
+>> Indeed, nowadays, the `font-lock-*-face` variables are marked
+>> as obsolete, and the above `coq-error-header-face` variable would
+>> similarly be marked as obsolete (except it doesn't make much sense
+>> since you can just as easily remove it).
+>>
+>> > +(defun coq-test-faces-invalid (keywords)
+>> > +  "The face expressions of KEYWORDS that do not evaluate to a face.
+>> > +Each one with its value, or the error of its evaluation.  nil, no face,
+>> > +is valid: a keyword without face, like (proof-zap-commas), has it."
+>> > +  (let (invalid)
+>> > +    (dolist (expression (coq-test-faces-expressions keywords))
+>> > +      (condition-case err
+>> > +          (let ((face (eval expression t)))
+>> > +            (unless (or (null face) (facep face))
+>> > +              (push (list expression face) invalid)))
+>> > +        (error (push (list expression err) invalid))))
+>> > +    (nreverse invalid)))
+>>
+>> And the above test is risky: the EXPRESSIONs you're testing are meant to
+>> run during font-locking.  They can do all kinds of things beside just
+>> returning a face name, so they can signal errors here because they're
+>> run in the wrong context (e.g. they may do (match-string N) which may
+>> use invalid positions), and also it's perfectly valid for them to return
+>> nil or a list.
+>>
+>> I think a more useful thing to do if you want to "check" the EXPRESSIONs
+>> is to pass them to `byte-compile` and make sure that doesn't emit warnings.
+>>
+>>
+>> === Stefan
+>>
+
