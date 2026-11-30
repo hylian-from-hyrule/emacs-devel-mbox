@@ -1,0 +1,1158 @@
+emacs-devel messages from 2026-11-29T18:15:00+01:00 to 2026-11-30T18:15:00+01:00
+
+================================================================================
+Date: 2026-11-29T21:02:30+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <878q2bv221.fsf@gmail.com>
+In-Reply-To: <m24id05iwg.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com>
+
+On Sun, Nov 29 2026, Gerd Möllmann wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>> Please find attached a patch for the merge-changelog.
+>
+> Please forget the patch. I hadn't noticed that things changed upstream.
+> I guess it's easiest when I include my stuff here and let you pick what
+> you want. And I think I'll take a break now. Please don't hesitate to
+> tell me if you want me to do something.
+
+Thanks, merged.
+
+Helmut
+
+================================================================================
+Date: 2026-11-30T01:02:11+01:00
+From: =?utf-8?Q?Elijah_Gabe_P=C3=A9rez?= <eg642616@gmail.com>
+Subject: Should whitespace-mode switch from display-table to jit-look?
+Message-ID: <87bj77p4os.fsf@gmail.com>
+In-Reply-To: 
+References: 
+
+Hello,
+
+For the past few weeks, I've been thinking about how to fix two known
+bugs in whitespace-mode, where it displays whitespace characters in the
+overlays, "corrupting" them visually, and fix the tab character
+displaying described in whitespace-display-mappings code:
+
+    ;; WARNING: the mapping below has a problem.
+    ;; When a TAB occupies exactly one column, it will display the
+    ;; character ?\xBB at that column followed by a TAB which goes to
+    ;; the next TAB column.
+    ;; If this is a problem for you, please, comment the line below.
+    (tab-mark     ?\t    [?» ?\t] [?\\ ?\t])	; tab - right guillemet
+
+The only solution I found is to use jit-lock or font-lock machinery
+instead of display-table (I would prefer jit-lock since some users
+probably would want to use whitespace-mode in buffers such as help-mode,
+etc.)
+
+Before I start coding, I'd like to know what you all think of this idea.
+
+================================================================================
+Date: 2026-11-30T04:36:33+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+In-Reply-To: <87cxrpp40g.fsf@localhost> (message from Ihor Radchenko on Sat,
+ 28 Nov 2026 11:52:41 +0000)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > We can help ourselves stay ready to say no if we practice the will
+  > > power to say no.
+
+  > Do you think that we should exercise more strict rules when reviewing
+  > fully or partially LLM-generated patches compared to human-written? Or
+  > should the rules be the same?
+
+  > (Just to be clear, we are discussing what happens *after* there is a new
+  > GNU policy, *if* the ban is lifted)
+
+I think we should adopt stricter rules for verifying that the
+LLM-generated code is comprehensible and maintainable, at least for
+the first few years of accepting any LLM-generated code.
+
+Perhaps we will find that (with whichever other rules and practices we
+have) there is not really a problem, and we could relax that policy,
+gradually step by step.  But we can't presuppose that.
+
+We should be cautious, and not rush.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-11-30T04:38:17+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2zeur3s5y.fsf@gmail.com>
+In-Reply-To: <878q2bv221.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sun, Nov 29 2026, Gerd Möllmann wrote:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>> Please find attached a patch for the merge-changelog.
+>>
+>> Please forget the patch. I hadn't noticed that things changed upstream.
+>> I guess it's easiest when I include my stuff here and let you pick what
+>> you want. And I think I'll take a break now. Please don't hesitate to
+>> tell me if you want me to do something.
+>
+> Thanks, merged.
+>
+> Helmut
+
+And a few more
+
+	* src/dired.c (directory_files_internal): Use unbind_discard_to.
+
+	* src/data.c (Fcl_type_of): Add PVEC_MODULE_GLOBAL_REFERENCE.
+	(Fcl_type_of) [HAVE_MPS && !defined USE_EPHEMERON_POOL]:
+	Add PVEC_WEAK_HASH_TABLE.
+	(make_blv) [HAVE_MPS]: Use igc_make_blv.
+	(syms_of_data): DEFSYM Qmodule_global_reference.
+
+	* src/composite.c (get_composition_id) [HAVE_MPS]: Use
+	igc_xzalloc_ambig.
+	(mark_composite) [HAVE_MPS]: Don't define.
+
+!!	* src/dbusbind.c (xd_lisp_dbus_to_dbus): Make mint pointer from
+	car of parameter. This doesn't seem to have to do with igc. Maybe
+	a bug fix that did not make it to master? Ask Pip.
+	(xd_lisp_dbus_to_pin) [HAVE_MPS]: New function.
+	(xd_close_bus) [HAVE_MPS]: Use it.
+	(Fdbus__init_bus) [HAVE_MPS]: Make a pin allocated with
+	igc_xzalloc_ambig, and register that.
+
+	* src/editfns.c (save_restriction_restore_1) [!HAVE_MPS]: Also
+	free_cons data cons cell.
+	(transpose_markers): Use DO_MARKERS.
+	(syms_of_editfns) [HAVE_MPS]: staticpro cached_system_name, init
+	labeled_restrictions with nil.
+
+	* src/emacs-module.c (module_global_reference): Move to lisp.h.
+	(emacs_value_tag): Move to lisp.h.
+	(XMODULE_GLOBAL_REFERENCE): References now have their own PVEC
+	type PVEC_MODULE_GLOBAL_REFERENCE.
+	(module_make_global_ref) [HAVE_MPS]: Alloc global reference with
+	igc_create_global_ref and destroy with igc_destroy_global_ref.
+	(module_make_global_ref): References now have their own PVEC
+	type PVEC_MODULE_GLOBAL_REFERENCE.
+	(GCALIGNED_STRUCT): vectorlike_header is now a struct.
+	(finalize_storage) [HAVE_MPS]: Destroy roots with
+	igc_destroy_root_with_start.
+	(allocate_emacs_value) [HAVE_MPS]: Create ambig roots.
+	(mark_module_environment) [HAVE_MPS]: Don't define.
+
+	* src/emacs.c (main) [HAVE_MPS]: Call init_signals and init_igc.
+	(main): Call init_bignum earlier.
+	(main): Call syms_of_igc and syms_of_gc_handlers.
+	(main) [HAVE_MPS]: Call igc_on_staticpros_complete.
+
+================================================================================
+Date: 2026-11-30T07:01:53+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2v75e5032.fsf@gmail.com>
+In-Reply-To: <m2zeur3s5y.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Sun, Nov 29 2026, Gerd Möllmann wrote:
+>>
+>>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>>> Please find attached a patch for the merge-changelog.
+>>>
+>>> Please forget the patch. I hadn't noticed that things changed upstream.
+>>> I guess it's easiest when I include my stuff here and let you pick what
+>>> you want. And I think I'll take a break now. Please don't hesitate to
+>>> tell me if you want me to do something.
+>>
+>> Thanks, merged.
+>>
+>> Helmut
+>
+> And a few more
+>
+> 	* src/dired.c (directory_files_internal): Use unbind_discard_to.
+>
+> 	* src/data.c (Fcl_type_of): Add PVEC_MODULE_GLOBAL_REFERENCE.
+> 	(Fcl_type_of) [HAVE_MPS && !defined USE_EPHEMERON_POOL]:
+> 	Add PVEC_WEAK_HASH_TABLE.
+> 	(make_blv) [HAVE_MPS]: Use igc_make_blv.
+> 	(syms_of_data): DEFSYM Qmodule_global_reference.
+>
+> 	* src/composite.c (get_composition_id) [HAVE_MPS]: Use
+> 	igc_xzalloc_ambig.
+> 	(mark_composite) [HAVE_MPS]: Don't define.
+>
+> !!	* src/dbusbind.c (xd_lisp_dbus_to_dbus): Make mint pointer from
+> 	car of parameter. This doesn't seem to have to do with igc. Maybe
+> 	a bug fix that did not make it to master? Ask Pip.
+> 	(xd_lisp_dbus_to_pin) [HAVE_MPS]: New function.
+> 	(xd_close_bus) [HAVE_MPS]: Use it.
+> 	(Fdbus__init_bus) [HAVE_MPS]: Make a pin allocated with
+> 	igc_xzalloc_ambig, and register that.
+>
+> 	* src/editfns.c (save_restriction_restore_1) [!HAVE_MPS]: Also
+> 	free_cons data cons cell.
+> 	(transpose_markers): Use DO_MARKERS.
+> 	(syms_of_editfns) [HAVE_MPS]: staticpro cached_system_name, init
+> 	labeled_restrictions with nil.
+>
+> 	* src/emacs-module.c (module_global_reference): Move to lisp.h.
+> 	(emacs_value_tag): Move to lisp.h.
+> 	(XMODULE_GLOBAL_REFERENCE): References now have their own PVEC
+> 	type PVEC_MODULE_GLOBAL_REFERENCE.
+> 	(module_make_global_ref) [HAVE_MPS]: Alloc global reference with
+> 	igc_create_global_ref and destroy with igc_destroy_global_ref.
+> 	(module_make_global_ref): References now have their own PVEC
+> 	type PVEC_MODULE_GLOBAL_REFERENCE.
+> 	(GCALIGNED_STRUCT): vectorlike_header is now a struct.
+> 	(finalize_storage) [HAVE_MPS]: Destroy roots with
+> 	igc_destroy_root_with_start.
+> 	(allocate_emacs_value) [HAVE_MPS]: Create ambig roots.
+> 	(mark_module_environment) [HAVE_MPS]: Don't define.
+>
+> 	* src/emacs.c (main) [HAVE_MPS]: Call init_signals and init_igc.
+> 	(main): Call init_bignum earlier.
+> 	(main): Call syms_of_igc and syms_of_gc_handlers.
+> 	(main) [HAVE_MPS]: Call igc_on_staticpros_complete.
+
+One more
+
+	* src/lisp.h (igc_check_fwd) [HAVE_MPS && IGC_CHECK_FWD]: Declare
+	function (it's otherwise an empty macro).
+	(register_xmalloc_allocation, unregister_xmalloc_allocation)
+	[HAVE_MPS && IGC_DEBUG_ALLOC]: Declare functions (otherwise define
+	empty macros).
+	(USE_LSB_TAG) [HAVE_MPS]: Always define to 1.
+	(GC_HEADER, GC_HEADER_INIT): Define depending on HAVE_MPS or not.
+	(lisp_h_XHASH) [HAVE_MPS]: Define.
+	(XHASH) [HAVE_MPS]: Define
+	(struct Lisp_Symbol): Use GC_HEADER.
+	(vectorlike_header) Make it a struct, all uses changed. Use
+	GC_HEADER.
+	(struct Lisp_Symbol_With_Pos): vectorlike_header is now a struct.
+	(PVEC_WEAK_HASH_TABLE) [HAVE_MPS && !USE_EPHEMERON_POOL]: New PVEC
+	type.
+	(PVEC_MODULE_GLOBAL_REFERENCE): New type.
+	(XSYMBOL_WITH_POS): Add call to igc_check_fwd.
+	(XBARE_SYMBOL): Ditto.
+	(XHASH) [HAVE_MPS]: Don't define as function.
+	(struct Lisp_Cons): Use GC_HEADER.
+	(XCONS): Add igc_check_fwd.
+	(struct Lisp_String_Data) [HAVE_MPS]: New struct.
+	(struct Lisp_String): Use GC_HEADER.
+	(XSTRING): Add call to igc_check_fwd.
+	(STRING_BYTES) [HAVE_MPS]: Don't check string bytes for igc.
+	(XVECTOR, XBOOL_VECTOR, XCHAR_TABLE): Add call to igc_check_fwd.
+	(Lisp_KV_Vector): New type.
+	(kv_vector_data): New function.
+	(struct Lisp_Obarray): Make buckets a Lisp_KV:Vector.
+	(XOBARRAY): Add igc_check_fwd.
+	(obarray_iter_at_end): Use kv_vector_data.
+	(struct hash_table_user_test): New struct.
+	(struct Lisp_Weak_Hash_Table_Weak_Part, struct
+	Lisp_Weak_Hash_Table, struct vector_pair)
+	[not USE_EPHEMERON_POOL]: New structs.
+	(struct pair_vector) [USE_EPHEMERON_POOL]: New struct.
+	(hash_table_kv_key, hash_table_kv_value, hash_table_kv_set_key)
+	(hash_table_kv_set_value, hash_table_kv_null): New functions.
+	(struct Lisp_Hash_Table): Change representation of
+	keys+valiues. Use hashtable_kv. Enlarge bitfield for weakness.
+	(struct Lisp_Weak_Hash_Table_Strong_Part [HAVE_MPS &&
+	!USE_EPHEMERON_POOL]: New struct.
+	(XHASH_TABLE): Add call to igc_check_fwd.
+	(WEAK_HASH_TABLE_P, XWEAK_HASH_TABLE) [HAVE_MPS &&
+	!USE_EPHEMERON_POOL]: New functions.
+	(HASH_KEY): Use hash_table_kv_key function.
+	(HASH_VALUE): Use hash_table_kv_value function.
+	(make_lisp_weak_hash_table, WEAK_HASH_KEY, WEAK_HASH_VALUE)
+	(WEAK_HASH_HASH, WEAK_HASH_TABLE_SIZE)
+	(weak_hash_table_index_size) [HAVE_MPS &&
+	!USE_EPHEMERON_POOL]: New functions.
+	(DOHASH, DOHASH_WEAK, DOHASH_WEAK_SAFE): New implementations
+	depending on USE_EPHEMERON_POOL.
+	(struct Lisp_Marker) [HAVE_MPS]: New members slot and undo_id.
+	(make_mint_ptr) [HAVE_MPS]: Add assertion.
+	(unchain_finalizer): Declare.
+	(XMARKER, XOVERLAY, XFLOAT): Add call to igc_check_fwd.
+	(struct Lisp_Float): Use GC_HEADER.
+	(DEFUN) [HAVE_MPS]: Set pseudovector flag for subrs. !! One should
+	probably ask Pip about the commit that added that
+	f330b6876ae482bc2780bb5d024ad6864a13d61c
+	(defvar_lisp_nopro, DEFVAR_LISP_NOPRO): Remove declaration, remove
+	definition.
+	(SpeCPdl_fREE [HAVE_MPS]: New enumerator.
+	(SPECPDL_INDEX_PREV): New function.
+	(struct handler): Use GC_HEADER.
+	(set_hash_key_slot, set_hash_value_slot) [USE_EPHEMERON_POOL]:
+	Use different implementation.
+	(set_weak_hash_key_slot, set_weak_hash_value_slot) [HAVE_MPS &&
+	!USE_EPHEMERON_POOL]: New functions.
+	(strong_copy_hash_table, strengthen_hash_table_for_dump)
+	(weak_hash_lookup, weak_hash_remove_from_table)
+	(weak_hash_splat_from_table) [HAVE_MPS && !USE_EPHEMERON_POOL]:
+	Declare functions.
+	(pure_bytes_used_lisp, allocate_vectorlike)
+	(run_finalizer_function, vectorlike_nbytes, hash_table_alloc_kv)
+	(hash_table_free_kv): Declare.
+	(enum print_entry_type, struct print_stack_entry)
+	(struct print_stack, struct print_pp_entry, struct print_pp_stack): Type
+	definitions moved here so that we can use them in igc.
+	(prstack, ppstack): Declare extern.	
+	(read_entry_type, read_stack_entry, read_stack): Moved here from lread.c.
+	(unbind_discard_to). Declare new function.
+	(XMODULE_FUNCTION): Add call to igc_check_fwd..
+	(set_string_marked, mark_interval_tree): Declare.
+	(bc_next_frame) [HAVE_MPS]: Declare.
+	(get_act_rec, set_act_rec): Adapt to changes in struct thread_state.
+	(scrub_undo_lists) [HAVE_MPS]: Declare.
+	Uread_commit_limit): Declare.
+	(xpalloc_nbytes): Declare.
+	(igc_record_xmalloc_ambig, igc_record_xnmalloc_ambig, igc_xfree)
+	[HAVE_MPS]: Declare.
+	(SAFE_ALLOCA): Define depending on HAVE_MPS.
+	(SAFE_ALLOCA_NOPRO): New macro.
+	(SAFE_ALLOCA_AMBIG) [HAVE_MPS]: New macro.
+	(SAFE_NALLOCA): Define depending on HAVE_MPS.
+	(SAFE_NALLOCA_NOOPRO): New macro.
+	(SAFE_NALLOCA_AMBIG) [HAVE_MPS]: New macro.
+	(SAFE_ALLOCA_XZALLOC, SAFE_ALLOCA_XFREE): New macros with
+	implementations depending on HACE_MPS.
+	(safe_free): Use unbind_discard_to.
+	(USE_STACK_LISP_OBJECTS) [HAVE_MPS]: Define to false.
+	(STACK_CONS, AUTO_STR_WITH_LEN): Use GC_HEADER_INIT.
+	(struct emacs_value_tag, struct module_global_reference)
+	[HAVE_MODULES]: Moved here from emacs_module.h.
+
+================================================================================
+Date: 2026-11-30T07:33:52+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87tskyj0a9.fsf@posteo.net>
+In-Reply-To: <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org>
+ <87jym6nvm3.fsf@web.de> <86ld6mgsun.fsf@gnu.org>
+ <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org>
+ <awKKjWVIzRNTCbVT@tuxteam.de> <87o6bh74ne.fsf@localhost>
+ <E1xWo7e-004FgT-Fi@fencepost.gnu.org> <87cxrpp40g.fsf@localhost>
+ <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+
+Richard Stallman <rms@gnu.org> writes:
+
+> [[[ To any NSA and FBI agents reading my email: please consider    ]]]
+> [[[ whether defending the US Constitution against all enemies,     ]]]
+> [[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+>
+>   > > We can help ourselves stay ready to say no if we practice the will
+>   > > power to say no.
+>
+>   > Do you think that we should exercise more strict rules when reviewing
+>   > fully or partially LLM-generated patches compared to human-written? Or
+>   > should the rules be the same?
+>
+>   > (Just to be clear, we are discussing what happens *after* there is a new
+>   > GNU policy, *if* the ban is lifted)
+>
+> I think we should adopt stricter rules for verifying that the
+> LLM-generated code is comprehensible and maintainable, at least for
+> the first few years of accepting any LLM-generated code.
+
+Like what?  In this concrete situation, I have already read the code and
+confirmed that it is comprehensible, Augusto has responded to my
+comments indicating it is maintainable.
+
+> Perhaps we will find that (with whichever other rules and practices we
+> have) there is not really a problem, and we could relax that policy,
+> gradually step by step.  But we can't presuppose that.
+>
+> We should be cautious, and not rush.
+
+There is no need to rush, but likewise there is no need to stall.
+
+(BTW, I am fine with having stricter rules for LLMs, even for Emacs
+itself, I think the best outcome would be if the rule for now was
+something like "To submit LLM generated changes, one first has to
+request permission for a well defined and scoped task from emacs-devel,
+and await confirmation from the maintainers.  Even if the change was
+developed on the mailing list, the final patch will be posted to
+emacs-devel so that everyone is aware of what is being done and be
+criticized by as many eyes as possible (real and mechanical).  The
+permission to propose such a generated LLM patch may also be restricted
+to trusted contributors, so that they are either generated or shepherded
+by these, so as to prevent external contributor overload".)
+
+================================================================================
+Date: 2026-11-30T08:48:21+01:00
+From: tomas@tuxteam.de
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <aw0qRTSBJKan9o/7@tuxteam.de>
+In-Reply-To: <87tskyj0a9.fsf@posteo.net>
+References: <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org>
+ <awKKjWVIzRNTCbVT@tuxteam.de> <87o6bh74ne.fsf@localhost>
+ <E1xWo7e-004FgT-Fi@fencepost.gnu.org> <87cxrpp40g.fsf@localhost>
+ <E1xXsBt-0019iO-K6@fencepost.gnu.org> <87tskyj0a9.fsf@posteo.net>
+
+On Mon, Nov 30, 2026 at 06:33:52AM +0000, Philip Kaludercic wrote:
+> Richard Stallman <rms@gnu.org> writes:
+
+[...]
+
+> > I think we should adopt stricter rules for verifying that the
+> > LLM-generated code is comprehensible and maintainable, at least for
+> > the first few years of accepting any LLM-generated code.
+
+[...]
+
+> > We should be cautious, and not rush.
+> 
+> There is no need to rush, but likewise there is no need to stall.
+> 
+> (BTW, I am fine with having stricter rules for LLMs, even for Emacs
+> itself, I think the best outcome would be if the rule for now was
+> something like [...]
+
+To me, that sounds good.
+
+Cheers
+-- 
+t
+
+================================================================================
+Date: 2026-11-30T09:09:57+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <8733siviy2.fsf@gmail.com>
+In-Reply-To: <m2v75e5032.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+
+On Mon, Nov 30 2026, Gerd Möllmann wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Sun, Nov 29 2026, Gerd Möllmann wrote:
+>>>
+>>>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>>>> Please find attached a patch for the merge-changelog.
+>>>>
+>>>> Please forget the patch. I hadn't noticed that things changed upstream.
+>>>> I guess it's easiest when I include my stuff here and let you pick what
+>>>> you want. And I think I'll take a break now. Please don't hesitate to
+>>>> tell me if you want me to do something.
+>>>
+>>> Thanks, merged.
+>>>
+>>> Helmut
+>>
+>> And a few more
+[...]
+> One more
+
+Thanks.  Added.
+
+Helmut
+
+================================================================================
+Date: 2026-11-30T09:20:57+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <C8B654AC-BD59-4A14-9FC2-7570E23876B6@posteo.net>
+In-Reply-To: <aw0qRTSBJKan9o/7@tuxteam.de>
+References: <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org>
+ <awKKjWVIzRNTCbVT@tuxteam.de> <87o6bh74ne.fsf@localhost>
+ <E1xWo7e-004FgT-Fi@fencepost.gnu.org> <87cxrpp40g.fsf@localhost>
+ <E1xXsBt-0019iO-K6@fencepost.gnu.org> <87tskyj0a9.fsf@posteo.net>
+ <aw0qRTSBJKan9o/7@tuxteam.de>
+
+I am happy to hear that, since this is the reason why I am opposed to a LLM ban, as long as the legal side is sorted out.
+
+On 30 November 2026 08:48:21 CET, tomas@tuxteam.de wrote:
+>On Mon, Nov 30, 2026 at 06:33:52AM +0000, Philip Kaludercic wrote:
+>> Richard Stallman <rms@gnu.org> writes:
+>
+>[...]
+>
+>> > I think we should adopt stricter rules for verifying that the
+>> > LLM-generated code is comprehensible and maintainable, at least for
+>> > the first few years of accepting any LLM-generated code.
+>
+>[...]
+>
+>> > We should be cautious, and not rush.
+>> 
+>> There is no need to rush, but likewise there is no need to stall.
+>> 
+>> (BTW, I am fine with having stricter rules for LLMs, even for Emacs
+>> itself, I think the best outcome would be if the rule for now was
+>> something like [...]
+>
+>To me, that sounds good.
+>
+>Cheers
+
+Please excuse top-posting and brevity. I am writing to you from a mobile phone.
+
+================================================================================
+Date: 2026-11-30T09:57:31+01:00
+From: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87y0aaae84.fsf@web.de>
+In-Reply-To: <87tskyj0a9.fsf@posteo.net>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+ <87tskyj0a9.fsf@posteo.net>
+
+Philip Kaludercic <philipk@posteo.net> writes:
+
+> itself, I think the best outcome would be if the rule for now was
+
+Regarding the "for now": keep in mind that the current state is that LLM
+generated changes may violate copyright and as such cause liability to
+lawsuits.
+
+The discussion shouldn’t be "for now", but "if the GNU lawyers find out
+that it’s legally safe".
+
+Best wishes,
+Arne
+-- 
+Unpolitisch sein
+heißt politisch sein,
+ohne es zu merken.
+https://www.draketo.de
+
+================================================================================
+Date: 2026-11-30T10:28:25+01:00
+From: tomas@tuxteam.de
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <aw1Bue2/1khbmCV3@tuxteam.de>
+In-Reply-To: <87y0aaae84.fsf@web.de>
+References: <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+ <87tskyj0a9.fsf@posteo.net> <87y0aaae84.fsf@web.de>
+
+On Mon, Nov 30, 2026 at 09:57:31AM +0100, Dr. Arne Babenhauserheide wrote:
+> Philip Kaludercic <philipk@posteo.net> writes:
+> 
+> > itself, I think the best outcome would be if the rule for now was
+> 
+> Regarding the "for now": keep in mind that the current state is that LLM
+> generated changes may violate copyright and as such cause liability to
+> lawsuits.
+
+Yes. My hope is that in two to three years' time we'll know more.
+
+> The discussion shouldn’t be "for now", but "if the GNU lawyers find out
+> that it’s legally safe".
+
+That'd be a prerequisite, I hope. (I expect the "industry" pushing for,
+and possibly succeeding at, softening copyright, but just for themselves).
+
+Cheers
+-- 
+t
+
+================================================================================
+Date: 2026-11-30T10:40:16+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: master 6ffa3a5bc73: IMAP: allow non-ASCII search queries
+Message-ID: <87ld6aodxb.fsf@gmail.com>
+In-Reply-To: <871p8i3w63.fsf@mail.gmail.com>
+References: <179465553592.25888.352928717224779799@vcs2.savannah.gnu.org>
+ <20261114112536.5653BC1CB08@vcs2.savannah.gnu.org>
+ <87qzgkzjko.fsf@gmail.com> <87wlqcmu6k.fsf@mail.gmail.com>
+ <87mrr7zzir.fsf@gmail.com> <87o6bnd3ww.fsf@mail.gmail.com>
+ <87a4n7zhzq.fsf@gmail.com> <87cxs3yv84.fsf@mail.gmail.com>
+ <871p8izhrz.fsf@gmail.com> <871p8i3w63.fsf@mail.gmail.com>
+
+And I never pushed your followup patch, now done as 12c78bdc6d6
+
+Robert
+--
+
+================================================================================
+Date: 2026-11-30T13:25:24+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Should whitespace-mode switch from display-table to jit-look?
+Message-ID: <86cxrmmrpn.fsf@gnu.org>
+In-Reply-To: <87bj77p4os.fsf@gmail.com> (message from Elijah Gabe
+ =?utf-8?Q?P=C3=A9rez?= on Sun, 29 Nov 2026 18:02:11 -0600)
+References: <87bj77p4os.fsf@gmail.com>
+
+> From: Elijah Gabe Pérez <eg642616@gmail.com>
+> Date: Sun, 29 Nov 2026 18:02:11 -0600
+> 
+> The only solution I found is to use jit-lock or font-lock machinery
+> instead of display-table (I would prefer jit-lock since some users
+> probably would want to use whitespace-mode in buffers such as help-mode,
+> etc.)
+> 
+> Before I start coding, I'd like to know what you all think of this idea.
+
+Details, please.  whitespace-mode displays specific characters as
+other characters; jit-lock is for showing the original characters in
+special non-default typefaces (color, font, underline, etc.).  How do
+you intend to reconcile these two very different functionalities?
+
+================================================================================
+Date: 2026-11-30T13:41:15+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: feature/igc3 2114d92bddd 2/2: * admin/notes/igc.changelog
+ (dbusbind.c): Updated to recent changes.
+Message-ID: <87zeuqfq50.fsf@athena.silentflame.com>
+In-Reply-To: <20261130092018.4AFACC1F9C7@vcs2.savannah.gnu.org>
+References: <179603041734.6664.8564015599940845342@vcs2.savannah.gnu.org>
+ <20261130092018.4AFACC1F9C7@vcs2.savannah.gnu.org>
+
+Helmut Eller [30/Nov  4:20am -05] wrote:
+> branch: feature/igc3
+> commit 2114d92bdddc7d005f31e10c09a28a037b2d9500
+> Author: Helmut Eller <eller.helmut@gmail.com>
+> Commit: Helmut Eller <eller.helmut@gmail.com>
+>
+>     * admin/notes/igc.changelog (dbusbind.c): Updated to recent changes.
+
+Could you semicolon-prefix your commits to this file?  Thanks.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-11-30T14:56:02+01:00
+From: Nickolai Dobrynin <ndobrynin@gmail.com>
+Subject: Re: master 6ffa3a5bc73: IMAP: allow non-ASCII search queries
+Message-ID: <87o6b6ift9.fsf@mail.gmail.com>
+In-Reply-To: 
+References: <179465553592.25888.352928717224779799@vcs2.savannah.gnu.org>
+ <20261114112536.5653BC1CB08@vcs2.savannah.gnu.org>
+ <87qzgkzjko.fsf@gmail.com> <87wlqcmu6k.fsf@mail.gmail.com>
+ <87mrr7zzir.fsf@gmail.com> <87o6bnd3ww.fsf@mail.gmail.com>
+ <87a4n7zhzq.fsf@gmail.com> <87cxs3yv84.fsf@mail.gmail.com>
+ <871p8izhrz.fsf@gmail.com> <871p8i3w63.fsf@mail.gmail.com>
+ <87ld6aodxb.fsf@gmail.com>
+
+Robert Pluim <rpluim@gmail.com> writes:
+
+> And I never pushed your followup patch, now done as 12c78bdc6d6
+
+Thank you. What's left now is figuring out the method by which double
+quotes are handled in queries like hello"world. Here, the difference
+between literals and quoted strings is important (as we discussed
+earlier). You mentioned you were working on a patch that uses
+synchronizing literals when LITERAL+ is not available. Once that's in, I
+will change the logic behind quoted strings to make all the three
+align. This sounds like a lot of work, but actually, this will probably
+be the simplest patch in the history of Gnus. Right now, I'm working on
+bug#81684 phase 2. Then I'll let it sit there for some time, while I do
+other things Gnus-wise.
+
+================================================================================
+Date: 2026-11-30T15:25:32+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2qzg24crn.fsf@gmail.com>
+In-Reply-To: <8733siviy2.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com>
+
+Some more.
+
+Forgot to mention: Please also see !! in the text. There are only 2,
+IIRC.
+
+	* src/macros.c (Fstart_kbd_macro) [HAVE_MPS]: Use igc_xalloc_lisp
+	to alloc macro buffer.
+	(Fstart_kbd_macro) [HAVE_MPS]: Use igc_xnrealloc_lisp to realloc
+	macro buffer.
+	(Fstart_kbd_macro) [HAVE_MPS]: Use igc_xpalloc_lisp to grow macro
+	buffer.
+	(store_kbd_macro_char) [HAVE_MPS]: Ditto.
+
+	* src/macfont.m (macfont_get_open_type_spec) [HAVE_MPS]: Alloc
+	OpenTypeSpec with igc_xzalloc_ambig. Do not return NULL if
+	allocation returned NULL. Use igc_xfree.
+	(macfont_create_attributes_with_spec) [HAVE_MPS]: Use igc_xfree to
+	free OpenTypeSpec.
+
+	* src/lread.c (vector_from_rev_list) [!HAVE_MPS]: Also free_cons
+	the cons cell.
+	(bytecode_from_rev_list) [!HAVE_MPS]: pin_string bytecode to make
+	it immovable.
+	(read_entry_type, read_stack_entry, read_stack): Moved to lisp.h.
+	(mark_lread) [HAVE_MPS]: Don't define.
+	(read_stack_pop): Return stack entry by value, use
+	read_stack_top. All callers adapted.
+	(read_stack_pop) [HAVE_MPS]: Set free entry to RE_free.
+	(grow_read_stack) [HAVE_MPS]: Use igc_xpalloc.
+	(read0) [HAVE_MPS]: Add case for RE_free.
+	(intern_sym, oblookup): Use kv_vector_data function.
+	(make_obarray, grow_obarray) [HAVE_MPS]: Use hash_table_alloc_kv.
+	(grow_obarray): Use Lisp_KV_Vector and associated functions.
+	(Fobarray_clear) [HAVE_MPS]: Use hash_table_alloc_kv.
+	(init_obarray_once) [HAVE_MPS]: Use igc_init_header.
+	(defsubr) [HAVE_MPS]: Use igc_init_header.
+	(defvar_lisp_nopro): Remove.
+
+	* src/menu.c (make_widget_value) [HAVE_MPS]: Alloc value with
+	igc_xzalloc_ambig.
+	(make_widget_value): Store help as gc_handle.
+	(free_menubar_widget_value_tree): Free_gc_handle help.
+	(free_menubar_widget_value_tree) [HAVE_MPS]: igc_xfree widget
+	value.
+	(digest_single_submenu) [HAVE_MPS]: free_gc_handle and igc_xfree
+	widget value. !! Is this right? Shouldn't free_gc_handle be called
+	also for !HAVE_MPS?
+
+	* src/marker.c (buf_charpos_to_bytepos): Use DO_MARKERS.
+	(buf_bytepos_to_charpos): Ditto.
+	(buf_bytepos_to_charpos) [HAVE_MPS]: Test BUF_MARKERS for being
+	nil.
+	(attach_marker) [HAVE_MPS]: igc_add_marker.
+	(unchain_marker) [HAVE_MPS]: igc_remove_marker.
+	(Fmarkers_in): Use DO_MARKERS.
+	(protect_cached_buffer) [HAVE_MPS]: New function creating a root
+	for cached_buffer.
+	(syms_of_marker) [HAVE_MPS]: Let pdumper call
+	protect_cached_buffer after load.
+
+================================================================================
+Date: 2026-11-30T15:32:26+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <867bhumltx.fsf@gnu.org>
+In-Reply-To: <m2qzg24crn.fsf@gmail.com> (message from Gerd
+ =?iso-8859-1?Q?M=F6llmann?= on Mon, 30 Nov 2026 15:25:32 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+
+> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+> Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+>  Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+> Date: Mon, 30 Nov 2026 15:25:32 +0100
+> 
+> Some more.
+> 
+> Forgot to mention: Please also see !! in the text. There are only 2,
+> IIRC.
+> 
+> 	* src/macros.c (Fstart_kbd_macro) [HAVE_MPS]: Use igc_xalloc_lisp
+> 	to alloc macro buffer.
+> 	(Fstart_kbd_macro) [HAVE_MPS]: Use igc_xnrealloc_lisp to realloc
+> 	macro buffer.
+> 	(Fstart_kbd_macro) [HAVE_MPS]: Use igc_xpalloc_lisp to grow macro
+> 	buffer.
+> 	(store_kbd_macro_char) [HAVE_MPS]: Ditto.
+> 
+> 	* src/macfont.m (macfont_get_open_type_spec) [HAVE_MPS]: Alloc
+> 	OpenTypeSpec with igc_xzalloc_ambig. Do not return NULL if
+> 	allocation returned NULL. Use igc_xfree.
+
+Nitpicking, if I may: our conventions are to leave 2 spaces between
+sentences, in commit log messages as well.
+
+Thanks for doing this, Gerd.
+
+================================================================================
+Date: 2026-11-30T17:12:01+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [FR] tab-line: add a way to disable mouse-clicks on the tab
+ with the group name
+Message-ID: <87tskywdz2.fsf@mail.linkov.net>
+In-Reply-To: <e927044d-d11e-4e3c-81ab-ee248b8aacb2@gmail.com>
+References: <e927044d-d11e-4e3c-81ab-ee248b8aacb2@gmail.com>
+
+> My main motivation was that I found the mouse-driven interaction with the
+> tab showing the group somehow confusing.
+> CAVEAT: it may be just me ;-).
+>
+> Anyhow, it would be nice to have a function/defcustom to disable mouse
+> clicks on that specific tab.
+
+Actually I see where is the problem.  We need to distinguish
+group tabs from buffer tabs visually.  Let's use the same
+face definitions for tab-line groups like from tab-bar groups.
+
+================================================================================
+Date: 2026-11-30T17:19:23+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <87v75euxoc.fsf@mail.linkov.net>
+In-Reply-To: <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+
+> find attached a new version of the patch. I Have finally opted for C-x <UP>
+> and C-x <DOWN> to create a second "axis" for the groups besides the
+> (horizontal) switching between buffers.
+
+We could try to leave 'C-x <UP>' and 'C-x <DOWN>' free,
+i.e. not bind them at all when groups are not used,
+for example by moving this condition to 'tab-line--define-keys'.
+
+> I hope I could improve windows.texi
+> enough with a more explanations for the tab groups.
+
+Thanks.  Since no one has objections to binding 'C-x <UP>' and 'C-x <DOWN>'
+for groups, you can now post the patch to bug-gnu-emacs for pushing.
+Also please reformat too long lines.  Some style checkers could help to fix this.
+
+================================================================================
+Date: 2026-11-30T17:33:24+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 2114d92bddd 2/2: * admin/notes/igc.changelog
+ (dbusbind.c): Updated to recent changes.
+Message-ID: <87v75eth2j.fsf@gmail.com>
+In-Reply-To: <87zeuqfq50.fsf@athena.silentflame.com>
+References: <179603041734.6664.8564015599940845342@vcs2.savannah.gnu.org>
+ <20261130092018.4AFACC1F9C7@vcs2.savannah.gnu.org>
+ <87zeuqfq50.fsf@athena.silentflame.com>
+
+On Mon, Nov 30 2026, Sean Whitton wrote:
+
+> Helmut Eller [30/Nov  4:20am -05] wrote:
+>> branch: feature/igc3
+>> commit 2114d92bdddc7d005f31e10c09a28a037b2d9500
+>> Author: Helmut Eller <eller.helmut@gmail.com>
+>> Commit: Helmut Eller <eller.helmut@gmail.com>
+>>
+>>     * admin/notes/igc.changelog (dbusbind.c): Updated to recent changes.
+>
+> Could you semicolon-prefix your commits to this file?  Thanks.
+
+Sure.
+
+================================================================================
+Date: 2026-11-30T17:41:56+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87ld6atgob.fsf@gmail.com>
+In-Reply-To: <m2qzg24crn.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+
+On Mon, Nov 30 2026, Gerd Möllmann wrote:
+
+> Some more.
+
+Thanks.  Committed.
+
+> Forgot to mention: Please also see !! in the text. There are only 2,
+> IIRC.
+
+I will look at it.  I'm not yet that far down the list with re-reading
+the diffs as you are.
+
+Helmut
+
+================================================================================
+Date: 2026-11-30T18:05:06+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: feature/igc3 cd53a8bc69b: ; admin/notes/igc.changelog: Even
+ more from Gerd
+Message-ID: <jwvzeuqb6c7.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261130163854.97139C1192C@vcs2.savannah.gnu.org>
+References: <179605673415.19673.17248833090004590983@vcs2.savannah.gnu.org>
+ <20261130163854.97139C1192C@vcs2.savannah.gnu.org>
+
+[...]
+> +	* src/lread.c (vector_from_rev_list) [!HAVE_MPS]: Also free_cons
+> +	the cons cell.
+> +	(bytecode_from_rev_list) [!HAVE_MPS]: pin_string bytecode to make
+> +	it immovable.
+> +	(read_entry_type, read_stack_entry, read_stack): Moved to lisp.h.
+> +	(mark_lread) [HAVE_MPS]: Don't define.
+[...]
+
+Why "Moved" when everything else is in the present tense?
+
+
+=== Stefan "in nitpicky mood"
+
+================================================================================
+Date: 2026-11-30T18:05:39+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+In-Reply-To: <87v75euxoc.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+
+On Mon, Nov 30, 2026 at 11:38 AM Juri Linkov <juri@linkov.net> wrote:
+
+> > find attached a new version of the patch. I Have finally opted for C-x
+> <UP>
+> > and C-x <DOWN> to create a second "axis" for the groups besides the
+> > (horizontal) switching between buffers.
+>
+> We could try to leave 'C-x <UP>' and 'C-x <DOWN>' free,
+> i.e. not bind them at all when groups are not used,
+> for example by moving this condition to 'tab-line--define-keys'.
+>
+> > I hope I could improve windows.texi
+> > enough with a more explanations for the tab groups.
+>
+> Thanks.  Since no one has objections to binding 'C-x <UP>' and 'C-x <DOWN>'
+> for groups, you can now post the patch to bug-gnu-emacs for pushing.
+> Also please reformat too long lines.  Some style checkers could help to
+> fix this.
+
+
+WRT key bindings and also equivalence in tab-bar groups, I have these
+commands in the wings for when I get back to tab-bar improvements.  I need
+to work on switching among groups not just staying within groups as these
+commands do.
+
+(defun tab-bar-switch-to-next-tab-in-group (&optional arg)
+  "Switch to ARGth next tab in the same group.
+Interactively, ARG is the prefix numeric argument and defaults to 1.  If
+within a group or there is no group, switch to the next tab."
+  (interactive "p")
+  (unless (integerp arg)
+    (setq arg 1))
+  (let* ((tabs (funcall tab-bar-tabs-function))
+         (current-tab (tab-bar--current-tab-find tabs))
+         (group (alist-get 'group current-tab))
+         (from-index (or (tab-bar--current-tab-index tabs) 0))
+         (to-index (mod (+ from-index arg) (length tabs))))
+    (when (or (null group)
+              (eq (alist-get 'group (nth to-index tabs))
+                  group))
+      (tab-bar-select-tab (1+ to-index)))))
+
+(defun tab-bar-switch-to-prev-tab-in-group (&optional arg)
+  "Switch to ARGth previous tab in the same group.
+Interactively, ARG is the prefix numeric argument and defaults to 1.  If
+within a group or there is no group, switch to the previous tab."
+  (interactive "p")
+  (unless (integerp arg)
+    (setq arg 1))
+  (tab-bar-switch-to-next-tab-in-group (- arg)))
+
+(keymap-global-set "H-M-}" #'tab-bar-switch-to-next-tab-in-group)
+(keymap-global-set "H-M-{" #'tab-bar-switch-to-prev-tab-in-group)
+
+================================================================================
+Date: 2026-11-30T18:08:09+01:00
+From: "Pedro A. Aranda" <paaguti@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <eccc037e-6e55-4c85-adf5-26c9b40cc66e@gmail.com>
+In-Reply-To: <87v75euxoc.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+
+OHi
+
+On 30/11/26 17:19, Juri Linkov wrote:
+>> find attached a new version of the patch. I Have finally opted for C-x <UP>
+>> and C-x <DOWN> to create a second "axis" for the groups besides the
+>> (horizontal) switching between buffers.
+> 
+> We could try to leave 'C-x <UP>' and 'C-x <DOWN>' free,
+> i.e. not bind them at all when groups are not used,
+> for example by moving this condition to 'tab-line--define-keys'.
+
+That's where they areright now.
+
+>> I hope I could improve windows.texi
+>> enough with a more explanations for the tab groups.
+> 
+> Thanks.  Since no one has objections to binding 'C-x <UP>' and 'C-x <DOWN>'
+> for groups, you can now post the patch to bug-gnu-emacs for pushing.
+> Also please reformat too long lines.  Some style checkers could help to fix this.
+
+Will try to find one... Would you have any suggestions? It's quite 
+obvious I don't use them :-)
+
+/PA
+-- 
+Pedro A. Aranda
+ox-latex & ox-beamer maintainer
+
+Sagen's Paradeiser! (ORF: Als Radiohören gefährlich war) => write BE!
+IA: onomatopeya del rebuzno
+2nd year of the New Koprocracy
+
+================================================================================
+Date: 2026-11-30T18:11:54+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 cd53a8bc69b: ; admin/notes/igc.changelog: Even
+ more from Gerd
+Message-ID: <m2jylus0px.fsf@gmail.com>
+In-Reply-To: <jwvzeuqb6c7.fsf-monnier+emacs@gnu.org>
+References: <179605673415.19673.17248833090004590983@vcs2.savannah.gnu.org>
+ <20261130163854.97139C1192C@vcs2.savannah.gnu.org>
+ <jwvzeuqb6c7.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier <monnier@iro.umontreal.ca> writes:
+
+> [...]
+>> +	* src/lread.c (vector_from_rev_list) [!HAVE_MPS]: Also free_cons
+>> +	the cons cell.
+>> +	(bytecode_from_rev_list) [!HAVE_MPS]: pin_string bytecode to make
+>> +	it immovable.
+>> +	(read_entry_type, read_stack_entry, read_stack): Moved to lisp.h.
+>> +	(mark_lread) [HAVE_MPS]: Don't define.
+> [...]
+>
+> Why "Moved" when everything else is in the present tense?
+
+Just to check if anyone ever actually reads this potential change log.
+
+> === Stefan "in nitpicky mood"
+
+Good that I can't commit to savannah anymore ;-).
+
+================================================================================
+Date: 2026-11-30T18:13:02+01:00
+From: "Pedro A. Aranda" <paaguti@gmail.com>
+Subject: Re: [FR] tab-line: add a way to disable mouse-clicks on the tab with
+ the group name
+Message-ID: <88d001d4-9849-4976-a514-92ce0c809f7f@gmail.com>
+In-Reply-To: <87tskywdz2.fsf@mail.linkov.net>
+References: <e927044d-d11e-4e3c-81ab-ee248b8aacb2@gmail.com>
+ <87tskywdz2.fsf@mail.linkov.net>
+
+Hi
+
+On 30/11/26 17:12, Juri Linkov wrote:
+>> My main motivation was that I found the mouse-driven interaction with the
+>> tab showing the group somehow confusing.
+>> CAVEAT: it may be just me ;-).
+>>
+>> Anyhow, it would be nice to have a function/defcustom to disable mouse
+>> clicks on that specific tab.
+> 
+> Actually I see where is the problem.  We need to distinguish
+> group tabs from buffer tabs visually.  Let's use the same
+> face definitions for tab-line groups like from tab-bar groups.
+
+I found the way of customising the tab with the group name, so that 
+should be solved now ;-)
+
+Thx,/PA
+-- 
+Pedro A. Aranda
+ox-latex & ox-beamer maintainer
+
+Sagen's Paradeiser! (ORF: Als Radiohören gefährlich war) => write BE!
+IA: onomatopeya del rebuzno
+2nd year of the New Koprocracy
+
