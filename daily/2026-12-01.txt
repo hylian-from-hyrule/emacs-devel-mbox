@@ -1,0 +1,1530 @@
+emacs-devel messages from 2026-11-30T18:15:00+01:00 to 2026-12-01T18:15:00+01:00
+
+================================================================================
+Date: 2026-11-30T18:25:58+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <87zeuqtemx.fsf@mail.linkov.net>
+In-Reply-To: <eccc037e-6e55-4c85-adf5-26c9b40cc66e@gmail.com>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <eccc037e-6e55-4c85-adf5-26c9b40cc66e@gmail.com>
+
+>> We could try to leave 'C-x <UP>' and 'C-x <DOWN>' free,
+>> i.e. not bind them at all when groups are not used,
+>> for example by moving this condition to 'tab-line--define-keys'.
+>
+> That's where they areright now.
+
+I meant something like
+
+  (when (eq tab-line-tabs-function #'tab-line-tabs-buffer-groups)
+    (keymap-set ctl-x-map "<up>" #'tab-line-switch-to-next-group))
+
+>> Also please reformat too long lines.  Some style checkers could help to fix this.
+>
+> Will try to find one... Would you have any suggestions? It's quite obvious
+> I don't use them :-)
+
+Maybe checkdoc and whitespace-mode?
+
+================================================================================
+Date: 2026-11-30T18:28:59+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <87v75etehw.fsf@mail.linkov.net>
+In-Reply-To: <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+
+> WRT key bindings and also equivalence in tab-bar groups, I have these
+> commands in the wings for when I get back to tab-bar improvements.  I need
+> to work on switching among groups not just staying within groups as these
+> commands do.
+
+Better to handle this in tab-bar-switch-to-next-tab
+by forcing tab-bar-tabs-function to return group's tabs.
+
+================================================================================
+Date: 2026-11-30T18:37:57+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <CAN+1HbqZU-06By+1ZZD19D24NfSCD2N=ry8sF=Q+oYxEHdycyA@mail.gmail.com>
+In-Reply-To: <87v75etehw.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+ <87v75etehw.fsf@mail.linkov.net>
+
+On Mon, Nov 30, 2026 at 12:30 PM Juri Linkov <juri@linkov.net> wrote:
+
+> > WRT key bindings and also equivalence in tab-bar groups, I have these
+> > commands in the wings for when I get back to tab-bar improvements.  I
+> need
+> > to work on switching among groups not just staying within groups as these
+> > commands do.
+>
+> Better to handle this in tab-bar-switch-to-next-tab
+> by forcing tab-bar-tabs-function to return group's tabs.
+>
+
+Always more than one way to skin a cat.  We have these tab-switching cases
+(and their prev variants):
+
+- next tab-bar tab
+- next tab-bar group
+- next tab-line tab
+- next tab-line group
+
+I use keyboard bindings to mimic a web browser for tab-bar tabs:
+
+(keymap-global-set "M-}" #'tab-bar-switch-to-next-tab)
+
+Obv, web browser group navigation isn't as convenient as this:
+
+(keymap-global-set "H-M-}" #'tab-bar-switch-to-next-tab-in-group)
+
+For people that use tab-bar and tab-line, it would be good to have similar
+key bindings.
+
+FWIW, I tend not to prefer C-x <down> as a tab-line (or tab-bar) global
+binding.
+
+================================================================================
+Date: 2026-11-30T18:40:10+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87bj76tdz9.fsf@gmail.com>
+In-Reply-To: <m2jyly4j1g.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com>
+
+On Fri, Nov 27 2026, Gerd Möllmann wrote:
+
+> And more, the whole thing as an attachment.
+
+In
+
+  * src/dispextern.h (struct glyph_magtrix) [HAVE_MPS] New member
+  igc_info.
+
+do you remember what igc_info was for?  It doesn't seem to be used
+(anymore).
+
+================================================================================
+Date: 2026-11-30T18:54:59+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2fqwiryq4.fsf@gmail.com>
+In-Reply-To: <87bj76tdz9.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <87bj76tdz9.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Fri, Nov 27 2026, Gerd Möllmann wrote:
+>
+>> And more, the whole thing as an attachment.
+>
+> In
+>
+>   * src/dispextern.h (struct glyph_magtrix) [HAVE_MPS] New member
+>   igc_info.
+>
+> do you remember what igc_info was for?  It doesn't seem to be used
+> (anymore).
+
+It was one of the very early commits in cl-packages that added that:
+
+  bbe9a73af2d8db66bdee5403e4784b4ce6e97207
+  Author:     Gerd Möllmann <gerd.moellmann@gmail.com>
+  AuthorDate: Tue Feb 27 11:49:16 2024 +0100
+  Commit:     Gerd Möllmann <gerd.moellmann@gmail.com>
+  CommitDate: Tue Feb 27 11:49:16 2024 +0100
+
+  Parent:     7898f6e2e6a WIP
+  Merged:     emacs-20 emacs-23 mps
+  Contained:  areas cl-packages cl-packages-orig cl-packages2 cl-packages3 igc/native-comp immovable
+              intern-wo-shorthands llvm ncterm neon port-marker-vector position-in-marker-vector se-matrix
+              text-index tty-menu undo-list with-hash-impl
+  Follows:    emacs-29.1.90 (170420)
+  Precedes:   hash-tables-1 (161)
+
+  Glyph matrix
+
+  4 files changed, 68 insertions(+), 1 deletion(-)
+  src/dispextern.h |  4 ++++
+  src/dispnew.c    | 11 ++++++++++-
+  src/igc.c        | 52 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+  src/igc.h        |  2 ++
+
+  modified   src/dispextern.h
+  @@ -829,6 +829,10 @@ #define CHAR_GLYPH_PADDING_P(GLYPH) (GLYPH).padding_p
+     /* Values of BEGV and ZV as of last redisplay.  Set in
+        mark_window_display_accurate_1.  */
+     ptrdiff_t begv, zv;
+  +
+  +# ifdef HAVE_MPS
+  +  void *igc_info;
+  +# endif
+   };
+
+And I can't find any use ever of that. I guess I was probably using that
+here because I used it elsewhere and thought it might cone handy here
+too. So, can go.
+
+================================================================================
+Date: 2026-11-30T18:56:16+01:00
+From: "Pedro A. Aranda" <paaguti@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <9743ee76-a643-414a-b576-86803f993413@gmail.com>
+In-Reply-To: <87zeuqtemx.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <eccc037e-6e55-4c85-adf5-26c9b40cc66e@gmail.com>
+ <87zeuqtemx.fsf@mail.linkov.net>
+
+On 30/11/26 18:25, Juri Linkov wrote:
+>>> We could try to leave 'C-x <UP>' and 'C-x <DOWN>' free,
+>>> i.e. not bind them at all when groups are not used,
+>>> for example by moving this condition to 'tab-line--define-keys'.
+>>
+>> That's where they areright now.
+> 
+> I meant something like
+> 
+>    (when (eq tab-line-tabs-function #'tab-line-tabs-buffer-groups)
+>      (keymap-set ctl-x-map "<up>" #'tab-line-switch-to-next-group))
+
+Ahh....
+
+>>> Also please reformat too long lines.  Some style checkers could help to fix this.
+>>
+>> Will try to find one... Would you have any suggestions? It's quite obvious
+>> I don't use them :-)
+> 
+> Maybe checkdoc and whitespace-mode?
+
+I found an elisp-lint thing in melpa that seems to do that and more...
+and I wrote a simple elisp-fixes function for all my wrong parens...
+
+Thx, /PA
+-- 
+Pedro A. Aranda
+ox-latex & ox-beamer maintainer
+
+Sagen's Paradeiser! (ORF: Als Radiohören gefährlich war) => write BE!
+IA: onomatopeya del rebuzno
+2nd year of the New Koprocracy
+
+================================================================================
+Date: 2026-11-30T18:59:05+01:00
+From: =?utf-8?Q?Elijah_Gabe_P=C3=A9rez?= <eg642616@gmail.com>
+Subject: Re: Should whitespace-mode switch from display-table to jit-look?
+Message-ID: <8733sifbfa.fsf@gmail.com>
+In-Reply-To: <86cxrmmrpn.fsf@gnu.org>
+References: <87bj77p4os.fsf@gmail.com> <86cxrmmrpn.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Elijah Gabe Pérez <eg642616@gmail.com>
+>> Date: Sun, 29 Nov 2026 18:02:11 -0600
+>> 
+>> The only solution I found is to use jit-lock or font-lock machinery
+>> instead of display-table (I would prefer jit-lock since some users
+>> probably would want to use whitespace-mode in buffers such as help-mode,
+>> etc.)
+>> 
+>> Before I start coding, I'd like to know what you all think of this idea.
+>
+> Details, please.  whitespace-mode displays specific characters as
+> other characters; jit-lock is for showing the original characters in
+> special non-default typefaces (color, font, underline, etc.).  How do
+> you intend to reconcile these two very different functionalities?
+
+For jit-lock, it can use the display property for each character,
+whitespace-mode already uses font-lock for some cases.
+
+I have these little test code that demonstrate how it can be done (in this
+case using font-lock):
+
+   (progn
+     (push 'display font-lock-extra-managed-props)
+     (font-lock-add-keywords
+      nil `((,(char-to-string (car (alist-get 'space-mark whitespace-display-mappings)))
+             0
+             (prog1 nil
+                 (add-text-properties (match-beginning 0) (match-end 0) '(face whitespace-space))
+                 (put-text-property (match-beginning 0) (match-end 0) 'display
+                                    (propertize ,(char-to-string (aref (nth 1 (alist-get 'space-mark whitespace-display-mappings)) 0)))))))))
+
+   (progn
+     (push 'display font-lock-extra-managed-props)
+     (font-lock-add-keywords
+      nil `((,(char-to-string (car (alist-get 'tab-mark whitespace-display-mappings)))
+             0
+             (prog1 nil
+               (add-text-properties (match-beginning 0) (match-end 0) '(face whitespace-tab))
+               (put-text-property (match-beginning 0) (match-end 0) 'display
+                                  (propertize (concat
+                                               ,(char-to-string (aref (nth 1 (alist-get 'tab-mark whitespace-display-mappings)) 0))
+                                               (make-string
+                                                (1- (abs (- (progn (goto-char (match-beginning 0)) (current-column))
+                                                            (progn (goto-char (match-end 0)) (current-column))))))))))))))
+
+The second progn can be tested pasting the line below in the
+scratch-buffer:
+
+---
+  	       	(memq 'big-indent              whitespace-active-style)
+---
+
+It don't misalign the tab characters unlike whitespace-mode:
+
+  »            »(memq 'big-indent              whitespace-active-style)
+
+================================================================================
+Date: 2026-11-30T20:18:58+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Should whitespace-mode switch from display-table to jit-look?
+Message-ID: <8633sim8kd.fsf@gnu.org>
+In-Reply-To: <8733sifbfa.fsf@gmail.com> (message from Elijah Gabe
+ =?utf-8?Q?P=C3=A9rez?= on Mon, 30 Nov 2026 11:59:05 -0600)
+References: <87bj77p4os.fsf@gmail.com> <86cxrmmrpn.fsf@gnu.org>
+ <8733sifbfa.fsf@gmail.com>
+
+> From: Elijah Gabe Pérez <eg642616@gmail.com>
+> Cc: emacs-devel@gnu.org
+> Date: Mon, 30 Nov 2026 11:59:05 -0600
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > Details, please.  whitespace-mode displays specific characters as
+> > other characters; jit-lock is for showing the original characters in
+> > special non-default typefaces (color, font, underline, etc.).  How do
+> > you intend to reconcile these two very different functionalities?
+> 
+> For jit-lock, it can use the display property for each character,
+> whitespace-mode already uses font-lock for some cases.
+
+The 'display' property is problematic, so be prepared for unintended
+consequences.  For example, if you use a display property for a
+newline (as a string with embedded newline), you will be unable to
+place the cursor at EOL.
+
+If we add this, it will have to be an optional feature, not a
+replacement for the display-table based implementation.  Because
+display properties have their own peculiar problems.
+
+================================================================================
+Date: 2026-11-30T21:02:11+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <875wxet7ek.fsf@gmail.com>
+In-Reply-To: <m2fqwiryq4.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <87bj76tdz9.fsf@gmail.com>
+ <m2fqwiryq4.fsf@gmail.com>
+
+On Mon, Nov 30 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Fri, Nov 27 2026, Gerd Möllmann wrote:
+>>
+>>> And more, the whole thing as an attachment.
+>>
+>> In
+>>
+>>   * src/dispextern.h (struct glyph_magtrix) [HAVE_MPS] New member
+>>   igc_info.
+>>
+>> do you remember what igc_info was for?  It doesn't seem to be used
+>> (anymore).
+>
+> It was one of the very early commits in cl-packages that added that:
+>
+>   bbe9a73af2d8db66bdee5403e4784b4ce6e97207
+>   Author:     Gerd Möllmann <gerd.moellmann@gmail.com>
+>   AuthorDate: Tue Feb 27 11:49:16 2024 +0100
+>   Commit:     Gerd Möllmann <gerd.moellmann@gmail.com>
+>   CommitDate: Tue Feb 27 11:49:16 2024 +0100
+>
+>   Parent:     7898f6e2e6a WIP
+>   Merged:     emacs-20 emacs-23 mps
+>   Contained:  areas cl-packages cl-packages-orig cl-packages2 cl-packages3 igc/native-comp immovable
+>               intern-wo-shorthands llvm ncterm neon port-marker-vector position-in-marker-vector se-matrix
+>               text-index tty-menu undo-list with-hash-impl
+>   Follows:    emacs-29.1.90 (170420)
+>   Precedes:   hash-tables-1 (161)
+>
+>   Glyph matrix
+>
+>   4 files changed, 68 insertions(+), 1 deletion(-)
+>   src/dispextern.h |  4 ++++
+>   src/dispnew.c    | 11 ++++++++++-
+>   src/igc.c        | 52 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+>   src/igc.h        |  2 ++
+>
+>   modified   src/dispextern.h
+>   @@ -829,6 +829,10 @@ #define CHAR_GLYPH_PADDING_P(GLYPH) (GLYPH).padding_p
+>      /* Values of BEGV and ZV as of last redisplay.  Set in
+>         mark_window_display_accurate_1.  */
+>      ptrdiff_t begv, zv;
+>   +
+>   +# ifdef HAVE_MPS
+>   +  void *igc_info;
+>   +# endif
+>    };
+>
+> And I can't find any use ever of that. I guess I was probably using that
+> here because I used it elsewhere and thought it might cone handy here
+> too. So, can go.
+
+Thanks.  It's gone now.
+
+Helmut
+
+================================================================================
+Date: 2026-11-30T21:15:19+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87mrqqhy96.fsf@posteo.net>
+In-Reply-To: <aw1Bue2/1khbmCV3@tuxteam.de>
+References: <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+ <87tskyj0a9.fsf@posteo.net> <87y0aaae84.fsf@web.de>
+ <aw1Bue2/1khbmCV3@tuxteam.de>
+
+tomas@tuxteam.de writes:
+
+> On Mon, Nov 30, 2026 at 09:57:31AM +0100, Dr. Arne Babenhauserheide wrote:
+>> Philip Kaludercic <philipk@posteo.net> writes:
+>> 
+>> > itself, I think the best outcome would be if the rule for now was
+>> 
+>> Regarding the "for now": keep in mind that the current state is that LLM
+>> generated changes may violate copyright and as such cause liability to
+>> lawsuits.
+>
+> Yes. My hope is that in two to three years' time we'll know more.
+>
+>> The discussion shouldn’t be "for now", but "if the GNU lawyers find out
+>> that it’s legally safe".
+>
+> That'd be a prerequisite, I hope. (I expect the "industry" pushing for,
+> and possibly succeeding at, softening copyright, but just for themselves).
+
+Sorry if this was not clear, I didn't mean to disregard the copyright
+situation, but instead "if the copyright situation is sorted out and it
+is decided not to be an issue", then I would favor an approach to
+accepting LLM contributions (intentionally without making it
+convenient), as described above.
+
+> Cheers
+
+================================================================================
+Date: 2026-12-01T00:11:04+01:00
+From: Jeremy Bryant <jb@jeremybryant.net>
+Subject: Re: feature/igc3 status
+Message-ID: <87wlptj4on.fsf@jeremybryant.net>
+In-Reply-To: <875wxet7ek.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <87bj76tdz9.fsf@gmail.com>
+ <m2fqwiryq4.fsf@gmail.com> <875wxet7ek.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Mon, Nov 30 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Fri, Nov 27 2026, Gerd Möllmann wrote:
+>>>
+>>>> And more, the whole thing as an attachment.
+>>>
+>>> In
+>>>
+>>>   * src/dispextern.h (struct glyph_magtrix) [HAVE_MPS] New member
+>>>   igc_info.
+>>>
+>>> do you remember what igc_info was for?  It doesn't seem to be used
+>>> (anymore).
+>>
+
+...
+
+>>   +# ifdef HAVE_MPS
+>>   +  void *igc_info;
+>>   +# endif
+>>    };
+>>
+>> And I can't find any use ever of that. I guess I was probably using that
+>> here because I used it elsewhere and thought it might cone handy here
+>> too. So, can go.
+>
+> Thanks.  It's gone now.
+>
+> Helmut
+
+Perhaps this is unrelated; however in the same igc.c, there is a primitive igc-info.
+
+igc-info is called by igc-stats-mode in igc.el, for statistics purposes.
+
+================================================================================
+Date: 2026-12-01T04:44:35+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m21p81br6k.fsf@gmail.com>
+In-Reply-To: <87wlptj4on.fsf@jeremybryant.net>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4p6angg.fsf@gmail.com>
+ <878q2yz9rw.fsf@athena.silentflame.com> <878q2yqtdz.fsf@gmail.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <87bj76tdz9.fsf@gmail.com>
+ <m2fqwiryq4.fsf@gmail.com> <875wxet7ek.fsf@gmail.com>
+ <87wlptj4on.fsf@jeremybryant.net>
+
+Jeremy Bryant <jb@jeremybryant.net> writes:
+
+>
+> Perhaps this is unrelated; however in the same igc.c, there is a primitive igc-info.
+>
+> igc-info is called by igc-stats-mode in igc.el, for statistics purposes.
+
+No, that's something different.
+
+In the beginning, I used a void *igc_info sometimes to associate an
+Emacs data structure with MPS data, for example handles are something.
+Don't know if much of that has survived. Probably not.
+
+================================================================================
+Date: 2026-12-01T04:55:02+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2wlptac4p.fsf@gmail.com>
+In-Reply-To: <867bhumltx.fsf@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <867bhumltx.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+>> Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+>>  Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+>> Date: Mon, 30 Nov 2026 15:25:32 +0100
+>> 
+>> Some more.
+>> 
+>> Forgot to mention: Please also see !! in the text. There are only 2,
+>> IIRC.
+>> 
+>> 	* src/macros.c (Fstart_kbd_macro) [HAVE_MPS]: Use igc_xalloc_lisp
+>> 	to alloc macro buffer.
+>> 	(Fstart_kbd_macro) [HAVE_MPS]: Use igc_xnrealloc_lisp to realloc
+>> 	macro buffer.
+>> 	(Fstart_kbd_macro) [HAVE_MPS]: Use igc_xpalloc_lisp to grow macro
+>> 	buffer.
+>> 	(store_kbd_macro_char) [HAVE_MPS]: Ditto.
+>> 
+>> 	* src/macfont.m (macfont_get_open_type_spec) [HAVE_MPS]: Alloc
+>> 	OpenTypeSpec with igc_xzalloc_ambig. Do not return NULL if
+>> 	allocation returned NULL. Use igc_xfree.
+>
+> Nitpicking, if I may: our conventions are to leave 2 spaces between
+> sentences, in commit log messages as well.
+
+Seems I can't get used to this. Either touch-typing or 2 spaces.
+
+BTW, just tried if free Gemini can be used to fix such change logs. Also
+the use of past tense. It does that very well. Maybe one could let it
+fix igc.changelog at the end? I don't think that's a copyright or
+ethical problem?
+
+The prompt I used was
+
+  I have a GNU-style ChangeLog file which (1) sometimes uses past tense
+  instead od present tense in entries, and (2) does not use two spaces
+  after a period at sentence ends. Is that something you could fix?
+
+================================================================================
+Date: 2026-12-01T06:22:51+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2se0ha82c.fsf@gmail.com>
+In-Reply-To: <m2qzg24crn.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87cxrti2nm.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+Moin. More, and no end in sight yet
+
+	* src/print.c (being_printed): Remove global variable.
+	(struct print_context): Add member being_printed.
+	(Fprin1): Adapt to changed signature of function print, taking a
+	context now.
+	(print): Does take a print_context argument now, and no longer a
+	printcharfun.
+	(print): Adapt to changed singature of print_object.
+	(struct print_pp_entry, struct print_pp_stack): Now in lisp.h.
+	(grow_pp_stack) [HAVE_MPS]: Use igc_xpalloc_pp_stack.
+	(pp_stack_push_value): Rewritten.
+	(pp_stack_push_values) [HAVE_MPS]: Implementation for igc.
+	(pp_stack_pop): Rewritten.
+	(print_preprocess) [HAVE_MPS]: Handle pp_stack_push_values
+	differently because that functon has a different signature with
+	and without HAVE_MPS. !! Can one change that?
+	(print_preprocess): Use DOHASH for hash tables.
+	(print_vectorlike_unreadable): Change signature, take a
+	print_context argument. Adapt to print_object signature change.
+	(print_vectorlike_unreadable): Add case for
+	PVEC_MODULE_GLOBAL_REFERENCE
+	(print_vectorlike_unreadable) [HAVE_MPS] && !USE_EPHEMERON_POOL: Add case for
+	PVEC_WEAK_HASH_TABLE.
+	(enum print_entry_type, struct print_stack_entry, struct
+	print_stack): Move to lisp.h.
+	(grow_print_stack) [HAVE_MPS]: Use igc_xpalloc_print_stack.
+	(print_stack_pop): New function.
+	(print_object): Change signature to take a print_context.
+	Adapt to change of being_printed.
+	(print_object) [HAVE_MPS] && !USE_EPHEMERON_POOL: Add case for
+	PVEC_WEAK_HASH_TABLE.
+	(print_object) [HAVE_MPS]: Add case of PE_free that aborts.
+	(print_object): Use print_stack_pop instead of manually
+	decrementing.
+	(print_interval): Change signature to take a print_context.  Adapt
+	implementation.
+
+	* src/pgtkterm.h (struct scroll_bar): vectorlike_header is now a
+	struct.
+
+	* src/pgtkterm.c (pgtk_enumerate_devices) [HAVE_MPS]: Use
+	igc_xzalloc_ambig to alloc pgtk_device_t structs.
+	(pgtk_free_devices) [HAVE_MPS]: Use igc_xfree instead of xfree.
+	(evq_enqueue) [HAVE_MPS]: Use igc_xzalloc_ambig.
+	(mark_pgtkterm) [HAVE_MPS]: Don't define.
+	(pgtk_free_frame_resources) [HAVE_MPS]: Use igc_xfree.
+	(xg_scroll_callback): Use gc_handles for scroll_bars.
+	(xg_end_scroll_callback): Ditto.
+	(size_allocate): Ditto.
+	(pgtk_link_touch_point) [HAVE_MPS]: Use igc_xzalloc_ambig for
+	pgtk_touch_point structs.
+	(pgtk_unlink_touch_point) [HAVE_MPS]: Use igc_xfree for
+	touchpoints.
+	(pgtk_unlink_touch_points) [HAVE_MPS]: Ditto.
+	(pgtk_set_event_handler): Use gc_handle_for_pvec for frame.
+	(pgtk_term_init) [HAVE_MPS]: Use igc_xzalloc_ambig for
+	pgtk_display_info.
+	(pgtk_delete_display) [HAVE_MPS]: Use igc_xfree to free
+	touchpoints and dpyinfo.
+
+	* src/pgtkselect.c (pgtk_own_selection): xstrdup string data and
+	xfree later.
+	(lisp_data_to_selection_data): xmalloc and memcpy string data.
+
+	* src/pgtkmenu.c (menu_highlight_callback): Adapt to using
+	gc_handles for help.
+	(menubar_selection_callback): Ditto.
+	(pgtk_menu_show): Use SAFE_ALLOCA_LISP instead of SAFE_MALLOCA.
+
+	* src/pgtkfns.c (Fx_create_frame) [HAVE_MPS]: Alloc FRAME_X_OUTPUT
+	with igc_xzalloc_ambig.
+	(pgtk_create_tip_frame) [HAVE_MPS]: Alloc output_data.pgtk
+	with igc_xzalloc_ambig.
+
+	* src/pdumper.c (enum dump_reloc_type)  [HAVE_MPS]: Add
+	RELOC_BUFFER, RELOC_CHARSET_CODE_SPACE_MASK, RELOC_CHARSET_TABLE.
+	(toplevel): Add a static_assert that reloc enums fit in
+	EMACS_RELOC_LENGTH_BITS.
+	(struct dump_header) [HAVE_MPS]: Add igc_object_starts, code_space_masks,
+	cold_user_data_start, dump_off heap_end.
+	(enum cold_op): Unconditionally define COLD_OP_NATIVE_SUBR.  !!  This
+	looks like #ifdef HAVE_NATIVE_COMP has been added in master and
+	igc should do it too?
+	(struct dump_context) [HAVE_MPS]: Add weak_hash_tables,
+	Lisp_Object igc_object_starts, igc_base_offset, igc_obj_dumped;
+	igc_type;
+	(dump_ptr_referrer): !!  Looks like this function has been changed
+	to not use sprintf in master by Paul Eggert.
+	(dump_igc_check_object_starts, dump_igc_start_obj)
+	(dump_igc_finish_obj) [HAVE_MPS]: New functions.
+	(dump_object_start_1, dump_object_finish_1): New functions.
+	(dump_object_start, dump_object_finish): Change signature, call
+	them and call dump_igc_start_obj and dump_igc_finish_obj if
+	HAVE_MPS.
+	(dump_enqueue_object): Reformat a function call.
+	(dump_fixup_type) [HAVE_MPS]: Add DUMP_FIXUP_CHARSET_CODE_SPACE_MASK.
+	(dump_object_start_pseudovector): vectorlike_header is now a
+	struct, adapt to new signature of dump_object_start.
+	(START_DUMP_PVEC): vectorlike_header is now a struct.  Zero output
+	buffer.
+	(everywhere): vectorlike_header is no longer a union but a struct.
+	(dump_cons): Adapt call to dump_start_object to new signature.
+	(dump_interval_tree): Ditto.
+	(dump_string): Ditto.
+	(dump_marker) [HAVE_MPS]: Adapt to changes in markers for igc.
+	(dump_interval_node): Adapt call to dump_start_object to new signature.
+	(dump_bignum) [HAVE_MPS]: Adapt call to dump_start_object to new
+	signature.
+	(dump_bignum): Return result of finish_dump_pvec.
+	(dump_float): Adapt call to dump_start_object to new signature.
+	(dump_blv): Ditto.
+	(dump_symbol): Ditto.
+	(dump_vectorlike_generic): Ditto.  Use igc_start/finish_obj_1.
+	Call dump_igc_finish_obj in the end if HAVE_MPS.
+	(hash_table_contents): Rewrite.
+	(dump_hash_table_list) [HAVE_MPS]: Add implementation for igc,
+	return dump offset.
+	(hash_table_freeze): Adapt to changes in hash table implementation.
+	(dump_hash_vec): Rename from dump_hash_table_contents and rewrite.
+	(dump_hash_table_kv_slot, dump_hash_table_kv)
+	[USE_EPHEMERON_POOL]: New functions.
+	(dump_hash_table_key, dump_hash_table_value) [0]: !! New
+	functions in #if 0.
+	(dump_hash_table_kv_part): New function.
+	(dump_hash_table): Rewrite.
+	(dump_obarray_buckets): Ditto.
+	(dump_obarray_buckets): New function.
+	(dump_obarray): Make sure igc_header is output.
+	(dump_buffer): Likewise.  !!  I think.
+	(dump_buffer): Push RELOC_BUFFER.
+	(dump_buffer) [HAVE_MPS]: Dump_own_text.markers differently.
+	(dump_bool_vector) [HAVE_MPS]: dump_igc_start/finish_obj.
+	(dump_subr): Adapt call to dump_start_object to new signature.
+	(dump_subr): !!  #ifdef HAVE_NATIVE_COMP removals in the diff.  I
+	suspect these #ifdefs were added in master, and didn't find their
+	way to igc.  Use dump_field_lv for command_modes.
+	(dump_vectorlike) [HAVE_MPS] && !USE_EPHEMERON_POOL: Add case for
+	PVEC_WEAK_HASH_TABLE.
+	(dump_vectorlike): Add case for PVEC_MODULE_GLOBAL_REFERENCE.  Use
+	snprintf instead of sprintf.
+	(dump_charset): Use dump_object_start/finish_1.  Call
+	dump_igc_start/finish_obj explicitly if HAVE_MPS.  Push a
+	RELOC_CHARSET_TABLE.
+	(dump_cold_string) [HAVE_MPS]: Implementation for igc.  Call
+	dump_igc_finish_obj.
+	(dump_cold_charset) [HAVE_MPS]: Implementation for igc.
+	(dump_cold_charsets) [HAVE_MPS]: New function.
+	(dump_cold_buffer) [HAVE_MPS]: Call dump_igc_start/finish_obj.
+	(dump_cold_native_subr) [HAVE_MPS]: Ditto.
+	(dump_drain_cold_data) [HAVE_MPS]: Call dump_cold_charsets.
+	(dump_emit_dump_reloc): Use dump_object_start/finish_1.
+	(dump_decode_igc_dump_reloc, dump_emit_igc_dump_reloc) [HAVE_MPS]:
+	New functions.
+	(dump_emit_emacs_reloc): Use dump_object_start/finish_1.
+	(dump_do_fixup) [HAVE_MPS]: Add case for
+	DUMP_FIXUP_CHARSET_CODE_SPACE_MASK.
+	(Fdump_emacs_portable) [HAVE_MPS]: Don't do finalizers and
+	garbage_collect.
+	(Fdump_emacs_portable) [HAVE_MPS]: Init context igc_object_starts to nil.
+	Dump objects of type IGC_OBJ_DUMPED_BYTES.
+	(Fdump_emacs_portable): Change final message printed to stderr to
+	show more info.
+	(dump_anonymous_allocate) [HAVE_MPS]: New function.
+	(dump_anonymous_allocate_w32) [HAVE_MPS]: Don't define.
+	(dump_anonymous_allocate_posix) [HAVE_MPS]: Ditto.
+	(dump_anonymous_allocate) [HAVE_MPS]: Ditto.
+	(dump_map_file_w32) [HAVE_MPS]: Ditto.
+	(dump_map_file_posix) [HAVE_MPS]: Ditto.
+	(dump_unmap_file) [HAVE_MPS]: Ditto.
+	(dump_map_file_w32) [HAVE_MPS]: Ditto.
+	(dump_map_file_posix) [HAVE_MPS]: Ditto.
+	(dump_map_file) [HAVE_MPS]: Ditto.
+	(dump_discard_mem): Make externally visible.
+	(dump_mmap_discard_contents) [HAVE_MPS]: Do nothing because MPS
+	doesn't use mmap.
+	(dump_mm_heap_cb_release) [HAVE_MPS]: Don't define.
+	(dump_mmap_release_mps, dump_mmap_contiguous_mps) [HAVE_MPS]: New functions.
+	(dump_mmap_contiguous) [HAVE_MPS]: Make it work for MPS.
+	(pdumper_next_object) [HAVE_MPS]: New function.
+	(dump_do_dump_relocation) [HAVE_MPS]: Add cases for RELOC_BIGNUM,
+	RELOC_BUFFER, RELOC_CHARSET_CODE_SPACE_MASK, RELOC_CHARSET_TABLE.
+	(pdumper_load) [HAVE_MPS]: Call igc_on_pdump_loaded.
+	(pdumper_load) [HAVE_MPS] && !USE_EPHEMERON_POOL: Call
+	weak_hash_table_thaw.
+
+	* src/pdumper.h (dump_loaded_p): Declare function.
+	(struct pdumper_object_it) [HAVE_MPS]: New struct.
+	(*pdumper_next_object) [HAVE_MPS]: Declare.
+	(dump_discard_mem): Declare.
+
+================================================================================
+Date: 2026-12-01T08:55:07+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87zeupsaec.fsf@gmail.com>
+In-Reply-To: <m2se0ha82c.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com>
+
+On Tue, Dec 01 2026, Gerd Möllmann wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+> Moin. More,
+
+Thanks.  Added.
+
+> and no end in sight yet
+
+At least lisp.h and pdumper.c are already done.  fns.c seems to be the
+main offender left.  The other files seem more manageable.
+
+Helmut
+
+================================================================================
+Date: 2026-12-01T08:57:01+01:00
+From: tomas@tuxteam.de
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <aw59zeeUm35sjtgI@tuxteam.de>
+In-Reply-To: <87mrqqhy96.fsf@posteo.net>
+References: <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <E1xXsBt-0019iO-K6@fencepost.gnu.org>
+ <87tskyj0a9.fsf@posteo.net> <87y0aaae84.fsf@web.de>
+ <aw1Bue2/1khbmCV3@tuxteam.de> <87mrqqhy96.fsf@posteo.net>
+
+On Mon, Nov 30, 2026 at 08:15:19PM +0000, Philip Kaludercic wrote:
+
+[copyright]
+
+> > That'd be a prerequisite, I hope. (I expect the "industry" pushing for,
+> > and possibly succeeding at, softening copyright, but just for themselves).
+> 
+> Sorry if this was not clear, I didn't mean to disregard the copyright
+> situation, but instead "if the copyright situation is sorted out and it
+> is decided not to be an issue", then I would favor an approach to
+> accepting LLM contributions (intentionally without making it
+> convenient), as described above.
+
+No, you were clear. It was me who wasn't: I just wanted to say "expect
+the ground to shift beneath us, and fast". Much of the GPL is based on
+copright law which has changed very slowly up to now. I have the hunch
+that this might be different in the future.
+
+Cheers
+-- 
+t
+
+================================================================================
+Date: 2026-12-01T09:13:30+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2o6b5a05x.fsf@gmail.com>
+In-Reply-To: <87zeupsaec.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <87zeupsaec.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> At least lisp.h and pdumper.c are already done.  
+
+Ja, ich mach drei Kreuze.
+
+> fns.c seems to be the main offender left. The other files seem more
+> manageable.
+>
+> Helmut
+
+================================================================================
+Date: 2026-12-01T10:06:41+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: feature/igc3 status
+Message-ID: <87o6b5fjz2.fsf@athena.silentflame.com>
+In-Reply-To: <m2wlptac4p.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <867bhumltx.fsf@gnu.org> <m2wlptac4p.fsf@gmail.com>
+
+Gerd Möllmann [01/Dec  4:55am +01] wrote:
+> BTW, just tried if free Gemini can be used to fix such change logs. Also
+> the use of past tense. It does that very well. Maybe one could let it
+> fix igc.changelog at the end? I don't think that's a copyright or
+> ethical problem?
+>
+> The prompt I used was
+>
+>   I have a GNU-style ChangeLog file which (1) sometimes uses past tense
+>   instead od present tense in entries, and (2) does not use two spaces
+>   after a period at sentence ends. Is that something you could fix?
+
+Please do not do this.  It's not worth the risk of straying over the
+line into what's not allowed and there has already been a controversial
+incident when a commit message was LLM-authored.
+
+'M-x repunctuate-sentences' works well :)
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-01T11:54:38+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: feature/igc3 updated (cbeb97fb2de -> 88ad7acdf88)
+Message-ID: <87a4mpfez5.fsf@athena.silentflame.com>
+In-Reply-To: <179611922870.14317.4343197354266818005@vcs2.savannah.gnu.org>
+References: <179611922870.14317.4343197354266818005@vcs2.savannah.gnu.org>
+
+I just wanted to thank you for all the documentation and simplifications
+changes you're making before the merge.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-01T11:59:16+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: FR: Promote (completion--selected-candidate)
+Message-ID: <874icxferf.fsf@athena.silentflame.com>
+In-Reply-To: <abbf3c02-7e92-40c9-8413-afec6a530e4f@gmail.com>
+References: <888723e9-f2a7-4b52-ac6d-6747b3a76b91@gmail.com>
+ <87fqwpi2qm.fsf@athena.silentflame.com>
+ <8651321d-1b46-47e6-9097-a99ab1df63e7@gmail.com>
+ <877bi1hwc9.fsf@athena.silentflame.com>
+ <abbf3c02-7e92-40c9-8413-afec6a530e4f@gmail.com>
+
+Pedro A. Aranda [25/Nov  5:16pm +01] wrote:
+> OK, so we were talking about this...
+
+Yes -- installed, thanks.
+
+I changed your commit message to this:
+
+  minibuffer.el: Promote completion-selected-candidate
+
+  * lisp/minibuffer.el (completion--selected-candidate): Rename to ...
+  (completion-selected-candidate): ... this.  All uses changed.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-01T12:29:24+01:00
+From: Pedro Andres Aranda Gutierrez <paaguti@gmail.com>
+Subject: Re: FR: Promote (completion--selected-candidate)
+Message-ID: <CAO48Bk-31=P+xAj4Vv7QyFHpa2FzneFX9Ow0jZTJjCVbFK_a7g@mail.gmail.com>
+In-Reply-To: <874icxferf.fsf@athena.silentflame.com>
+References: <888723e9-f2a7-4b52-ac6d-6747b3a76b91@gmail.com>
+ <87fqwpi2qm.fsf@athena.silentflame.com>
+ <8651321d-1b46-47e6-9097-a99ab1df63e7@gmail.com>
+ <877bi1hwc9.fsf@athena.silentflame.com>
+ <abbf3c02-7e92-40c9-8413-afec6a530e4f@gmail.com>
+ <874icxferf.fsf@athena.silentflame.com>
+
+Great! Thx a ton, /PA
+
+On Tue, 1 Dec 2026 at 11:59, Sean Whitton <spwhitton@spwhitton.name> wrote:
+
+> Pedro A. Aranda [25/Nov  5:16pm +01] wrote:
+> > OK, so we were talking about this...
+>
+> Yes -- installed, thanks.
+>
+> I changed your commit message to this:
+>
+>   minibuffer.el: Promote completion-selected-candidate
+>
+>   * lisp/minibuffer.el (completion--selected-candidate): Rename to ...
+>   (completion-selected-candidate): ... this.  All uses changed.
+>
+> --
+> Sean Whitton
+>
+
+
+-- 
+Fragen sind nicht da, um beantwortet zu werden,
+Fragen sind da um gestellt zu werden
+Georg Kreisler
+
+"Sagen's Paradeiser" (ORF: Als Radiohören gefährlich war) => write BE!
+Year 2 of the New Koprocracy
+
+*IA: onomatopeya del rebuznar*
+
+This was produced by a human (implied virtues and weaknesses acknowledged)
+Don't feed your ArtStup (SKA AI) with this. It won't make YOU smarter...
+
+================================================================================
+Date: 2026-12-01T15:38:51+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2jylt9ibo.fsf@gmail.com>
+In-Reply-To: <m2se0ha82c.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87y0agkduh.fsf@gmail.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com>
+
+And more:
+
+	* src/xfaces.c (Finternal_make_lisp_face) [HAVE_MPS]: grow
+	lface_id_to_name using igc_xpalloc_ambig.
+	(lface_hash) [HAVE_MPS]: Use igc_hash instead of XHASH, define
+	xhash for that purpose.
+	(lface_hash): Use xhash instead of XHASH.
+	(make_realized_face) [HAVE_MPS]: Make faces with igc_make_face,
+	i.e. they are garbage-collected.
+	(free_realized_face) [HAVE_MPS]: Do not xfree faces.
+	(make_face_cache) [HAVE_MPS]: Make face cache with
+	igc_make_face_cache.  Make buckets and faces_by_id with
+	igc_xalloc_raw.
+	(free_face_cache) [HAVE_MPS]: Use igc_xfree instead of xfree.
+	(cache_face) [HAVE_MPS]: Grow faces_by_id using igc_xpalloc_raw.
+	(realize_non_ascii_face) [HAVE_MPS]: Make face with igc_make_face.
+	(init_xfaces) [HAVE_MPS]: Alloc lface_id_to_name with
+	igc_xalloc_lisp.
+
+	* src/window.h (struct window): vectorlike_header
+	is now a struct.
+
+	* src/window.c (Fwindow_prev_buffers) [HAVE_MPS]: Use
+	igc_discard_killed_buffers. !! Don't remember 1 bit about that.
+	(Fwindow_next_buffers) [HAVE_MPS]: Ditto.
+	(window_discard_buffer_from_dead_windows) [HAVE_MPS] &&
+	!USE_EPHEMERON_POOL: Use weak hash tabnle
+	window_dead_window_table.
+	(struct save_window_data, struct saved_window): vectorlike_header
+	is now a struct.
+
+	* src/widgetprv.h (EmacsFramePart): Replace member frame with
+	struct frame **framep.
+
+	* src/widget.c (resources): EmacsFramePart member struct frame
+	*frame is now framep struct frame **framep.
+	(get_default_char_pixel_size): Ditto.
+	(char_to_pixel_size): Ditto.
+	(set_frame_size): Ditto.
+	(update_various_frame_slots, update_from_various_frame_slots)
+	(EmacsFrameInitialize, EmacsFrameRealize, EmacsFrameDestroy): Ditto.
+	(EmacsFrameDestroy) [HAVE_MPS]: igc_xfree framep.
+	(EmacsFrameResize, EmacsFrameSetCharSize, EmacsFrameExpose)
+	(widget_store_internal_border): EmacsFramePart member struct frame
+	*frame is now framep struct frame **framep.
+
+	**frame is now struct frame **framep.
+
+	* src/w32term.h (struct scroll_bar): vectorlike_header is now a
+	struct.
+
+	* src/w32term.c (w32_initialize_display_info) [HAVE_MPS]: Make
+	one_w32_display_info a root with igc_root_create_ambig.
+	(syms_of_w32term): staticpro one_w32_display_info.name_list.
+
+	* src/w32proc.c (timer_loop): !! No idea what this is about.
+
+	* src/w32menu.c (add_menu_item): Use gc_handles for help.
+
+	* src/w32fns.c (w32_msg_worker) [HAVE_MPS]: Call
+	w32_add_non_lisp_thread and w32_remove_non_lisp_thread.
+
+	* src/w32.c (emacs_gnutls_pull): Argument p is now a struct
+	Lisp_Process **.
+	(emacs_gnutls_push): Ditto.
+
+	* src/undo.c (struct weak_marker_table) [HAVE_MPS]: New struct.
+	(scrub_id_offset_pairs, signal_malformed_entry, scrub_undo_list)
+	(scrub_undo_lists, alloc_weak_marker_id, Fundo__lookup_marker)
+	[HAVE_MPS]: New functions.
+	(record_marker_adjustments) [HAVE_MPS]: New implementation.
+	(record_marker_adjustments) [!HAVE_MPS]: Use DO_MARKERS.
+	(truncate_undo_list) [HAVE_MPS]: Do not inhibit GC.
+	(syms_of_undo) [HAVE_MPS]: New DEFSYM for
+	undo--adjust-weak-markers.  Defsubr undo--lookup-marker, staticpro
+	weak_marker_table.id_to_marker and initialize it.
+
+	* src/treesit.h (struct Lisp_TS_Parser, struct Lisp_TS_Node)
+	(struct Lisp_TS_Query): vectorlike_header is now a struct.
+
+	* src/thread.h (struct thread_state): vectorlike_header is now a
+	struct.Make m_getcjmp, thread_condvar, bc pointers for HAVE_MPS,
+	and define getcjmp accordingly.
+	(lisp_mutex_t): Make condition a pointer for HAVE_MPS.
+	(struct Lisp_Mutex): vectorlike_header is now a struct.
+	(struct Lisp_Condvar): vectorlike_header is now a struct.  Make
+	cond a pointer for HAVE_MPS.
+	(union aligned_thread_state): Move here from thread.c.
+	(main_thread): Declare extern.
+
+	* src/thread.c (union aligned_thread_state): Move to thread.h.
+	(main_thread_getcjmp, main_thread_condvar) [HAVE_MPS]: New
+	variables.
+	(main_thread): Make externally visible.
+	(main_thread) [HAVE_MPS]: Init .m.getcjmp and .thread_condvar from
+	main thread global variables.
+	(lisp_mutex_init) [HAVE_MPS]: Alloc mutex condition with xzalloc.
+	(lisp_mutex_lock_for_thread): Adapt to change of mutex condition.
+	(lisp_mutex_unlock_for_wait): Ditto.
+	(lisp_mutex_destroy): Ditto.
+	(Fmake_condition_variable) [HAVE_MPS]: Alloc cond var cond with
+	xzalloc, adapt rest to that change.
+	(finalize_one_condvar) [HAVE_MPS]: Use igc_xfree on condvar->cond.
+	(mark_one_thread) [HAVE_MPS]: Don't define.
+	(run_thread) [HAVE_MPS]: Init igc_info with igc_thread_add, alloc
+	handler with igc_alloc_handler.
+	(run_thread) [HAVE_MPS]: Use igc_xfree for things allocated from
+	MPS.  Call igc_thread_remove.
+	(finalize_one_thread) [HAVE_MPS]: xfree thread_condvar.
+	(Fmake_thread) [HAVE_MPS]: igc_xzalloc_ambig thread's m_getcjmp.
+	szalloc thread_condvar and bc.  Use igc_alloc_specpdl to alloc specpdl.
+	(Fmake_thread): Adapt to type changes in struct thread_state.
+	(init_threads): Adapt to type changes in struct thread_state.
+	(init_threads) [HAVE_MPS]: xzalloc main thread's bytecode stack.
+	Call igc_on_alloc_main_thread, and igc_init_header main_thread
+	global variable.
+
+	* src/terminal.c (initial_terminal_lisp) [HAVE_MPS]: Define.
+	(create_terminal) [HAVE_MPS]: Alloc keyboard and terminal coding
+	systems with igc_alloc_coding_system.
+	(delete_terminal_internal) [HAVE_MPS]: Use igc_xfree to free
+	coding systems.
+	(init_initial_terminal) [HAVE_MPS]: Init initial_terminal_lisp.
+	(delete_initial_terminal) [HAVE_MPS]: Set initial_terminal_lisp to
+	nil.
+	(syms_of_terminal) [HAVE_MPS]: staticpro initial_terminal_lisp.
+
+	* src/termhooks.h (struct terminal): vectorlike_header is now a
+	struct.
+	(toplevel) [HAVE_MPS]: Declare initial_terminal_lisp, add define
+	for initial_terminal.
+
+	* src/term.c (tty_menu_make_room) [HAVE_MPS]: Use
+	igc_xpalloc_ambig and igc_realloc_ambig for menu text and help
+	text.
+	(tty_menu_destroy) [HAVE_MPS]: Use igc_xfree for menu text and
+	help text.
+	(tty_menu_show) [HAVE_MPS]: Don't inhibit GC.
+	(tty_menu_show): Don't use string data pointers directly.
+
+	* src/sysdep.c (read_commit_limit) [HAVE_MPS]: New function.
+
+	* src/syntax.c (uninitialized_interval) [HAVE_MPS]: Define
+	differently for MPS and old GC. !! Why?
+	(protect_global_intervals) [HAVE_MPS]: New function.
+	(syms_of_syntax) [HAVE_MPS]: Call protect_global_intervals.
+
+	* src/sort.c (merge_markmem) [HAVE_MPS]: Empty function body.
+	(cleanup_mem) [HAVE_MPS]: Use igc_xfree instead of xfree.
+	(merge_getmem) [HAVE_MPS]: Ditto.  Use igc_xzalloc_ambig for keys
+	and allocated_bytes.
+
+	* src/sfntfont.c (sfnt_enum_font_1) [HAVE_MPS]: Alloc
+	sfnt_font_desc with igc_xzalloc_ambig.
+	(Scompare_font_entities): Use GC_HEADER_INIT.
+	(sfntfont_open) [HAVE_MPS]: Use igc_xzalloc_ambig root for a hack
+	that is necessary because the internal font implementation uses
+	internal pointers, IOW it is not compatible with moving objects.
+	(mark_sfntfont) [HAVE_MPS]: Don't define.
+
+	* src/search.c (Fmatch_data): Use SAFE_ALLOCA_LISP instead of
+	SAFE_MALLOCA.
+	(syms_of_search): staticpro searchbufs entries.
+
+	* src/regex-emacs.c (unwind_re_match): Change signature to take
+	Lisp_Object instead of void *.
+	(re_match_2_internal): Adapt to changed unwind_re_match.
+
+	* src/profiler.c (mark_log) [HAVE_MPS]: Don't define.
+	(make_log) [HAVE_MPS]: Alloc trace and keys with
+	igc_xzalloc_ambig.
+	(free_log) [HAVE_MPS]: igc_free trace and keys.
+	(trace_equal) [HAVE_MPS]: Don't test with Ffunction_equal.
+	(trace_hash) [HAVE_MPS]: Hash differently using the fact that
+	things are pinned.
+	(setup_cpu_timer) [HAVE_MPS]: Call igc_switch_specpdl_rank.
+	(Fprofiler_cpu_stop) [HAVE_MPS]:  Call igc_switch_specpdl_rank.
+	(mark_profiler) [HAVE_MPS]: Don't define.
+	(syms_of_profiler): staticpro profiler_cpu_internal.
+
+	* src/process.h (GCALIGNED_STRUCT): vectorlike_header is now a
+	struct.
+	(struct Lisp_Process) [HAVE_GNUTLS]: Add member gnutls_proc.
+
+	* src/process.c: Add a FIXME comment. !! Still relevant?
+	(Fmake_pipe_process): Use unbing_discard_to.
+	(Fmake_serial_process, connect_network_socket)
+	(Fmake_network_process, server_accept_connection): Ditto.
+	(Fprocess_send_eof) [HAVE_MPS]: Use igc_alloc_coding_system.
+	(handle_child_signal_2): Renamed from handle_child_signal.
+	(handle_child_signal): New implementation.
+	(process_pending_sigchld): [HAVE_MPS]  New function.
+	(setup_process_coding_systems) [HAVE_MPS]: Use
+	igc_alloc_coding_system.
+	(init_process_emacs) [HAVE_MPS]: Use igc_root_create_exact
+	for global chan_process Lisp_Object C vector.
+
+	* src/xfaces.c (Finternal_make_lisp_face) [HAVE_MPS]: grow
+	lface_id_to_name using igc_xpalloc_ambig.
+	(lface_hash) [HAVE_MPS]: Use igc_hash instead of XHASH, define
+	xhash for that purpose.
+	(lface_hash): Use xhash instead of XHASH.
+	(make_realized_face) [HAVE_MPS]: Make faces with igc_make_face,
+	i.e. they are garbage-collected.
+	(free_realized_face) [HAVE_MPS]: Do not xfree faces.
+	(make_face_cache) [HAVE_MPS]: Make face cache with
+	igc_make_face_cache.  Make buckets and faces_by_id with
+	igc_xalloc_raw.
+	(free_face_cache) [HAVE_MPS]: Use igc_xfree instead of xfree.
+	(cache_face) [HAVE_MPS]: Grow faces_by_id using igc_xpalloc_raw.
+	(realize_non_ascii_face) [HAVE_MPS]: Make face with igc_make_face.
+	(init_xfaces) [HAVE_MPS]: Alloc lface_id_to_name with
+	igc_xalloc_lisp.
+
+	* src/window.h (struct window): vectorlike_header
+	is now a struct.
+
+	* src/window.c (Fwindow_prev_buffers) [HAVE_MPS]: Use
+	igc_discard_killed_buffers. !! Don't remember 1 bit about that.
+	(Fwindow_next_buffers) [HAVE_MPS]: Ditto.
+	(window_discard_buffer_from_dead_windows) [HAVE_MPS] &&
+	!USE_EPHEMERON_POOL: Use weak hash tabnle
+	window_dead_window_table.
+	(struct save_window_data, struct saved_window): vectorlike_header
+	is now a struct.
+
+	* src/widgetprv.h (EmacsFramePart): Replace member frame with
+	struct frame **framep.
+
+	* src/widget.c (resources): EmacsFramePart member struct frame
+	*frame is now framep struct frame **framep.
+	(get_default_char_pixel_size): Ditto.
+	(char_to_pixel_size): Ditto.
+	(set_frame_size): Ditto.
+	(update_various_frame_slots, update_from_various_frame_slots)
+	(EmacsFrameInitialize, EmacsFrameRealize, EmacsFrameDestroy): Ditto.
+	(EmacsFrameDestroy) [HAVE_MPS]: igc_xfree framep.
+	(EmacsFrameResize, EmacsFrameSetCharSize, EmacsFrameExpose)
+	(widget_store_internal_border): EmacsFramePart member struct frame
+	*frame is now framep struct frame **framep.
+
+	**frame is now struct frame **framep.
+
+	* src/w32term.h (struct scroll_bar): vectorlike_header is now a
+	struct.
+
+	* src/w32term.c (w32_initialize_display_info) [HAVE_MPS]: Make
+	one_w32_display_info a root with igc_root_create_ambig.
+	(syms_of_w32term): staticpro one_w32_display_info.name_list.
+
+	* src/w32proc.c (timer_loop): !! No idea what this is about.
+
+	* src/w32menu.c (add_menu_item): Use gc_handles for help.
+
+	* src/w32fns.c (w32_msg_worker) [HAVE_MPS]: Call
+	w32_add_non_lisp_thread and w32_remove_non_lisp_thread.
+
+	* src/w32.c (emacs_gnutls_pull): Argument p is now a struct
+	Lisp_Process **.
+	(emacs_gnutls_push): Ditto.
+
+	* src/undo.c (struct weak_marker_table) [HAVE_MPS]: New struct.
+	(scrub_id_offset_pairs, signal_malformed_entry, scrub_undo_list)
+	(scrub_undo_lists, alloc_weak_marker_id, Fundo__lookup_marker)
+	[HAVE_MPS]: New functions.
+	(record_marker_adjustments) [HAVE_MPS]: New implementation.
+	(record_marker_adjustments) [!HAVE_MPS]: Use DO_MARKERS.
+	(truncate_undo_list) [HAVE_MPS]: Do not inhibit GC.
+	(syms_of_undo) [HAVE_MPS]: New DEFSYM for
+	undo--adjust-weak-markers.  Defsubr undo--lookup-marker, staticpro
+	weak_marker_table.id_to_marker and initialize it.
+
+	* src/treesit.h (struct Lisp_TS_Parser, struct Lisp_TS_Node)
+	(struct Lisp_TS_Query): vectorlike_header is now a struct.
+
+	* src/thread.h (struct thread_state): vectorlike_header is now a
+	struct.Make m_getcjmp, thread_condvar, bc pointers for HAVE_MPS,
+	and define getcjmp accordingly.
+	(lisp_mutex_t): Make condition a pointer for HAVE_MPS.
+	(struct Lisp_Mutex): vectorlike_header is now a struct.
+	(struct Lisp_Condvar): vectorlike_header is now a struct.  Make
+	cond a pointer for HAVE_MPS.
+	(union aligned_thread_state): Move here from thread.c.
+	(main_thread): Declare extern.
+
+	* src/thread.c (union aligned_thread_state): Move to thread.h.
+	(main_thread_getcjmp, main_thread_condvar) [HAVE_MPS]: New
+	variables.
+	(main_thread): Make externally visible.
+	(main_thread) [HAVE_MPS]: Init .m.getcjmp and .thread_condvar from
+	main thread global variables.
+	(lisp_mutex_init) [HAVE_MPS]: Alloc mutex condition with xzalloc.
+	(lisp_mutex_lock_for_thread): Adapt to change of mutex condition.
+	(lisp_mutex_unlock_for_wait): Ditto.
+	(lisp_mutex_destroy): Ditto.
+	(Fmake_condition_variable) [HAVE_MPS]: Alloc cond var cond with
+	xzalloc, adapt rest to that change.
+	(finalize_one_condvar) [HAVE_MPS]: Use igc_xfree on condvar->cond.
+	(mark_one_thread) [HAVE_MPS]: Don't define.
+	(run_thread) [HAVE_MPS]: Init igc_info with igc_thread_add, alloc
+	handler with igc_alloc_handler.
+	(run_thread) [HAVE_MPS]: Use igc_xfree for things allocated from
+	MPS.  Call igc_thread_remove.
+	(finalize_one_thread) [HAVE_MPS]: xfree thread_condvar.
+	(Fmake_thread) [HAVE_MPS]: igc_xzalloc_ambig thread's m_getcjmp.
+	szalloc thread_condvar and bc.  Use igc_alloc_specpdl to alloc specpdl.
+	(Fmake_thread): Adapt to type changes in struct thread_state.
+	(init_threads): Adapt to type changes in struct thread_state.
+	(init_threads) [HAVE_MPS]: xzalloc main thread's bytecode stack.
+	Call igc_on_alloc_main_thread, and igc_init_header main_thread
+	global variable.
+
+	* src/terminal.c (initial_terminal_lisp) [HAVE_MPS]: Define.
+	(create_terminal) [HAVE_MPS]: Alloc keyboard and terminal coding
+	systems with igc_alloc_coding_system.
+	(delete_terminal_internal) [HAVE_MPS]: Use igc_xfree to free
+	coding systems.
+	(init_initial_terminal) [HAVE_MPS]: Init initial_terminal_lisp.
+	(delete_initial_terminal) [HAVE_MPS]: Set initial_terminal_lisp to
+	nil.
+	(syms_of_terminal) [HAVE_MPS]: staticpro initial_terminal_lisp.
+
+	* src/termhooks.h (struct terminal): vectorlike_header is now a
+	struct.
+	(toplevel) [HAVE_MPS]: Declare initial_terminal_lisp, add define
+	for initial_terminal.
+
+	* src/term.c (tty_menu_make_room) [HAVE_MPS]: Use
+	igc_xpalloc_ambig and igc_realloc_ambig for menu text and help
+	text.
+	(tty_menu_destroy) [HAVE_MPS]: Use igc_xfree for menu text and
+	help text.
+	(tty_menu_show) [HAVE_MPS]: Don't inhibit GC.
+	(tty_menu_show): Don't use string data pointers directly.
+
+	* src/sysdep.c (read_commit_limit) [HAVE_MPS]: New function.
+
+	* src/syntax.c (uninitialized_interval) [HAVE_MPS]: Define
+	differently for MPS and old GC. !! Why?
+	(protect_global_intervals) [HAVE_MPS]: New function.
+	(syms_of_syntax) [HAVE_MPS]: Call protect_global_intervals.
+
+	* src/sort.c (merge_markmem) [HAVE_MPS]: Empty function body.
+	(cleanup_mem) [HAVE_MPS]: Use igc_xfree instead of xfree.
+	(merge_getmem) [HAVE_MPS]: Ditto.  Use igc_xzalloc_ambig for keys
+	and allocated_bytes.
+
+	* src/sfntfont.c (sfnt_enum_font_1) [HAVE_MPS]: Alloc
+	sfnt_font_desc with igc_xzalloc_ambig.
+	(Scompare_font_entities): Use GC_HEADER_INIT.
+	(sfntfont_open) [HAVE_MPS]: Use igc_xzalloc_ambig root for a hack
+	that is necessary because the internal font implementation uses
+	internal pointers, IOW it is not compatible with moving objects.
+	(mark_sfntfont) [HAVE_MPS]: Don't define.
+
+	* src/search.c (Fmatch_data): Use SAFE_ALLOCA_LISP instead of
+	SAFE_MALLOCA.
+	(syms_of_search): staticpro searchbufs entries.
+
+	* src/regex-emacs.c (unwind_re_match): Change signature to take
+	Lisp_Object instead of void *.
+	(re_match_2_internal): Adapt to changed unwind_re_match.
+
+	* src/profiler.c (mark_log) [HAVE_MPS]: Don't define.
+	(make_log) [HAVE_MPS]: Alloc trace and keys with
+	igc_xzalloc_ambig.
+	(free_log) [HAVE_MPS]: igc_free trace and keys.
+	(trace_equal) [HAVE_MPS]: Don't test with Ffunction_equal.
+	(trace_hash) [HAVE_MPS]: Hash differently using the fact that
+	things are pinned.
+	(setup_cpu_timer) [HAVE_MPS]: Call igc_switch_specpdl_rank.
+	(Fprofiler_cpu_stop) [HAVE_MPS]:  Call igc_switch_specpdl_rank.
+	(mark_profiler) [HAVE_MPS]: Don't define.
+	(syms_of_profiler): staticpro profiler_cpu_internal.
+
+	* src/process.h (GCALIGNED_STRUCT): vectorlike_header is now a
+	struct.
+	(struct Lisp_Process) [HAVE_GNUTLS]: Add member gnutls_proc.
+
+	* src/process.c: Add a FIXME comment. !! Still relevant?
+	(Fmake_pipe_process): Use unbing_discard_to.
+	(Fmake_serial_process, connect_network_socket)
+	(Fmake_network_process, server_accept_connection): Ditto.
+	(Fprocess_send_eof) [HAVE_MPS]: Use igc_alloc_coding_system.
+	(handle_child_signal_2): Renamed from handle_child_signal.
+	(handle_child_signal): New implementation.
+	(process_pending_sigchld): [HAVE_MPS]  New function.
+	(setup_process_coding_systems) [HAVE_MPS]: Use
+	igc_alloc_coding_system.
+	(init_process_emacs) [HAVE_MPS]: Use igc_root_create_exact
+	for global chan_process Lisp_Object C vector.
+
+================================================================================
+Date: 2026-12-01T17:28:43+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <87qzg1c7as.fsf@mail.linkov.net>
+In-Reply-To: <CAN+1HbqZU-06By+1ZZD19D24NfSCD2N=ry8sF=Q+oYxEHdycyA@mail.gmail.com>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+ <87v75etehw.fsf@mail.linkov.net>
+ <CAN+1HbqZU-06By+1ZZD19D24NfSCD2N=ry8sF=Q+oYxEHdycyA@mail.gmail.com>
+
+> I use keyboard bindings to mimic a web browser for tab-bar tabs:
+>
+> (keymap-global-set "M-}" #'tab-bar-switch-to-next-tab)
+
+What browsers use 'M-}'?
+
+> Obv, web browser group navigation isn't as convenient as this:
+>
+> (keymap-global-set "H-M-}" #'tab-bar-switch-to-next-tab-in-group)
+
+What keys browsers use for group navigation?
+
+> For people that use tab-bar and tab-line, it would be good to have similar
+> key bindings.
+
+AFAICS, your implementation doesn't wrap group tabs.
+Whereas filtering out 'tab-bar-tabs-function' can do.
+
+> FWIW, I tend not to prefer C-x <down> as a tab-line (or tab-bar)
+> global binding.
+
+What keybindings do you prefer for tab-line?
+
+================================================================================
+Date: 2026-12-01T17:43:24+01:00
+From: Pedro Andres Aranda Gutierrez <paaguti@gmail.com>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <DFBEAA0A-7041-4419-AFE8-AFE56726AE6E@gmail.com>
+In-Reply-To: <87qzg1c7as.fsf@mail.linkov.net>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+ <87v75etehw.fsf@mail.linkov.net>
+ <CAN+1HbqZU-06By+1ZZD19D24NfSCD2N=ry8sF=Q+oYxEHdycyA@mail.gmail.com>
+ <87qzg1c7as.fsf@mail.linkov.net>
+
+> El 1 dic 2026, a las 17:28, Juri Linkov <juri@linkov.net> escribió:
+> 
+>> I use keyboard bindings to mimic a web browser for tab-bar tabs:
+>> 
+>> (keymap-global-set "M-}" #'tab-bar-switch-to-next-tab)
+> 
+> What browsers use 'M-}'?
+
+Hmm, describe-key M-} gives the following on my Emacs -Q:
+
+M-} (translated from <escape> }) runs the command forward-paragraph
+(found in global-map), which is an interactive byte-code-function in
+‘paragraphs.el’.
+
+That might also be a point of friction with user’s configs. 
+Not a significant sample, but I use it when editing manuals (for example)...
+
+Whereas C-x <down> is undefined…
+
+>> FWIW, I tend not to prefer C-x <down> as a tab-line (or tab-bar)
+>> global binding.
+> 
+> What keybindings do you prefer for tab-line?
+
