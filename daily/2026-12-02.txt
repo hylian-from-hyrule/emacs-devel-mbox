@@ -1,0 +1,1912 @@
+emacs-devel messages from 2026-12-01T18:15:00+01:00 to 2026-12-02T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-01T19:05:05+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: [New package] org-yaap
+Message-ID: <87mrqoc1wu.fsf@amypillow@lavache.com>
+In-Reply-To: <8733sjk56h.fsf@posteo.net>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net>
+
+Philip Kaludercic <philipk@posteo.net> writes:
+
+> Amy Pillow <amypillow@lavache.com> writes:
+>
+>> Hi Peter, Emacs,
+>>
+>> I would like to propose adding yet another alert package for Org mode[1]
+>> to GNU ELPA.
+>
+> I have collected a few comments and suggestions here:
+>
+> diff --git a/org-yaap.el b/org-yaap.el
+> index e847119..091ba8c 100644
+> --- a/org-yaap.el
+> +++ b/org-yaap.el
+> @@ -195,6 +190,7 @@ override this value."
+>    "Alert severity to use.
+>  This can also be set with the ALERT_SEVERITY property on a
+>  heading to override this value."
+> +  ;; It would be useful to mention what the values from the :type mean
+>    :type '(choice (const :tag "default" nil)
+>                   (const critical)
+>                   (const normal)
+> @@ -211,7 +207,7 @@ automatically.
+
+This was a little bit of a rabbit hole here, thanks for the suggestion.
+
+@@ -193,8 +193,12 @@ override this value."
+
+ (defcustom org-yaap-alert-severity nil
+   "Alert severity to use.
+-This can also be set with the ALERT_SEVERITY property on a
+-heading to override this value."
++This can also be set with the ALERT_SEVERITY property on a heading to
++override this value.  The defualt is `normal'.  The meaning of the value
++will depend on the notification daemon.  On Linux, `low' and `normal'
++will disappear after some time while `critical' will not.  On Termux for
++Android, all notifications will not dissapear and `low' will not make a
++sound while `normal' and `critical' will."
+   :type '(choice (const :tag "default" nil)
+                  (const critical)
+                  (const normal)
+
+I also added the same to `notifications-notify' in the Elisp manual:
+
+================================================================================
+Date: 2026-12-01T19:09:27+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: [New package] org-yaap
+Message-ID: <87fqwg50vy.fsf@localhost>
+In-Reply-To: <87mrqoc1wu.fsf@amypillow@lavache.com>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+>> The package looks reasonable to me, I am not a big fan of the name, but
+>> in my estimation it ought to be acceptable (the connecting to org-mode
+>> is clear).
+>
+> Honestly this isn't very helpful feedback, if you have nothing nice to
+> say... (or alternative suggestions, why you aren't fanatic about it,
+> etc.) ;)
+
+I'd say that yapping is a bit too rare word for non-native speakers.
+So, the meaning is not entirely clear.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-01T19:26:39+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: Add 'key-game' package to GNU ELPA
+Message-ID: <871p8097s0.fsf@amypillow@lavache.com>
+In-Reply-To: <875x7ldzvm.fsf@posteo.net>
+References: <87bjhdrbrt.fsf@strawburster.mail-host-address-is-not-set>
+ <875x7ldzvm.fsf@posteo.net>
+
+Philip Kaludercic <philipk@posteo.net> writes:
+
+> Amy Pillow <amypillow@lavache.com> writes:
+>
+>> Hello,
+>
+> Hi,
+>
+>> I developed Key Game three and a half years ago to accompany my fork of
+>> objed.  You can see objed's use of key-game in the `objed-game.el' file.
+>>
+>> I emailed both the current maintainer of objed and this list to ask
+>> about maybe taking over package maintenance.  I think it's wonderful,
+>> I've been using objed professionally for longer than key-game has been
+>> around as my modal editing package.  Unfortunately I didn't get a reply
+>> from the original maintainer.  
+>
+> Yes, I also never got a response back from Clemens since emailing him a
+> few years back.
+>
+>>                                I am curious though if maybe it should be
+>> under a different name.  
+>
+> FWIW I think it would be acceptable to update the URL, if you want to
+> keep on maintaining the package in the spirit of the development up
+> until now.
+>
+>>                          These questions can be saved for a future email
+>> thread though, but the reason I bring it up is because it would be
+>> necessary to add this package first in either case.
+>>
+>> Key Game is useful in its own right, and my hope is that other package
+>> maintainers, especially those with complex keymaps, make use of it.  It
+>> was developed specifically for objed, but I split it off early because I
+>> thought it might fill a need for others and maybe my future self.
+>
+> Makes sense!
+>
+>> The objective of each key game frame can be set using a list of commands
+>> or characters, or the symbol 'or which can be used to allow multiple
+>> solutions.  The game setup, statistics, and a menu are all provided by
+>> the library.
+>>
+>> I hope that this provides a more declarative way to walk users through
+>> the key use-cases of an Emacs package, or even tutorials for internal
+>> Emacs functionality.  At the time of creating this, I remember being
+>> excited that macros could be extended this far, and it was fun to learn
+>> about modifying the font-lock for Emacs lisp to work with my inner
+>> macros.
+>>
+>> I'm curious to know how other people have approached creating key-based
+>> tutorials and I welcome any suggestions for the implementation!
+>
+> I'll go over the code for both packages later to see if I have any
+> suggestions or problems, but I don't expect there to be any issues.
+>
+>> Best,
+>>
+>> Amy
+>>
+>> [1]: https://codeberg.org/strawburster/key-game
+>> [2]: https://codeberg.org/strawburster/objed
+
+Hey Philip,
+
+If you have any free time coming up, please take a look at key-game.  I
+made some significant changes, but I'm done, my refactoring itch is
+over.
+
+I haven't honestly worked on objed in a while, I think I need to refresh
+myself on what is on my todo list, but it might still be an improvement
+to the current version in ELPA in its current state.  I will look it
+over again in the next few weeks and send another email.
+
+-- 
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-01T20:05:38+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: feature/igc3 status
+Message-ID: <jwv4icwbz6t.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <m2wlptac4p.fsf@gmail.com> (message from Gerd
+ =?windows-1252?Q?M=F6llmann?= <gerd.moellmann@gmail.com> on Tue, 01 Dec
+ 2026 04:55:02 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <867bhumltx.fsf@gnu.org> <m2wlptac4p.fsf@gmail.com>
+
+> BTW, just tried if free Gemini can be used to fix such change logs. Also
+> the use of past tense. It does that very well. Maybe one could let it
+> fix igc.changelog at the end? I don't think that's a copyright or
+> ethical problem?
+
+>From the many years nitpicking about ChangeLog and commit message in
+Emacs' code, I think `C-s Moved` will catch 99% of the problems.
+No idea why that verb gets a special treatment, but IME it does.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-01T21:24:06+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [New package] org-yaap
+Message-ID: <874icwiwbe.fsf@posteo.net>
+In-Reply-To: <87mrqoc1wu.fsf@amypillow@lavache.com>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> Philip Kaludercic <philipk@posteo.net> writes:
+>
+>> Amy Pillow <amypillow@lavache.com> writes:
+>>
+>>> Hi Peter, Emacs,
+>>>
+>>> I would like to propose adding yet another alert package for Org mode[1]
+>>> to GNU ELPA.
+>>
+>> I have collected a few comments and suggestions here:
+>>
+>> diff --git a/org-yaap.el b/org-yaap.el
+>> index e847119..091ba8c 100644
+>> --- a/org-yaap.el
+>> +++ b/org-yaap.el
+>> @@ -195,6 +190,7 @@ override this value."
+>>    "Alert severity to use.
+>>  This can also be set with the ALERT_SEVERITY property on a
+>>  heading to override this value."
+>> +  ;; It would be useful to mention what the values from the :type mean
+>>    :type '(choice (const :tag "default" nil)
+>>                   (const critical)
+>>                   (const normal)
+>> @@ -211,7 +207,7 @@ automatically.
+>
+> This was a little bit of a rabbit hole here, thanks for the suggestion.
+>
+> @@ -193,8 +193,12 @@ override this value."
+>
+>  (defcustom org-yaap-alert-severity nil
+>    "Alert severity to use.
+> -This can also be set with the ALERT_SEVERITY property on a
+> -heading to override this value."
+> +This can also be set with the ALERT_SEVERITY property on a heading to
+> +override this value.  The defualt is `normal'.  The meaning of the value
+> +will depend on the notification daemon.  On Linux, `low' and `normal'
+> +will disappear after some time while `critical' will not.  On Termux for
+> +Android, all notifications will not dissapear and `low' will not make a
+> +sound while `normal' and `critical' will."
+>    :type '(choice (const :tag "default" nil)
+>                   (const critical)
+>                   (const normal)
+>
+> I also added the same to `notifications-notify' in the Elisp manual:
+>
+>
+> Could you apply this for me?
+
+It would be best if you submitted this as a separate bug request, I am
+not familiar or responsible for that code.
+
+>>
+>>  This can also be set with the ALERT_TIMEOUT property on a heading
+>>  to override this value."
+>> -  :type '(choice (const :tag "default" -1)
+>> +  :type '(choice (const :tag "default" -1) ;why -1 and not nil or the symbol `default'?
+>>                   (const :tag "no timeout" 0)
+>>                   (integer :tag "milliseconds")))
+>>
+>
+> This is described in the manual already, -1 means to rely on the
+> notification daemon's settings.
+>
+>> @@ -326,6 +322,7 @@ other todo keywords as space allows."
+>>
+>>  (defvar org-yaap-daemon-timer nil "Current timer for org-yaap.")
+>>
+>> +;; Is this a random value?
+>>  (defconst org-yaap-persistent-alert-id 599095367
+>>    "The notification id for a persistent alert.")
+>>
+>
+> Yes, I've claimed it for this program.
+
+Ah, OK, then I just think it would make sense to add a comment so that
+anyone reading the code knows what it would mean to change the number.
+
+> Thank you for your thoughts! I've applied most of the rest.
+>
+>> The package looks reasonable to me, I am not a big fan of the name, but
+>> in my estimation it ought to be acceptable (the connecting to org-mode
+>> is clear).
+>
+> Honestly this isn't very helpful feedback, if you have nothing nice to
+> say... (or alternative suggestions, why you aren't fanatic about it,
+> etc.) ;)
+
+Sorry, this wasn't mean to be feedback, but to say that the name ought
+to be fine.  The reason why I am not a fan is mostly also what Ihor
+said, that it doesn't seem like it would be opaque to most users.
+
+But I would argue that your suggestion still fits the criteria listed in
+https://elpa.gnu.org/contributing.html#check-name, so unless you have
+some other ideas you wanted to hear some opinion on, we can proceed as
+is.
+
+>>             Note that I suggested using length< and related function a
+>> few times, but that was a mistake since you depend on Emacs 27, so
+>> ignore these comments if you don't want to bump the minimal version
+>> number (which I wouldn't do for these kinds of convenience features).
+>
+> I might do that, and add compat, it doesn't really seem necessary yet.
+
+By no means, this is really just for developer convenience.
+
+>>>
+>>> [1]: https://codeberg.org/strawburster/org-yaap
+>
+> --
+> Best,
+>
+> Amy
+
+================================================================================
+Date: 2026-12-01T21:35:02+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 updated (cbeb97fb2de -> 88ad7acdf88)
+Message-ID: <87se0gsps9.fsf@gmail.com>
+In-Reply-To: <87a4mpfez5.fsf@athena.silentflame.com>
+References: <179611922870.14317.4343197354266818005@vcs2.savannah.gnu.org>
+ <87a4mpfez5.fsf@athena.silentflame.com>
+
+On Tue, Dec 01 2026, Sean Whitton wrote:
+
+> I just wanted to thank you for all the documentation and simplifications
+> changes you're making before the merge.
+
+Maybe I should have gone through the list earlier.  magit-diff-range
+makes this quite bearable.
+
+================================================================================
+Date: 2026-12-01T21:35:29+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87ld68spri.fsf@gmail.com>
+In-Reply-To: <m2jylt9ibo.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87y0afhnou.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+
+On Tue, Dec 01 2026, Gerd Möllmann wrote:
+
+> And more:
+
+Thanks.  Committed.
+
+Helmut
+
+================================================================================
+Date: 2026-12-01T23:57:45+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: feature/igc3 84aebe46073 1/8: ; src/eval.c (unbind_to,
+ unbind_discard_to): Delete FIXMEs
+Message-ID: <jwvbj74a9v7.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261201203140.05628C1F9C3@vcs2.savannah.gnu.org>
+References: <179615709907.4658.7934967994023656945@vcs2.savannah.gnu.org>
+ <20261201203140.05628C1F9C3@vcs2.savannah.gnu.org>
+
+>        specpdl_ptr->kind = SPECPDL_FREE;
+> -      /* FIXME/igc: probably not needed  */
+>        memset (specpdl_ptr, 0, sizeof *specpdl_ptr);
+
+Shouldn't the `memset` be called *before* assigning `SPECPDL_FREE`?
+
+>  #endif
+>        do_one_unbind (&this_binding, true, SET_INTERNAL_UNBIND);
+> @@ -4028,7 +4027,6 @@ unbind_discard_to (specpdl_ref count)
+>        --specpdl_ptr;
+>  #ifdef HAVE_MPS
+>        specpdl_ptr->kind = SPECPDL_FREE;
+> -      /* FIXME/igc: probably not needed  */
+>        memset (specpdl_ptr, 0, sizeof *specpdl_ptr);
+
+Same here, of course.
+Also, since you say it's tricky, it might deserve some comment in
+the code?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-02T00:37:07+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xYXPH-001Ev6-MG@fencepost.gnu.org>
+In-Reply-To: <86cxro886h.fsf@gnu.org> (message from Eli Zaretskii on Sun, 29
+ Nov 2026 08:26:30 +0200)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <E1xVLSd-00EBUN-IE@fencepost.gnu.org> <868q2jg1qm.fsf@gnu.org>
+ <E1xXQk4-00GI0B-KM@fencepost.gnu.org> <86cxro886h.fsf@gnu.org>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > How about if we ask to see some of the code for which "the tower
+  > > continues to rise"?  That way we could determine whether it is the
+  > > case.
+
+  > Ask whom and how?
+
+The author of that article was involved in the development, right?  We
+could ask per.  The article probably would lead us to contact with per.
+
+I got the impression from the message that the project was free
+software, though I can't be sure of that memory.  Was it?
+
+  > > There is no rush to add any of these programs, and this problem, if it
+  > > is serious, can be devastating.  Instead of arguing abstractly about
+  > > whether this can be a big problem, we must find out whether it is one.
+
+  > I don't see how we can find that out before something similar happens.
+
+If the practice is widespread, and it really tends to lead to this
+outcome, we can expect to see more such outcomes soon.  I don't think
+we will need to wait more than a year to have a basis to understand
+what results are _likely_.  We might also learn how to avoid bad
+results.
+
+  > And this isn't an abstract argument, at least not on my side: in the
+  > few examples we had till now, where people submitted to us
+  > LLM-generated code, I didn't see any problem, let alone a devastating
+  > one.
+
+It would be useful to have a discussion including a few developers
+whose projects did go that way, and a few developers whose projects
+did not go that way, hoping to learn what choices lead to good
+or bad outcomes.
+
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-02T00:37:11+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xYXPL-001F5v-CF@fencepost.gnu.org>
+In-Reply-To: <86cxro886h.fsf@gnu.org> (message from Eli Zaretskii on Sun, 29
+ Nov 2026 08:26:30 +0200)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <E1xVLSd-00EBUN-IE@fencepost.gnu.org> <868q2jg1qm.fsf@gnu.org>
+ <E1xXQk4-00GI0B-KM@fencepost.gnu.org> <86cxro886h.fsf@gnu.org>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > I don't see concretely why, either, but we would be foolish to dismiss
+  > > the warning we have received without checking it directly.
+
+  > We don't dismiss any warnings.
+
+We are miscommunicating.  The warning I'm talking about is "The tower
+conntinues to rise", and the question at hand now is how we should 
+deal with the danger it describes.
+
+We know the danger is real.  We do not know whether we can
+succeed in deliberately avoiding it.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-02T00:38:00+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: [nongnu] elpa/proof-general b4e90ca5a8 1/2: Coq: a face of its
+ own for the location of an error in the script.
+Message-ID: <E1xYXQ8-001GPp-K5@fencepost.gnu.org>
+In-Reply-To: <CAACJUkvtoit-0366dK+LJ=7-A8ExTww2Kp00Kd9pQnMaXfeVgw@mail.gmail.com>
+ (message from Pierre Courtieu on Sat, 28 Nov 2026 21:56:17 +0100)
+References: <179580279523.27125.10337568963763080251@vcs2.savannah.gnu.org>
+ <20261127180635.A42EAC1F570@vcs2.savannah.gnu.org>
+ <jwvecc6dm1e.fsf-monnier+emacs@gnu.org> <877bhxqlb9.fsf@gmail.com>
+ <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+ <87wlpwlpdi.fsf@posteo.net>
+ <CAACJUksmxeP0c0BVMQJuodHF4j7oWSPkq6BX_ED666G+4TDc6g@mail.gmail.com>
+ <87fqwklnsh.fsf@posteo.net>
+ <CAACJUkvtoit-0366dK+LJ=7-A8ExTww2Kp00Kd9pQnMaXfeVgw@mail.gmail.com>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+Would someone please tell me what job Proof General does?
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-02T00:38:07+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xYXQF-001Gdg-L3@fencepost.gnu.org>
+In-Reply-To: <861p86d6v0.fsf@gnu.org> (message from Eli Zaretskii on Fri, 27
+ Nov 2026 10:19:15 +0200)
+References: <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org>
+ <878q2e3gm3.fsf@web.de> <awk2rMYcmSLvdM36@tuxteam.de> <861p86d6v0.fsf@gnu.org>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > Please keep these fears to yourself until and unless you actually see
+  > us bending to those tricks and malevolent practices.  Please!
+
+By that time, avoiding major harm would be difficult.  Now is when we
+must take precautions.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-02T00:38:13+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xYXQL-001Gin-0n@fencepost.gnu.org>
+In-Reply-To: <865wxid7lw.fsf@gnu.org> (message from Eli Zaretskii on Fri, 27
+ Nov 2026 10:03:07 +0200)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <87jym9gaoq.fsf@posteo.net> <E1xUxJs-00F8eh-A4@fencepost.gnu.org>
+ <86fqwth20y.fsf@gnu.org> <E1xWo80-004Fv4-CG@fencepost.gnu.org>
+ <865wxid7lw.fsf@gnu.org>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > How about if we interface Emacs to Nuspell?  The new features will
+  > > be appreciated.
+
+  > I think what we have in ispell.el already provides that.  Nuspell is
+  > just another spell-checker which supports the Ispell protocol, like
+  > Ispell, Aspell, and Hunspell.  We support all of them already.
+
+Can someone verify that this combination does in fact work?
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-02T00:38:15+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xYXQN-001GkJ-2r@fencepost.gnu.org>
+In-Reply-To: <878q2e3gm3.fsf@web.de> (arne_bab@web.de)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org> <878q2e3gm3.fsf@web.de>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > >   > The situation is asymmetrical: non-LLM alternatives can be made
+  > >   > harder, partly under control of the LLM generated code. There is
+  > >   > a huge financial interest in doing so.
+  > >
+  > > I don't follow this argument.  Could you state it more concretely?
+  > > What might the LLM developers do that would make non-LLM maintenance
+  > > harder?
+
+  > For example they can add pre-prompts (instructions which are injected
+  > into instructions users actually gave) that push models to produce more
+  > lower-level code, like skipping abstractions that would be easy to
+  > understand for humans.
+
+  > Or to just producing far more code (e.g. with small alterations embedded
+  > in other code), so the amount of code can’t easily be refactored without
+  > using an LLM.
+
+  > Or promoting the use of mechanical beautifying tools that blow up diffs,
+  > increasing the effort for humans to review them. Example:
+  > https://linuxstans.com/linux-7-4-rc2-ai-bug-fixes-bpf/
+  > > much of the diffstat is scripted [small LLM changes] noise.
+
+  > Or make LLM "review agents" push for adding tests that don’t bring
+  > benefit but add more work for any functional change. Like the recent 40k
+  > line patch added as bugfixes to Linux during the release candidate phase:
+  > https://linuxstans.com/linus-torvalds-ai-companion/
+  > (this was a patch by a long-standing contributor who should know better)
+
+Could we arrange to notice these results
+if we were on the lookout for them?
+
+Perhaps simply reminding ourselves to check specifically for a list
+including these and other plausible forms of LLM sabotage, so that
+we would notice if indeed they were done?
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-02T06:18:03+01:00
+From: Philip Kaludercic <pkal@posteo.net>
+Subject: Re: [nongnu] elpa/proof-general b4e90ca5a8 1/2: Coq: a face of its
+ own for the location of an error in the script.
+Message-ID: <87zeuogt12.fsf@posteo.net>
+In-Reply-To: <E1xYXQ8-001GPp-K5@fencepost.gnu.org>
+References: <179580279523.27125.10337568963763080251@vcs2.savannah.gnu.org>
+ <20261127180635.A42EAC1F570@vcs2.savannah.gnu.org>
+ <jwvecc6dm1e.fsf-monnier+emacs@gnu.org> <877bhxqlb9.fsf@gmail.com>
+ <CAACJUkthSQYSv0PbTmof3bonGVSpZLrRht0W4C3UwfbnUzv_9Q@mail.gmail.com>
+ <87wlpwlpdi.fsf@posteo.net>
+ <CAACJUksmxeP0c0BVMQJuodHF4j7oWSPkq6BX_ED666G+4TDc6g@mail.gmail.com>
+ <87fqwklnsh.fsf@posteo.net>
+ <CAACJUkvtoit-0366dK+LJ=7-A8ExTww2Kp00Kd9pQnMaXfeVgw@mail.gmail.com>
+ <E1xYXQ8-001GPp-K5@fencepost.gnu.org>
+
+Richard Stallman <rms@gnu.org> writes:
+
+> [[[ To any NSA and FBI agents reading my email: please consider    ]]]
+> [[[ whether defending the US Constitution against all enemies,     ]]]
+> [[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+>
+> Would someone please tell me what job Proof General does?
+
+I answered this same question less than a month ago <87qzgx9b7y.fsf@posteo.net>.
+
+================================================================================
+Date: 2026-12-02T07:19:45+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2fqwg9pby.fsf@gmail.com>
+In-Reply-To: <87ld68spri.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Tue, Dec 01 2026, Gerd Möllmann wrote:
+>
+>> And more:
+>
+> Thanks.  Committed.
+>
+> Helmut
+
+Moin, thanks, and the next batch. I see light at the end of the tunnel.
+
+	* src/igc.[ch]: New files.
+
+	* src/igc-types.h: New file.
+
+	* src/haikuterm.h (struct scroll_bar): vectorlike_header is now a
+	struct.
+
+	* src/gtkutil.h (free_glib_gc_handle): Declare.
+	(xg_menu_cb_data): Rename f to frame, make frame and
+	menu_bar_vector gc_handles.
+	(xg_menu_item_cb_data): Make help a gc_handle.
+
+	* src/gtkutil.c struct xg_frame_tb_info: Use gc_handles for
+	last_tool_bar and style.
+	(free_glib_gc_handle, free_gc_handle_callback): New functions.
+	(xg_list_insert, xg_list_remove) [HAVE_MPS]: Don't define.
+	(hierarchy_ch_cb, qttip_cb, xg_create_frame_widgets)
+	(xg_create_frame_outer_widgets) Adapt to use of gc_handles.  :
+	(xg_create_frame_outer_widgets): Use g_signal_connect_data instead
+	of g_signal_connect.
+	(xg_free_frame_widgets): free_gc_handle gc_handles for style and
+	last_tool_bar.
+	(create_dialog): Use g_signal_connect_data instead of
+	g_signal_connect.
+	(xg_get_file_with_chooser): Ditto.
+	(make_cl_data): Create gc_handles.
+	(make_cl_data) [HAVE_MPS]: Don't xg_list_insert ptrs.
+	(update_cl_data): free_gc_handles and make new ones.
+	(update_cl_data) [HAVE_MPS]: Don't xg_list_insert ptrs.
+	(xg_mark_data) [HAVE_MPS]: Don't define.
+	(xg_mark_data): Remove code that is not needed because of using GC
+	handles.
+	(menuitem_destroy_callback): Adapt to use of gc_handles.
+	(menuitem_highlight_callback): Ditto.
+	(make_menu_item): Ditto.
+	(xg_create_one_menuitem): Ditto.
+	(xg_create_one_menuitem): Use g_signal_connect_data instead of
+	g_signal_connect.
+	(menu_bar_button_pressed_cb): Adapt to use of gc_handles.
+	(create_menus): Ditto.
+	(create_menus): Use g_signal_connect_data instead of
+	g_signal_connect.
+	(xg_update_menu_item): Adapt to use of gc_handles.
+	(menubar_map_cb): Ditto.
+	(xg_update_frame_menubar): Ditto.
+	(xg_finish_scroll_bar_creation): Use g_signal_connect_data instead
+	of g_signal_connect.
+	(xg_finish_scroll_bar_creation): Adapt to use of gc_handles.
+	(draw_page): Ditto.
+	(xg_print_frames_dialog): Ditto, and use g_signal_connect_data.
+	(tb_size_cb): Adapt to use of gc_handles.
+	(xg_create_tool_bar): Ditto.
+	(xg_create_tool_bar): Use g_signal_connect_data.
+	(xg_make_tool_item): Ditto.
+	(update_frame_tool_bar): Adapt to use of gc_handles.
+	(free_frame_tool_bar): free GC handles.
+	(xg_initialize) [HAVE_MPS]: Do not set some pointers to zero. !! I
+	don't know why.
+	(xg_im_context_commit): Adapt to use of gc_handles.
+	(xg_widget_style_updated): Ditto.
+
+	* src/gnutls.c (emacs_gnutls_handshake) [HAVE_MPS]: Adapt to
+	changes in struct Lisp_Process.  Use igc_xzalloc_ambig for
+	allocation.
+	(emacs_gnutls_deinit) [HAVE_MPS]: Use igc_xfree.  Adapt to changes
+	in struct Lisp_Process.
+
+	* src/gc-handles.[ch]: New files.
+
+	* src/ftfont.c (syms_of_ftfont): staticpro fthbfont_driver.type.
+
+	* src/ftcrfont.c (syms_of_ftcrfont): staticpro
+	ftcrhbfont_driver.type.
+
+	* src/fringe.c (mark_fringe_data) [HAVE_MPS]: Don't define.
+
+	* src/frame.h (struct frame): vectorlike_header is now a struct.
+	(FRAME_HAS_MINIBUF_P): Put macro parameters in parentheses.
+	(SET_FRAME_GARBAGED): Ditto.
+	(FRAME_MINIBUF_WINDOW): Ditto.
+	(FRAME_ROOT_WINDOW): Ditto.
+	(FRAME_SELECTED_WINDOW, FRAME_OLD_SELECTED_WINDOW)
+	(FRAME_FOCUS_FRAME, FRAME_SCROLL_BARS)
+	(FRAME_CONDEMNED_SCROLL_BARS, FRAME_MENU_BAR_ITEMS): Ditto.
+
+	* src/frame.c (init_frame_once_for_pdumper) [HAVE_MPS]: Create
+	root for last_nonminibuf_frame with igc_root_create_exact_ptr.
+	(syms_of_frame) [HAVE_MPS]: staticpro old_selected_frame.
+
+	* src/font.h (struct font_spec): vectorlike_header is now a
+	struct.
+	(struct font_entity): Ditto.
+
+	* src/font.c (syms_of_font): Replace DEVAR_LISP_NOPRO with
+	DEFVAR_LISP.
+
+	* src/fns.c (restore_mutability): Change signature to take
+	Lisp_Object argument.
+	(hash_table_user_defined_call): Use restore_mutability as unwind
+	handler.  Don't inhibit_garbage_collection for igc.
+	(sxhash_eq) [HAVE_MPS]: Return result of igc_hash.
+	(compute_hash_index_bits): Comppute differently depending on
+	have_MPS and USE_EPHEMERON_POOL.
+	(hash_table_kv_init, hash_table_kv_create, hash_table_kv_resize)
+	(hash_table_kv_free): New functions.
+	(make_hash_table) [HAVE_MPS && !USE_EPHEMERON_POOL]: Return
+	result of make_weak_hash_table if needed.
+	(make_hash_table): Use hash_table_kv_null, hash_table_kv_create.
+	Adapt to member name changes in Lisp_Hash_Table.
+	(copy_hash_table): Use hash_table_kv_resize.  Adapt to member name
+	changes in Lisp_Hash_Table.
+	(hash_table_kv_ndeleted, hash_table_ndeleted)
+	[USE_EPHEMERON_POOL]: New functions.
+	(hash_table_count): New function with implementation for
+	USE_EPHEMERON_POOL.
+	(reclaim_deleted_entries) [USE_EPHEMERON_POOL]: New function.
+	(maybe_reclaim_deleted_entries): New function.
+	(maybe_resize_hash_table): Rewritten to use hash_table_kv_resize,
+	hash_table_kv_free.  Adapt to changes in Lisp_Hash_Table.
+	(hash_table_thaw): Use hash_table_kv_null.  Adapt to changes in
+	Lisp_Hash_Table.  Add easserts for HAVE_MPS.
+	(weak_hash_table_thaw) [HAVE_MPS && !USE_EPHEMERON_POOL]: New function.
+	(hash_table_rehash): New function.
+	(keep_entry_p, sweep_weak_table) [HAVE_MPS]: Don't define.  !!
+	There is an ##if defined HAVE_MPS in sweep_entry, which makes no sense.
+	(weak_hash_from_key, set_weak_hash_next_slot)
+	(set_weak_hash_hash_slot, set_weak_hash_index_slot)
+	(check_maybe_weak_hash_table, WEAK_HASH_NEXT, WEAK_HASH_INDEX)
+	(allocate_weak_hash_table_parts, allocate_weak_hash_table)
+	(hash_table_being_accessed, strong_copy_hash_table)
+	(strengthen_hash_table_for_dump, make_weak_hash_table)
+	(weak_hash_index_index, maybe_resize_weak_hash_table)
+	(weak_hash_lookup_with_hash, weak_hash_lookup, weak_hash_put)
+	(weak_hash_remove_from_table, weak_hash_splat_from_table)
+	(weak_hash_clear) [HAVE_MPS] && !USE_EPHEMERON_POOL: New
+	implementation of weak hash tables.
+	(sxhash_obj) [HAVE_MPS]: Use igc_hash for symbols, markers, and
+	for every PVEC that is not handled specially.
+	(struct hash_table_user_test): Move to lisp.h.
+	(mark_fns) [HAVE_MPS]: Don't define.
+	(get_hash_table_user_test) [HAVE_MPS]: Use
+	igc_alloc_hash_table_user_test.
+	(Fcopy_hash_table) [HAVE_MPS && !USE_EPHEMERON_POOL]: If
+	check_maybe_weak_hash_table, return strong_copy_hash_table.
+	(Fhash_table_count) [HAVE_MPS && !USE_EPHEMERON_POOL]: If
+	check_maybe_weak_hash_table, return strong_copy_hash_table.
+	(Fhash_table_rehash_size): Check parameter type differently.
+	(Fhash_table_rehash_threshold): Ditto.
+	(Fhash_table_size) [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle weak
+	case.
+	(Fhash_table_test): [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle weak
+	case.
+	(hash_table_weakness_symbol) [HAVE_MPS && !USE_EPHEMERON_POOL]:
+	Add case for Weak_Key_Strong_Value.
+	(Fhash_table_weakness) [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle
+	weak tables.
+	(Fhash_table_p) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(Fclrhash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(Fgethash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(Fgethash): Add and eassert.
+	(Fputhash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle weak tables.
+	(Fremhash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(Fmaphash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(Finternal__hash_table_buckets) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(Finternal__hash_table_index_size) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+	(extract_data_from_object): Use unbind_discard_to.
+
+	* src/fileio.c (Fmake_temp_file_internal): Use unbind_discard_to
+	and SPECPDL_INDEX_PREV.
+	(Fcopy_file): Use unbind_discard_to.
+	(Finsert_file_contents): Ditto.
+	(write_region): Ditto.
+
+	* test/src/json-tests.el (json-tests-big-array): New test.
+
+	* test/src/igc-tests.el: New file.
+
+	* test/src/fns-tests.el (ft--check-entries): Add two checks.
+	(ft--gc): New function calling garbage-collect or igc-collect and
+	igc-process-messages.
+	(ft--test-weak-removal): Call ft--gc with argument t.
+	(ft--test-puthash-types): New function.
+	(ft-puthash-types-weak): New test.
+	(ft--test-weak-fixnums): New function.
+	(ft-weak-fixnums): New terst.
+	(ft--test-weak-fixnums2): New function.
+	(ft-weak-fixnums2): New test.
+	(ft--test-ephemeron-table): New function.
+	(ft-ephemeron-table): New test.
+	(ft-weak-equal-table): New test.
+
+	* test/src/emacs-module-tests.el (mod-test-globref-make-test):
+	Call new module-gc function instead of garbage-collect.
+	(mod-test-unaligned-userptr): New tet.
+	(module--test-assertion): Use module-define-gc-form.
+	(module--test-assertions--call-emacs-from-gc): Add
+	:expected-result, call module-gc instead od garbage-collect.
+	(module--test-assertions--globref-invalid-free): call module-gc
+	instead od garbage-collect.
+	(module/function-finalizer): Ditto.
+
+	* test/src/emacs-module-resources/mod-test.c (Fmod_test_address_to_userptr)
+	(Fmod_test_userptr_to_address): New functions.
+	(Fmod_test_address_to_userptr, Fmod_test_userptr_to_address): New
+	helpers. !! Helmut.
+
+	* test/src/editfns-tests.el (delete-region-undo-markers-1): Try to
+	overwrite a stray reference on the C stack. !! Ask Helmut.  Add
+	should checks for MPS.
+	(delete-region-undo-markers-2): Add checks for MPS.
+
+	* test/src/alloc-tests.el (alloc-tests-large-vector): New test.
+
+	* test/lisp/erc/erc-tests.el (erc-update-undo-list): !! Ask Helmut
+	Eller what he did :-).
+
+	* test/lisp/emacs-lisp/ert-tests.el
+	(ert-test-run-tests-batch-expensive): !! There are changes from
+	Pip.
+
+	* test/infra/test-jobs.yml (test-lib-src-inotify): !! Aslo from
+	Michael Albinus.
+
+	* test/infra/gitlab-ci.yml (build-image-inotify): !! Aslo from
+	Michael Albinus.
+
+	* test/infra/Dockerfile.emba: !! That's from Michael Albinus.
+
+	* test/README: Mention :igc test tag.
+
+	* test/Makefile.in (HAVE_MPS): New, AC_SUBSTed.
+	Handle case of non-MPS and MPS build.
+
+	* src/xwidget.h (struct xwidget): vectorlike_header is now a
+	struct.
+	(struct xwidget_view=): Ditto.
+
+	* src/xterm.h (struct scroll_bar): vectorlike_header is now a
+	struct.
+
+	* src/xterm.c (x_dnd_cleanup_drag_and_drop): Use gc_handles.
+	(x_free_xi_devices) [HAVE_MPS]: Use igc_xfree.
+	(x_cache_xi_devices) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+	devices.
+	(xi_link_touch_point) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+	touchpoints.
+	(xi_unlink_touch_point) [HAVE_MPS]: Use igc_xfree.
+	(xi_link_touch_point) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+	touchpoints.
+	(xi_unlink_touch_point) [HAVE_MPS]: Use igc_xfree.
+	(x_dnd_begin_drag_and_drop): Use gc_handle for frame in
+	record_unwind_protect calls.
+	(xi_disable_devices) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+	devices.  Use igc_xfree.
+	(xt_free_gc_handle): New function.
+	(x_unprotect_window_for_callback) [HAVE_MPS]: Set protected window
+	to nil.
+	(xm_scroll_callback): Use gc_handles for scroll bars and adapt
+	rest to that.
+	(xg_end_scroll_callback): Ditto.
+	(xaw_jump_callback): Ditto.
+	(xaw_scroll_callback): Ditto.
+	(x_create_toolkit_scroll_bar): Ditto.
+	(handle_one_xevent) [HAVE_MPS]: Use igc_realloc_ambig for devices.
+	(x_destroy_window) [HAVE_MPS]: Destroy root for frame's font.
+	(x_term_init) [HAVE_MPS]: Alloc dpyinfo with igc_xzalloc_ambig.
+	(x_delete_display) [HAVE_MPS]: Use igc_xfree.
+	(mark_xterm) [HAVE_MPS]: Don't define.
+	(protect_dnd_frames) [HAVE_MPS]: New function.
+	(syms_of_xterm) [USE_TOOLKIT_SCROLL_BARS]: staticpro
+	windows_being_scrolled.
+	(syms_of_xterm) [HAVe_MPS]: Let pdumper call protect_dnd_frames
+	after load.
+	(syms_of_xterm): New DEFSYM for "concat".
+
+	* src/xsettings.c (syms_of_xsettings): staticpro
+	current_tool_bar_style.
+
+	* src/xselect.c (mark_xselect) [HAVE_MPS]: Don't define.
+
+	* src/xmenu.c (menu_highlight_callback): Use gc_handles for help.
+	Adapt rest of the function to that.
+	(menu_highlight_callback): Ditto.
+	(menubar_selection_callback): Ditto.
+	(leave_toolkit_menu): Take a frame argument instead of a void *.
+	(create_and_show_popup_menu): Adapt to change of
+	leave_toolkit_menu.
+	(x_menu_show) [HAVE_MPS]: Don inhibit_garbage_collection.
+	(x_menu_show): Don't use SDATA of strings directly in menus, use
+	SAFE_ALLOCA_STRING or SAFE_ALLOCA.
+
+	* src/xftfont.c (struct xftfont_info): Use GC_HEADER.
+
+	* src/xfns.c: 
+	(x_window) [HAVE_MPS]: Alloc framep with igc_xzalloc_ambig and
+	store frame pointer in it.  Set XtEmacsFrame to framep not the
+	frame pointer.
+	(Fx_create_frame) [HAVE_MPS]: Create a root for
+	output_data.x->font.
+
+================================================================================
+Date: 2026-12-02T09:06:15+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2zeuo85u0.fsf@gmail.com>
+In-Reply-To: <jwv4icwbz6t.fsf-monnier+emacs@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <878q2fjm79.fsf@gmail.com>
+ <m25wxi6foe.fsf@gmail.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <867bhumltx.fsf@gnu.org> <m2wlptac4p.fsf@gmail.com>
+ <jwv4icwbz6t.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier via "Emacs development discussions."
+<emacs-devel@gnu.org> writes:
+
+>> BTW, just tried if free Gemini can be used to fix such change logs. Also
+>> the use of past tense. It does that very well. Maybe one could let it
+>> fix igc.changelog at the end? I don't think that's a copyright or
+>> ethical problem?
+>
+> From the many years nitpicking about ChangeLog and commit message in
+> Emacs' code, I think `C-s Moved` will catch 99% of the problems.
+> No idea why that verb gets a special treatment, but IME it does.
+
+Interesting. I think the same.
+
+Maybe because in moving code from A to B, I feel the action in A is
+active, and the action on the receiver's end in file B feels passive.
+Or the other way 'round, but only one end is active.
+
+================================================================================
+Date: 2026-12-02T10:42:48+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2v75c81d3.fsf@gmail.com>
+In-Reply-To: <m2fqwg9pby.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m25wxi6foe.fsf@gmail.com>
+ <m2y0ae4w2y.fsf@gmail.com> <m2jyly4j1g.fsf@gmail.com>
+ <m2fqwm4gu7.fsf@gmail.com> <m2bj794hrx.fsf@gmail.com>
+ <87pkvpuwru.fsf@gmail.com> <m27bhx467t.fsf@gmail.com>
+ <87ecc5uiho.fsf@gmail.com> <m2zeutdn2v.fsf@gmail.com>
+ <m28q2c5jra.fsf@gmail.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Tue, Dec 01 2026, Gerd Möllmann wrote:
+>>
+>>> And more:
+>>
+>> Thanks.  Committed.
+>>
+>> Helmut
+>
+> Moin, thanks, and the next batch. I see light at the end of the tunnel.
+>
+> 	* src/igc.[ch]: New files.
+>
+> 	* src/igc-types.h: New file.
+>
+> 	* src/haikuterm.h (struct scroll_bar): vectorlike_header is now a
+> 	struct.
+>
+> 	* src/gtkutil.h (free_glib_gc_handle): Declare.
+> 	(xg_menu_cb_data): Rename f to frame, make frame and
+> 	menu_bar_vector gc_handles.
+> 	(xg_menu_item_cb_data): Make help a gc_handle.
+>
+> 	* src/gtkutil.c struct xg_frame_tb_info: Use gc_handles for
+> 	last_tool_bar and style.
+> 	(free_glib_gc_handle, free_gc_handle_callback): New functions.
+> 	(xg_list_insert, xg_list_remove) [HAVE_MPS]: Don't define.
+> 	(hierarchy_ch_cb, qttip_cb, xg_create_frame_widgets)
+> 	(xg_create_frame_outer_widgets) Adapt to use of gc_handles.  :
+> 	(xg_create_frame_outer_widgets): Use g_signal_connect_data instead
+> 	of g_signal_connect.
+> 	(xg_free_frame_widgets): free_gc_handle gc_handles for style and
+> 	last_tool_bar.
+> 	(create_dialog): Use g_signal_connect_data instead of
+> 	g_signal_connect.
+> 	(xg_get_file_with_chooser): Ditto.
+> 	(make_cl_data): Create gc_handles.
+> 	(make_cl_data) [HAVE_MPS]: Don't xg_list_insert ptrs.
+> 	(update_cl_data): free_gc_handles and make new ones.
+> 	(update_cl_data) [HAVE_MPS]: Don't xg_list_insert ptrs.
+> 	(xg_mark_data) [HAVE_MPS]: Don't define.
+> 	(xg_mark_data): Remove code that is not needed because of using GC
+> 	handles.
+> 	(menuitem_destroy_callback): Adapt to use of gc_handles.
+> 	(menuitem_highlight_callback): Ditto.
+> 	(make_menu_item): Ditto.
+> 	(xg_create_one_menuitem): Ditto.
+> 	(xg_create_one_menuitem): Use g_signal_connect_data instead of
+> 	g_signal_connect.
+> 	(menu_bar_button_pressed_cb): Adapt to use of gc_handles.
+> 	(create_menus): Ditto.
+> 	(create_menus): Use g_signal_connect_data instead of
+> 	g_signal_connect.
+> 	(xg_update_menu_item): Adapt to use of gc_handles.
+> 	(menubar_map_cb): Ditto.
+> 	(xg_update_frame_menubar): Ditto.
+> 	(xg_finish_scroll_bar_creation): Use g_signal_connect_data instead
+> 	of g_signal_connect.
+> 	(xg_finish_scroll_bar_creation): Adapt to use of gc_handles.
+> 	(draw_page): Ditto.
+> 	(xg_print_frames_dialog): Ditto, and use g_signal_connect_data.
+> 	(tb_size_cb): Adapt to use of gc_handles.
+> 	(xg_create_tool_bar): Ditto.
+> 	(xg_create_tool_bar): Use g_signal_connect_data.
+> 	(xg_make_tool_item): Ditto.
+> 	(update_frame_tool_bar): Adapt to use of gc_handles.
+> 	(free_frame_tool_bar): free GC handles.
+> 	(xg_initialize) [HAVE_MPS]: Do not set some pointers to zero. !! I
+> 	don't know why.
+> 	(xg_im_context_commit): Adapt to use of gc_handles.
+> 	(xg_widget_style_updated): Ditto.
+>
+> 	* src/gnutls.c (emacs_gnutls_handshake) [HAVE_MPS]: Adapt to
+> 	changes in struct Lisp_Process.  Use igc_xzalloc_ambig for
+> 	allocation.
+> 	(emacs_gnutls_deinit) [HAVE_MPS]: Use igc_xfree.  Adapt to changes
+> 	in struct Lisp_Process.
+>
+> 	* src/gc-handles.[ch]: New files.
+>
+> 	* src/ftfont.c (syms_of_ftfont): staticpro fthbfont_driver.type.
+>
+> 	* src/ftcrfont.c (syms_of_ftcrfont): staticpro
+> 	ftcrhbfont_driver.type.
+>
+> 	* src/fringe.c (mark_fringe_data) [HAVE_MPS]: Don't define.
+>
+> 	* src/frame.h (struct frame): vectorlike_header is now a struct.
+> 	(FRAME_HAS_MINIBUF_P): Put macro parameters in parentheses.
+> 	(SET_FRAME_GARBAGED): Ditto.
+> 	(FRAME_MINIBUF_WINDOW): Ditto.
+> 	(FRAME_ROOT_WINDOW): Ditto.
+> 	(FRAME_SELECTED_WINDOW, FRAME_OLD_SELECTED_WINDOW)
+> 	(FRAME_FOCUS_FRAME, FRAME_SCROLL_BARS)
+> 	(FRAME_CONDEMNED_SCROLL_BARS, FRAME_MENU_BAR_ITEMS): Ditto.
+>
+> 	* src/frame.c (init_frame_once_for_pdumper) [HAVE_MPS]: Create
+> 	root for last_nonminibuf_frame with igc_root_create_exact_ptr.
+> 	(syms_of_frame) [HAVE_MPS]: staticpro old_selected_frame.
+>
+> 	* src/font.h (struct font_spec): vectorlike_header is now a
+> 	struct.
+> 	(struct font_entity): Ditto.
+>
+> 	* src/font.c (syms_of_font): Replace DEVAR_LISP_NOPRO with
+> 	DEFVAR_LISP.
+>
+> 	* src/fns.c (restore_mutability): Change signature to take
+> 	Lisp_Object argument.
+> 	(hash_table_user_defined_call): Use restore_mutability as unwind
+> 	handler.  Don't inhibit_garbage_collection for igc.
+> 	(sxhash_eq) [HAVE_MPS]: Return result of igc_hash.
+> 	(compute_hash_index_bits): Comppute differently depending on
+> 	have_MPS and USE_EPHEMERON_POOL.
+> 	(hash_table_kv_init, hash_table_kv_create, hash_table_kv_resize)
+> 	(hash_table_kv_free): New functions.
+> 	(make_hash_table) [HAVE_MPS && !USE_EPHEMERON_POOL]: Return
+> 	result of make_weak_hash_table if needed.
+> 	(make_hash_table): Use hash_table_kv_null, hash_table_kv_create.
+> 	Adapt to member name changes in Lisp_Hash_Table.
+> 	(copy_hash_table): Use hash_table_kv_resize.  Adapt to member name
+> 	changes in Lisp_Hash_Table.
+> 	(hash_table_kv_ndeleted, hash_table_ndeleted)
+> 	[USE_EPHEMERON_POOL]: New functions.
+> 	(hash_table_count): New function with implementation for
+> 	USE_EPHEMERON_POOL.
+> 	(reclaim_deleted_entries) [USE_EPHEMERON_POOL]: New function.
+> 	(maybe_reclaim_deleted_entries): New function.
+> 	(maybe_resize_hash_table): Rewritten to use hash_table_kv_resize,
+> 	hash_table_kv_free.  Adapt to changes in Lisp_Hash_Table.
+> 	(hash_table_thaw): Use hash_table_kv_null.  Adapt to changes in
+> 	Lisp_Hash_Table.  Add easserts for HAVE_MPS.
+> 	(weak_hash_table_thaw) [HAVE_MPS && !USE_EPHEMERON_POOL]: New function.
+> 	(hash_table_rehash): New function.
+> 	(keep_entry_p, sweep_weak_table) [HAVE_MPS]: Don't define.  !!
+> 	There is an ##if defined HAVE_MPS in sweep_entry, which makes no sense.
+> 	(weak_hash_from_key, set_weak_hash_next_slot)
+> 	(set_weak_hash_hash_slot, set_weak_hash_index_slot)
+> 	(check_maybe_weak_hash_table, WEAK_HASH_NEXT, WEAK_HASH_INDEX)
+> 	(allocate_weak_hash_table_parts, allocate_weak_hash_table)
+> 	(hash_table_being_accessed, strong_copy_hash_table)
+> 	(strengthen_hash_table_for_dump, make_weak_hash_table)
+> 	(weak_hash_index_index, maybe_resize_weak_hash_table)
+> 	(weak_hash_lookup_with_hash, weak_hash_lookup, weak_hash_put)
+> 	(weak_hash_remove_from_table, weak_hash_splat_from_table)
+> 	(weak_hash_clear) [HAVE_MPS] && !USE_EPHEMERON_POOL: New
+> 	implementation of weak hash tables.
+> 	(sxhash_obj) [HAVE_MPS]: Use igc_hash for symbols, markers, and
+> 	for every PVEC that is not handled specially.
+> 	(struct hash_table_user_test): Move to lisp.h.
+> 	(mark_fns) [HAVE_MPS]: Don't define.
+> 	(get_hash_table_user_test) [HAVE_MPS]: Use
+> 	igc_alloc_hash_table_user_test.
+> 	(Fcopy_hash_table) [HAVE_MPS && !USE_EPHEMERON_POOL]: If
+> 	check_maybe_weak_hash_table, return strong_copy_hash_table.
+> 	(Fhash_table_count) [HAVE_MPS && !USE_EPHEMERON_POOL]: If
+> 	check_maybe_weak_hash_table, return strong_copy_hash_table.
+> 	(Fhash_table_rehash_size): Check parameter type differently.
+> 	(Fhash_table_rehash_threshold): Ditto.
+> 	(Fhash_table_size) [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle weak
+> 	case.
+> 	(Fhash_table_test): [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle weak
+> 	case.
+> 	(hash_table_weakness_symbol) [HAVE_MPS && !USE_EPHEMERON_POOL]:
+> 	Add case for Weak_Key_Strong_Value.
+> 	(Fhash_table_weakness) [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle
+> 	weak tables.
+> 	(Fhash_table_p) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(Fclrhash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(Fgethash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(Fgethash): Add and eassert.
+> 	(Fputhash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Handle weak tables.
+> 	(Fremhash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(Fmaphash) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(Finternal__hash_table_buckets) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(Finternal__hash_table_index_size) [HAVE_MPS && !USE_EPHEMERON_POOL]: Ditto.
+> 	(extract_data_from_object): Use unbind_discard_to.
+>
+> 	* src/fileio.c (Fmake_temp_file_internal): Use unbind_discard_to
+> 	and SPECPDL_INDEX_PREV.
+> 	(Fcopy_file): Use unbind_discard_to.
+> 	(Finsert_file_contents): Ditto.
+> 	(write_region): Ditto.
+>
+> 	* test/src/json-tests.el (json-tests-big-array): New test.
+>
+> 	* test/src/igc-tests.el: New file.
+>
+> 	* test/src/fns-tests.el (ft--check-entries): Add two checks.
+> 	(ft--gc): New function calling garbage-collect or igc-collect and
+> 	igc-process-messages.
+> 	(ft--test-weak-removal): Call ft--gc with argument t.
+> 	(ft--test-puthash-types): New function.
+> 	(ft-puthash-types-weak): New test.
+> 	(ft--test-weak-fixnums): New function.
+> 	(ft-weak-fixnums): New terst.
+> 	(ft--test-weak-fixnums2): New function.
+> 	(ft-weak-fixnums2): New test.
+> 	(ft--test-ephemeron-table): New function.
+> 	(ft-ephemeron-table): New test.
+> 	(ft-weak-equal-table): New test.
+>
+> 	* test/src/emacs-module-tests.el (mod-test-globref-make-test):
+> 	Call new module-gc function instead of garbage-collect.
+> 	(mod-test-unaligned-userptr): New tet.
+> 	(module--test-assertion): Use module-define-gc-form.
+> 	(module--test-assertions--call-emacs-from-gc): Add
+> 	:expected-result, call module-gc instead od garbage-collect.
+> 	(module--test-assertions--globref-invalid-free): call module-gc
+> 	instead od garbage-collect.
+> 	(module/function-finalizer): Ditto.
+>
+> 	* test/src/emacs-module-resources/mod-test.c (Fmod_test_address_to_userptr)
+> 	(Fmod_test_userptr_to_address): New functions.
+> 	(Fmod_test_address_to_userptr, Fmod_test_userptr_to_address): New
+> 	helpers. !! Helmut.
+>
+> 	* test/src/editfns-tests.el (delete-region-undo-markers-1): Try to
+> 	overwrite a stray reference on the C stack. !! Ask Helmut.  Add
+> 	should checks for MPS.
+> 	(delete-region-undo-markers-2): Add checks for MPS.
+>
+> 	* test/src/alloc-tests.el (alloc-tests-large-vector): New test.
+>
+> 	* test/lisp/erc/erc-tests.el (erc-update-undo-list): !! Ask Helmut
+> 	Eller what he did :-).
+>
+> 	* test/lisp/emacs-lisp/ert-tests.el
+> 	(ert-test-run-tests-batch-expensive): !! There are changes from
+> 	Pip.
+>
+> 	* test/infra/test-jobs.yml (test-lib-src-inotify): !! Aslo from
+> 	Michael Albinus.
+>
+> 	* test/infra/gitlab-ci.yml (build-image-inotify): !! Aslo from
+> 	Michael Albinus.
+>
+> 	* test/infra/Dockerfile.emba: !! That's from Michael Albinus.
+>
+> 	* test/README: Mention :igc test tag.
+>
+> 	* test/Makefile.in (HAVE_MPS): New, AC_SUBSTed.
+> 	Handle case of non-MPS and MPS build.
+>
+> 	* src/xwidget.h (struct xwidget): vectorlike_header is now a
+> 	struct.
+> 	(struct xwidget_view=): Ditto.
+>
+> 	* src/xterm.h (struct scroll_bar): vectorlike_header is now a
+> 	struct.
+>
+> 	* src/xterm.c (x_dnd_cleanup_drag_and_drop): Use gc_handles.
+> 	(x_free_xi_devices) [HAVE_MPS]: Use igc_xfree.
+> 	(x_cache_xi_devices) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+> 	devices.
+> 	(xi_link_touch_point) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+> 	touchpoints.
+> 	(xi_unlink_touch_point) [HAVE_MPS]: Use igc_xfree.
+> 	(xi_link_touch_point) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+> 	touchpoints.
+> 	(xi_unlink_touch_point) [HAVE_MPS]: Use igc_xfree.
+> 	(x_dnd_begin_drag_and_drop): Use gc_handle for frame in
+> 	record_unwind_protect calls.
+> 	(xi_disable_devices) [HAVE_MPS]: Use igc_xzalloc_ambig to alloc
+> 	devices.  Use igc_xfree.
+> 	(xt_free_gc_handle): New function.
+> 	(x_unprotect_window_for_callback) [HAVE_MPS]: Set protected window
+> 	to nil.
+> 	(xm_scroll_callback): Use gc_handles for scroll bars and adapt
+> 	rest to that.
+> 	(xg_end_scroll_callback): Ditto.
+> 	(xaw_jump_callback): Ditto.
+> 	(xaw_scroll_callback): Ditto.
+> 	(x_create_toolkit_scroll_bar): Ditto.
+> 	(handle_one_xevent) [HAVE_MPS]: Use igc_realloc_ambig for devices.
+> 	(x_destroy_window) [HAVE_MPS]: Destroy root for frame's font.
+> 	(x_term_init) [HAVE_MPS]: Alloc dpyinfo with igc_xzalloc_ambig.
+> 	(x_delete_display) [HAVE_MPS]: Use igc_xfree.
+> 	(mark_xterm) [HAVE_MPS]: Don't define.
+> 	(protect_dnd_frames) [HAVE_MPS]: New function.
+> 	(syms_of_xterm) [USE_TOOLKIT_SCROLL_BARS]: staticpro
+> 	windows_being_scrolled.
+> 	(syms_of_xterm) [HAVe_MPS]: Let pdumper call protect_dnd_frames
+> 	after load.
+> 	(syms_of_xterm): New DEFSYM for "concat".
+>
+> 	* src/xsettings.c (syms_of_xsettings): staticpro
+> 	current_tool_bar_style.
+>
+> 	* src/xselect.c (mark_xselect) [HAVE_MPS]: Don't define.
+>
+> 	* src/xmenu.c (menu_highlight_callback): Use gc_handles for help.
+> 	Adapt rest of the function to that.
+> 	(menu_highlight_callback): Ditto.
+> 	(menubar_selection_callback): Ditto.
+> 	(leave_toolkit_menu): Take a frame argument instead of a void *.
+> 	(create_and_show_popup_menu): Adapt to change of
+> 	leave_toolkit_menu.
+> 	(x_menu_show) [HAVE_MPS]: Don inhibit_garbage_collection.
+> 	(x_menu_show): Don't use SDATA of strings directly in menus, use
+> 	SAFE_ALLOCA_STRING or SAFE_ALLOCA.
+>
+> 	* src/xftfont.c (struct xftfont_info): Use GC_HEADER.
+>
+> 	* src/xfns.c: 
+> 	(x_window) [HAVE_MPS]: Alloc framep with igc_xzalloc_ambig and
+> 	store frame pointer in it.  Set XtEmacsFrame to framep not the
+> 	frame pointer.
+> 	(Fx_create_frame) [HAVE_MPS]: Create a root for
+> 	output_data.x->font.
+
+And the final batch. I think I've got all files now, if not, please let
+me know.
+
+	* src/keymap.c (current_minor_maps) [HAVE_MPS]: Alloc with
+	igc_xalloc_lisp., free withi igc_xfree.
+
+	* src/keyboard.h (next_kbd_event, prev_kbd_event): Declare.
+	(enum pending_signal) [HAVE_MPS]: Rename from enum
+	enum async_work_type.
+	(struct async_work_item): Delete.
+	(set_pending_signal) [HAVE_MPS]: Rename from enqueue_async_work.
+	(process_pending_sigchld) [HAVE_MPS]: Rename from
+	process_sigchld_async.
+	(process_pending_sigwinch) [HAVE_MPS]: Rename from
+	process_sigwinch_async.
+	(process_pending_sigint) [HAVE_MPS]: Rename from
+	process_sigint_async.
+
+	* src/keyboard.c (process_pending_signal_set) [HAVE_MPS]: Declare.
+	(next_kbd_event): Make externally visible.
+	(prev_kbd_event): New function.
+	(timer_check_2) [HAVE_MPS]: Call igc_on_idle.
+	(process_pending_signals) [HAVE_MPS]: Call
+	process_pending_signal_set.
+	(handle_user_signal_2)  [HAVE_MPS || SIGUSR1 || SIGUSER2]: Define.
+	(handle_user_signal): Rewritten.
+	(process_pending_sigusr1, process_pending_sigusr2): New functions
+	with different implementations depending on circumstances.
+	(handle_interrupt_signal_2): Renamed from former function without _2.
+	Call handle_interrupt differently.
+	(handle_interrupt_signal): New implementation.
+	(process_pending_sigint) [HAVE_MPS]: New function.
+	(allocate_kboard) [HAVE_MPS]: Use igc_alloc_kboard.
+	(wipe_kboard) [HAVE_MPS]: Use igc_xfree.
+	(delete_kboard) [HAVE_MPS]: Ditto.
+	(set_pending_signal) [HAVE_MPS]: New function.
+	(process_pending_signal_set) [HAVE_MPS]: Ditto.
+	(mark_kboards) [HAVE_MPS]: Don't define.
+
+	* src/json.c (make_symset_table) [HAVE_MPS]: Alloc symbol table
+	with igc_xzalloc_ambig.
+	(pop_symset) [HAVE_MPS]: Free with igc_xfree.
+	(cleanup_symset_tables) [HAVE_MPS]: Ditto.
+	(symset_hash) [HAVE_MPS]: Ditto
+	(symset_expand) [HAVE_MPS]: Ditto.
+	(json_parser_done) [HAVE_MPS]: Ditto.
+	(json_make_object_workspace_for_slow_path) [HAVE_MPS]: Alloc with
+	igc_xpalloc_lisp.
+
+	* src/itree.h (struct itree_tree): Use GC_HEADER.
+
+	* src/itree.c (struct itree_stack): Use ptrdiff_t for size and
+	length.
+	(itree_stack_create) [HAVE_MPS]: Alloc with igc_xalloc_raw.
+	(itree_stack_destroy) [HAVE_MPS]: Free with igc_xfree.
+	(itree_stack_ensure_space) [HAVE_MPS]: Alloc with igc_xpalloc_raw.
+	(itree_create) [HAVE_MPS]: Alloc with igc_make_itree_tree.
+	(itree_destroy) [HAVE_MPS]: Don't free.
+
+	* src/intervals.h (struct interval): Use GC_HEADER.
+
+	* src/insdel.c (adjust_markers_for_delete): Use DO_MARKERS.
+	(adjust_markers_for_insert): Ditto.
+	(adjust_markers_for_replace): Ditto.
+	(adjust_markers_bytepos): Ditto.
+
+	* src/image.c (make_image) [HAVE_MPS]: Use igc_make_image.
+	(free_image) [HAVE_MPS]: Don't xfree images, they are GC'd.
+	(make_image_cache) [HAVE_MPS]: Use igc_make_image_cache.
+	Alloc buckets and images of the cache with igc_xalloc_raw.
+	(free_image_cache) [HAVE_MPS]: Don't xfree things allocated from
+	MPS.
+	(cache_image) [HAVE_MPS]: Use igc_xpalloc_raw.
+	(struct anim_cache): Make spec member a gc_handle.
+	(anim_create_cache): Adapt to use of gc_handle.
+	(anim_cache_free, anim_cache_spec): New functions.
+	(anim_prune_animation_cache): Use them.  Adapt to use of gc_handle.
+	(mark_image, mark_image_cache) [HAVE_MPS]: Don't define.
+	(mark_image_cache) [HAVE_WEBP || HAVE_GIF]: Remove code that is
+	not needed with spc being a gchandle.
+
+================================================================================
+Date: 2026-12-02T14:10:07+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87a4mnsua8.fsf@gmail.com>
+In-Reply-To: <m2v75c81d3.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2y0ae4w2y.fsf@gmail.com>
+ <m2jyly4j1g.fsf@gmail.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com>
+
+On Wed, Dec 02 2026, Gerd Möllmann wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Tue, Dec 01 2026, Gerd Möllmann wrote:
+>>>
+>>>> And more:
+>>>
+>>> Thanks.  Committed.
+>>>
+>>> Helmut
+>>
+>> Moin, thanks, and the next batch. I see light at the end of the
+>> tunnel.
+[...]
+> And the final batch. I think I've got all files now, if not, please let
+> me know.
+
+Phew.  Thanks.  Committed, but not yet read.
+
+Helmut
+
+================================================================================
+Date: 2026-12-02T14:14:33+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 84aebe46073 1/8: ; src/eval.c (unbind_to,
+ unbind_discard_to): Delete FIXMEs
+Message-ID: <8733sfsu2u.fsf@gmail.com>
+In-Reply-To: <jwvbj74a9v7.fsf-monnier+emacs@gnu.org>
+References: <179615709907.4658.7934967994023656945@vcs2.savannah.gnu.org>
+ <20261201203140.05628C1F9C3@vcs2.savannah.gnu.org>
+ <jwvbj74a9v7.fsf-monnier+emacs@gnu.org>
+
+On Tue, Dec 01 2026, Stefan Monnier wrote:
+
+>>        specpdl_ptr->kind = SPECPDL_FREE;
+>> -      /* FIXME/igc: probably not needed  */
+>>        memset (specpdl_ptr, 0, sizeof *specpdl_ptr);
+>
+> Shouldn't the `memset` be called *before* assigning `SPECPDL_FREE`?
+
+It shouldn't matter because SPECPDL_FREE == 0 and the specbinding.kind
+bitfield is (probably) part of the first word in the struct.
+
+>
+>>  #endif
+>>        do_one_unbind (&this_binding, true, SET_INTERNAL_UNBIND);
+>> @@ -4028,7 +4027,6 @@ unbind_discard_to (specpdl_ref count)
+>>        --specpdl_ptr;
+>>  #ifdef HAVE_MPS
+>>        specpdl_ptr->kind = SPECPDL_FREE;
+>> -      /* FIXME/igc: probably not needed  */
+>>        memset (specpdl_ptr, 0, sizeof *specpdl_ptr);
+>
+> Same here, of course.
+> Also, since you say it's tricky, it might deserve some comment in
+> the code?
+
+I added a comment in the patch below.  Though, all this doesn't matter
+much without true concurrency.
+
++#ifdef HAVE_MPS
++/* Mark *p as free and initialize it with zeros in preparation for the
++   next push operation.
++
++   To deal with partially initialized specbindings, we a) assume that
++   the GC looks first at the kind field b) ignores NULL pointers and c)
++   we use this initialization sequence:
++
++   1. set all fields to zero
++
++   2. set the kind field first
++
++   3. set other the fields
++
++   We perform step 1. here so that the push operations (like
++   record_unwind_protect_excursion) don't have to do it.  */
++static void
++clear_specbinding (union specbinding *p)
++{
++  static_assert (SPECPDL_FREE == 0);
++  memset (p, 0, sizeof *p);
++  eassert (p->kind == SPECPDL_FREE);
++}
++#endif
++
+ /* Pop and execute entries from the unwind-protect stack until the
+    depth COUNT is reached.  Return VALUE.  */
+ 
+@@ -4005,8 +4030,7 @@ unbind_to (specpdl_ref count, Lisp_Object value)
+       union specbinding this_binding;
+       this_binding = *--specpdl_ptr;
+ #ifdef HAVE_MPS
+-      specpdl_ptr->kind = SPECPDL_FREE;
+-      memset (specpdl_ptr, 0, sizeof *specpdl_ptr);
++      clear_specbinding (specpdl_ptr);
+ #endif
+       do_one_unbind (&this_binding, true, SET_INTERNAL_UNBIND);
+     }
+@@ -4026,8 +4050,7 @@ unbind_discard_to (specpdl_ref count)
+     {
+       --specpdl_ptr;
+ #ifdef HAVE_MPS
+-      specpdl_ptr->kind = SPECPDL_FREE;
+-      memset (specpdl_ptr, 0, sizeof *specpdl_ptr);
++      clear_specbinding (specpdl_ptr);
+ #endif
+     }
+
+================================================================================
+Date: 2026-12-02T14:23:07+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2v75b3jgk.fsf@gmail.com>
+In-Reply-To: <87a4mnsua8.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2jyly4j1g.fsf@gmail.com>
+ <m2fqwm4gu7.fsf@gmail.com> <m2bj794hrx.fsf@gmail.com>
+ <87pkvpuwru.fsf@gmail.com> <m27bhx467t.fsf@gmail.com>
+ <87ecc5uiho.fsf@gmail.com> <m2zeutdn2v.fsf@gmail.com>
+ <m28q2c5jra.fsf@gmail.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Wed, Dec 02 2026, Gerd Möllmann wrote:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Tue, Dec 01 2026, Gerd Möllmann wrote:
+>>>>
+>>>>> And more:
+>>>>
+>>>> Thanks.  Committed.
+>>>>
+>>>> Helmut
+>>>
+>>> Moin, thanks, and the next batch. I see light at the end of the
+>>> tunnel.
+> [...]
+>> And the final batch. I think I've got all files now, if not, please let
+>> me know.
+>
+> Phew.  Thanks.  Committed, but not yet read.
+
+Thanks!
+
+More than 1200 lines. Not bad for a merge-commit message ;-).
+
+================================================================================
+Date: 2026-12-02T14:42:16+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86fqwflryf.fsf@gnu.org>
+In-Reply-To: <E1xYXPL-001F5v-CF@fencepost.gnu.org> (message from Richard
+ Stallman on Tue, 01 Dec 2026 18:37:11 -0500)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <E1xVLSd-00EBUN-IE@fencepost.gnu.org> <868q2jg1qm.fsf@gnu.org>
+ <E1xXQk4-00GI0B-KM@fencepost.gnu.org> <86cxro886h.fsf@gnu.org>
+ <E1xYXPL-001F5v-CF@fencepost.gnu.org>
+
+> From: Richard Stallman <rms@gnu.org>
+> Cc: joel.reicher@gmail.com, arne_bab@web.de, philipk@posteo.net,
+> 	shipmints@gmail.com, arstoffel@gmail.com, emacs-devel@gnu.org
+> Date: Tue, 01 Dec 2026 18:37:11 -0500
+> 
+>   > > I don't see concretely why, either, but we would be foolish to dismiss
+>   > > the warning we have received without checking it directly.
+> 
+>   > We don't dismiss any warnings.
+> 
+> We are miscommunicating.  The warning I'm talking about is "The tower
+> conntinues to rise", and the question at hand now is how we should 
+> deal with the danger it describes.
+
+These warnings are very abstract and at least those which I followed
+to the source are IMO not applicable to Emacs development.  The
+corresponding dangers are nowhere close to materialize, so I don't see
+how we can efficiently discuss these issues.
+
+================================================================================
+Date: 2026-12-02T14:50:13+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86bj73lrl6.fsf@gnu.org>
+In-Reply-To: <E1xYXQF-001Gdg-L3@fencepost.gnu.org> (message from Richard
+ Stallman on Tue, 01 Dec 2026 18:38:07 -0500)
+References: <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org>
+ <878q2e3gm3.fsf@web.de> <awk2rMYcmSLvdM36@tuxteam.de> <861p86d6v0.fsf@gnu.org>
+ <E1xYXQF-001Gdg-L3@fencepost.gnu.org>
+
+> From: Richard Stallman <rms@gnu.org>
+> Cc: tomas@tuxteam.de, arne_bab@web.de, joel.reicher@gmail.com,
+> 	shipmints@gmail.com, emacs-devel@gnu.org
+> Date: Tue, 01 Dec 2026 18:38:07 -0500
+> 
+>   > Please keep these fears to yourself until and unless you actually see
+>   > us bending to those tricks and malevolent practices.  Please!
+> 
+> By that time, avoiding major harm would be difficult.  Now is when we
+> must take precautions.
+
+I disagree that it would be difficult.  Correcting mistakes is part of
+our process, and has been done before (and will be done in the
+future).  By contrast, taking precautions against problems we don't
+understand (because they didn't happen yet) is like fighting with eyes
+shut: the probability to deliver an accurate blow is quite low.
+
+More generally, the above fears assume, without any evidence, even
+disregarding the evidence to the contrary, that we will "bend".  Why?
+based on what?
+
+================================================================================
+Date: 2026-12-02T14:53:54+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86a4mnlrf1.fsf@gnu.org>
+In-Reply-To: <E1xYXQN-001GkJ-2r@fencepost.gnu.org> (message from Richard
+ Stallman on Tue, 01 Dec 2026 18:38:15 -0500)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org> <878q2e3gm3.fsf@web.de>
+ <E1xYXQN-001GkJ-2r@fencepost.gnu.org>
+
+> From: Richard Stallman <rms@gnu.org>
+> Cc: tomas@tuxteam.de, eliz@gnu.org, philipk@posteo.net,
+> 	joel.reicher@gmail.com, shipmints@gmail.com,
+> 	arstoffel@gmail.com, emacs-devel@gnu.org
+> Date: Tue, 01 Dec 2026 18:38:15 -0500
+> 
+>   > >   > The situation is asymmetrical: non-LLM alternatives can be made
+>   > >   > harder, partly under control of the LLM generated code. There is
+>   > >   > a huge financial interest in doing so.
+>   > >
+>   > > I don't follow this argument.  Could you state it more concretely?
+>   > > What might the LLM developers do that would make non-LLM maintenance
+>   > > harder?
+> 
+>   > For example they can add pre-prompts (instructions which are injected
+>   > into instructions users actually gave) that push models to produce more
+>   > lower-level code, like skipping abstractions that would be easy to
+>   > understand for humans.
+> 
+>   > Or to just producing far more code (e.g. with small alterations embedded
+>   > in other code), so the amount of code can’t easily be refactored without
+>   > using an LLM.
+> 
+>   > Or promoting the use of mechanical beautifying tools that blow up diffs,
+>   > increasing the effort for humans to review them. Example:
+>   > https://linuxstans.com/linux-7-4-rc2-ai-bug-fixes-bpf/
+>   > > much of the diffstat is scripted [small LLM changes] noise.
+> 
+>   > Or make LLM "review agents" push for adding tests that don’t bring
+>   > benefit but add more work for any functional change. Like the recent 40k
+>   > line patch added as bugfixes to Linux during the release candidate phase:
+>   > https://linuxstans.com/linus-torvalds-ai-companion/
+>   > (this was a patch by a long-standing contributor who should know better)
+> 
+> Could we arrange to notice these results
+> if we were on the lookout for them?
+
+We already are on the lookout.  If you are tracking the bug list, you
+will see quite a few questions we ask the contributors whether they
+used LLMs, based on what their contributions look like.
+
+Once again, this whole premise that we are unaware and ignorant of the
+problems, ignores the evidence that is already available, and clearly
+says the contrary.
+
+> Perhaps simply reminding ourselves to check specifically for a list
+> including these and other plausible forms of LLM sabotage, so that
+> we would notice if indeed they were done?
+
+We already do that.  And we learn to do it better every day.
+
+================================================================================
+Date: 2026-12-02T16:53:34+01:00
+From: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87a4mn7k75.fsf@web.de>
+In-Reply-To: <878q2e3gm3.fsf@web.de>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org> <878q2e3gm3.fsf@web.de>
+
+"Dr. Arne Babenhauserheide" <arne_bab@web.de> writes:
+
+> Richard Stallman <rms@gnu.org> writes:
+>> much of the diffstat is scripted [small LLM changes] noise.
+>
+> Or make LLM "review agents" push for adding tests that don’t bring
+> benefit but add more work for any functional change. Like the recent 40k
+> line patch added as bugfixes to Linux during the release candidate phase:
+> https://linuxstans.com/linus-torvalds-ai-companion/
+> (this was a patch by a long-standing contributor who should know better)
+>
+> As an aside: that article says "the first draft of the cover letter came
+> from an LLM coding assistant working under his direction", which is a
+> classical mistake that leads to anchoring effects (humans being attached
+> to the first version they saw which biases the options considered):
+> https://en.wikipedia.org/wiki/Anchoring_effect
+
+Followup:
+
+The article discusses the patches mentioned in an email from Linus:
+https://lkml.iu.edu/2610.1/13146.html
+
+I now tried to verify the claim of the article, but in the discussion
+Linus does not state explicitly that an early draft was written by an
+LLM and I cannot check the initial cover-letter that the article says
+was LLM-generated, because Linus only linked to his git repository and
+by now the git branch is deleted in which it had been put as empty
+commit.
+(if I understand that correctly)
+
+And the anti-AI-crawler tooling of the kernel git prevented archive.org
+from archiving information about the branch:
+https://web.archive.org/web/20261013070022/https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/log/?h=noref-filemap-read-with-llm
+
+This means if no one copied that branch, we’re left having to trust the
+article (or not), which is not a situation I like.
+
+Best wishes,
+Arne
+-- 
+Unpolitisch sein
+heißt politisch sein,
+ohne es zu merken.
+https://www.draketo.de
+
+================================================================================
+Date: 2026-12-02T17:49:28+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: [PATCH]: Add group navigation to tab-line
+Message-ID: <871p7z1z1j.fsf@mail.linkov.net>
+In-Reply-To: <DFBEAA0A-7041-4419-AFE8-AFE56726AE6E@gmail.com>
+References: <e6203986-af2e-48f3-994f-08ab721684d7@gmail.com>
+ <87pkvpgfs6.fsf@mail.linkov.net>
+ <b6d8d363-af3c-4280-82c8-d0fb3990f80b@gmail.com>
+ <878q2choj2.fsf@mail.linkov.net>
+ <24a81e0d-f0b2-4aea-b7ce-7fc2a98f1011@gmail.com>
+ <87zeusg4sq.fsf@mail.linkov.net>
+ <7533b29f-8b77-4f9a-a93c-060dd584f796@gmail.com>
+ <87v75euxoc.fsf@mail.linkov.net>
+ <CAN+1HbrkiKHM52gt-CgjT8rjqktVS2bLEVFH4ruCpibb7naESA@mail.gmail.com>
+ <87v75etehw.fsf@mail.linkov.net>
+ <CAN+1HbqZU-06By+1ZZD19D24NfSCD2N=ry8sF=Q+oYxEHdycyA@mail.gmail.com>
+ <87qzg1c7as.fsf@mail.linkov.net>
+ <DFBEAA0A-7041-4419-AFE8-AFE56726AE6E@gmail.com>
+
+> Hmm, describe-key M-} gives the following on my Emacs -Q:
+>
+> M-} (translated from <escape> }) runs the command forward-paragraph
+> (found in global-map), which is an interactive byte-code-function in
+> ‘paragraphs.el’.
+>
+> That might also be a point of friction with user’s configs. 
+> Not a significant sample, but I use it when editing manuals (for example)...
+>
+> Whereas C-x <down> is undefined…
+
+Let's use such keybindings by default:
+
+tab-bar:
+C-TAB - switch tabs
+C-t g <left> <right> - switch tabs in the current group with wrapping
+C-t g <up> <down> - switch groups
+
+tab-line:
+C-x <left> <right> - switch tabs (window-prev-buffers or in current group)
+C-x <up> <down> - switch groups
+
+================================================================================
+Date: 2026-12-02T18:11:11+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <jwvbj738vaq.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+
+Robert Pluim [2026-12-02 11:13:14] wrote:
+>     Don't assume Emacs is in the path on MS-Windows
+
+FWIW, it's useful also in other systems.  🙂
+
+> --- a/test/src/process-tests.el
+> +++ b/test/src/process-tests.el
+> @@ -1035,7 +1035,10 @@ Return nil if FILENAME doesn't exist."
+>    (with-temp-buffer
+>      (let* ((proc-buf (current-buffer))
+>  	   ;; Start a new emacs process to wait idly until interrupted.
+> -	   (cmd "emacs -Q -batch --eval=\"(sit-for 50000)\"")
+> +	   (cmd (concat
+> +                 (expand-file-name invocation-name
+> +                                  invocation-directory)
+> +                 " -Q -batch --eval=\"(sit-for 50000)\""))
+>  	   (proc (start-file-process-shell-command
+>                    "test/process-sentinel-signal-event" proc-buf cmd))
+>  	   (events '()))
+
+IIUC this can be done much more cheaply with `sleep 50000`.
+Do we prefer using an `emacs` subprocess simply so as to avoid
+a dependency on a `sleep` executable, or is there something deeper
+going on?
+
+
+=== Stefan
+
