@@ -1,0 +1,1550 @@
+emacs-devel messages from 2026-12-02T18:15:00+01:00 to 2026-12-03T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-02T18:24:12+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <87mrqnmw8z.fsf@gmail.com>
+In-Reply-To: <jwvbj738vaq.fsf-monnier+emacs@gnu.org>
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org>
+
+>>>>> On Wed, 02 Dec 2026 12:11:11 -0500, Stefan Monnier <monnier@iro.umontreal.ca> said:
+
+    Stefan> Robert Pluim [2026-12-02 11:13:14] wrote:
+    >> Don't assume Emacs is in the path on MS-Windows
+
+    Stefan> FWIW, it's useful also in other systems.  🙂
+
+Itʼs the only one of my test systems where thereʼs not at least some
+version of emacs in the path 😀
+
+    >> --- a/test/src/process-tests.el
+    >> +++ b/test/src/process-tests.el
+    >> @@ -1035,7 +1035,10 @@ Return nil if FILENAME doesn't exist."
+    >> (with-temp-buffer
+    >> (let* ((proc-buf (current-buffer))
+    >> ;; Start a new emacs process to wait idly until interrupted.
+    >> -	   (cmd "emacs -Q -batch --eval=\"(sit-for 50000)\"")
+    >> +	   (cmd (concat
+    >> +                 (expand-file-name invocation-name
+    >> +                                  invocation-directory)
+    >> +                 " -Q -batch --eval=\"(sit-for 50000)\""))
+    >> (proc (start-file-process-shell-command
+    >> "test/process-sentinel-signal-event" proc-buf cmd))
+    >> (events '()))
+
+    Stefan> IIUC this can be done much more cheaply with `sleep 50000`.
+    Stefan> Do we prefer using an `emacs` subprocess simply so as to avoid
+    Stefan> a dependency on a `sleep` executable, or is there something deeper
+    Stefan> going on?
+
+I have no idea. I guess itʼs a portable way to sleep, although my
+mingw64 installation comes with 'sleep'.
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-02T18:28:58+01:00
+From: =?utf-8?Q?Elijah_Gabe_P=C3=A9rez?= <eg642616@gmail.com>
+Subject: Re: Should whitespace-mode switch from display-table to jit-look?
+Message-ID: <87ik1blhgl.fsf@gmail.com>
+In-Reply-To: <8633sim8kd.fsf@gnu.org>
+References: <87bj77p4os.fsf@gmail.com> <86cxrmmrpn.fsf@gnu.org>
+ <8733sifbfa.fsf@gmail.com> <8633sim8kd.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Elijah Gabe Pérez <eg642616@gmail.com>
+>> Cc: emacs-devel@gnu.org
+>> Date: Mon, 30 Nov 2026 11:59:05 -0600
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> > Details, please.  whitespace-mode displays specific characters as
+>> > other characters; jit-lock is for showing the original characters in
+>> > special non-default typefaces (color, font, underline, etc.).  How do
+>> > you intend to reconcile these two very different functionalities?
+>> 
+>> For jit-lock, it can use the display property for each character,
+>> whitespace-mode already uses font-lock for some cases.
+>
+> The 'display' property is problematic, so be prepared for unintended
+> consequences.  For example, if you use a display property for a
+> newline (as a string with embedded newline), you will be unable to
+> place the cursor at EOL.
+>
+> If we add this, it will have to be an optional feature, not a
+> replacement for the display-table based implementation.  Because
+> display properties have their own peculiar problems.
+
+I see, I've also noticed that the performance is actually worse using
+the display property, i tried to optimize the code, but it seems that
+due to the performance there is not solution.
+
+I will look other alternatives for this, thanks.
+
+================================================================================
+Date: 2026-12-02T18:37:31+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: [New package] org-yaap
+Message-ID: <87mrqnk2hw.fsf@amypillow@lavache.com>
+In-Reply-To: <874icwiwbe.fsf@posteo.net>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+ <874icwiwbe.fsf@posteo.net>
+
+Philip Kaludercic <philipk@posteo.net> writes:
+
+> Amy Pillow <amypillow@lavache.com> writes:
+>
+>> Philip Kaludercic <philipk@posteo.net> writes:
+>>
+>>> Amy Pillow <amypillow@lavache.com> writes:
+>>> @@ -326,6 +322,7 @@ other todo keywords as space allows."
+>>>
+>>>  (defvar org-yaap-daemon-timer nil "Current timer for org-yaap.")
+>>>
+>>> +;; Is this a random value?
+>>>  (defconst org-yaap-persistent-alert-id 599095367
+>>>    "The notification id for a persistent alert.")
+>>>
+>>
+>> Yes, I've claimed it for this program.
+>
+> Ah, OK, then I just think it would make sense to add a comment so that
+> anyone reading the code knows what it would mean to change the number.
+
+@@ -326,7 +326,11 @@ other todo keywords as space allows."
+ (defvar org-yaap-daemon-timer nil "Current timer for org-yaap.")
+ 
+ (defconst org-yaap-persistent-alert-id 599095367
+-  "The notification id for a persistent alert.")
++  "The notification id for a persistent alert.
++
++This value should stay constant and is used to control persistent
++notifications.  Changing it will have no effect unless the id conflicts
++with another notification.")
+ 
+ ;;;; org-yaap mode
+ 
+>>> The package looks reasonable to me, I am not a big fan of the name, but
+>>> in my estimation it ought to be acceptable (the connecting to org-mode
+>>> is clear).
+>>
+>> Honestly this isn't very helpful feedback, if you have nothing nice to
+>> say... (or alternative suggestions, why you aren't fanatic about it,
+>> etc.) ;)
+>
+> Sorry, this wasn't mean to be feedback, but to say that the name ought
+> to be fine.  The reason why I am not a fan is mostly also what Ihor
+> said, that it doesn't seem like it would be opaque to most users.
+>
+> But I would argue that your suggestion still fits the criteria listed in
+> https://elpa.gnu.org/contributing.html#check-name, so unless you have
+> some other ideas you wanted to hear some opinion on, we can proceed as
+> is.
+
+I understand, I was mostly joking!
+
+However, I believe a name that reflects its reliance on org-agenda would
+work well too.  Maybe org-agenda-notifications or even add it to
+org-agenda.el as org-agenda-notify-mode.
+
+>>>>
+>>>> [1]: https://codeberg.org/strawburster/org-yaap
+
+-- 
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-02T18:44:53+01:00
+From: =?utf-8?Q?=C3=93scar?= Fuentes <oscarfv@eclipso.eu>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <87bj73o9uy.fsf@hiperboreo.eu>
+In-Reply-To: <87mrqnmw8z.fsf@gmail.com>
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org> <87mrqnmw8z.fsf@gmail.com>
+
+Robert Pluim <rpluim@gmail.com> writes:
+
+>     Stefan> IIUC this can be done much more cheaply with `sleep 50000`.
+>     Stefan> Do we prefer using an `emacs` subprocess simply so as to avoid
+>     Stefan> a dependency on a `sleep` executable, or is there something deeper
+>     Stefan> going on?
+>
+> I have no idea. I guess itʼs a portable way to sleep, although my
+> mingw64 installation comes with 'sleep'.
+
+'sleep' is in the MSYS2 /bin directory, right? It is not a mingw-w64
+native executable, right? Therefore we cannot take for granted that it
+is available, even less so that it is on PATH.
+
+================================================================================
+Date: 2026-12-02T18:51:34+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <87ik1bmuzd.fsf@gmail.com>
+In-Reply-To: <87bj73o9uy.fsf@hiperboreo.eu>
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org> <87mrqnmw8z.fsf@gmail.com>
+ <87bj73o9uy.fsf@hiperboreo.eu>
+
+>>>>> On Wed, 02 Dec 2026 18:44:53 +0100, Óscar Fuentes <oscarfv@eclipso.eu> said:
+
+    Óscar> Robert Pluim <rpluim@gmail.com> writes:
+    Stefan> IIUC this can be done much more cheaply with `sleep 50000`.
+    Stefan> Do we prefer using an `emacs` subprocess simply so as to avoid
+    Stefan> a dependency on a `sleep` executable, or is there
+    Stefan> something deeper
+    Stefan> going on?
+    >> 
+    >> I have no idea. I guess itʼs a portable way to sleep, although my
+    >> mingw64 installation comes with 'sleep'.
+
+    Óscar> 'sleep' is in the MSYS2 /bin directory, right? It is not a mingw-w64
+    Óscar> native executable, right? Therefore we cannot take for granted that it
+    Óscar> is available, even less so that it is on PATH.
+
+# file /usr/bin/sleep
+/usr/bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+
+# file /bin/sleep
+/bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+
+# echo $PATH
+/ucrt64/bin:/usr/local/bin:/usr/bin:/bin:/c/Windows/System32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0/:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl
+
+I hope that answers your question 🙂
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-02T19:12:19+01:00
+From: =?utf-8?Q?=C3=93scar?= Fuentes <oscarfv@eclipso.eu>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <877bhro8l8.fsf@hiperboreo.eu>
+In-Reply-To: 
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org> <87mrqnmw8z.fsf@gmail.com>
+ <87bj73o9uy.fsf@hiperboreo.eu> <87ik1bmuzd.fsf@gmail.com>
+
+Robert Pluim <rpluim@gmail.com> writes:
+
+>>>>>> On Wed, 02 Dec 2026 18:44:53 +0100, Óscar Fuentes <oscarfv@eclipso.eu> said:
+>
+>     Óscar> Robert Pluim <rpluim@gmail.com> writes:
+>     Stefan> IIUC this can be done much more cheaply with `sleep 50000`.
+>     Stefan> Do we prefer using an `emacs` subprocess simply so as to avoid
+>     Stefan> a dependency on a `sleep` executable, or is there
+>     Stefan> something deeper
+>     Stefan> going on?
+>     >> 
+>     >> I have no idea. I guess itʼs a portable way to sleep, although my
+>     >> mingw64 installation comes with 'sleep'.
+>
+>     Óscar> 'sleep' is in the MSYS2 /bin directory, right? It is not a mingw-w64
+>     Óscar> native executable, right? Therefore we cannot take for granted that it
+>     Óscar> is available, even less so that it is on PATH.
+>
+> # file /usr/bin/sleep
+> /usr/bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+>
+> # file /bin/sleep
+> /bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+>
+> # echo $PATH
+> /ucrt64/bin:/usr/local/bin:/usr/bin:/bin:/c/Windows/System32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0/:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl
+>
+> I hope that answers your question 🙂
+
+Yeah, that's an MSYS2 executable (aka Cygwin), so the user would need to
+install MSYS2 *and* add its /bin directory to PATH. That's a huge
+dependency with lots of potential problems. Invoking emacs as you do on
+your change is much more preferable.
+
+================================================================================
+Date: 2026-12-02T19:50:24+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <c9e244f92a88bf5d9b22ce652517b586@gnu.support>
+In-Reply-To: <87v75gjc3f.fsf@posteo.net>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <E1xVLSd-00EBUN-IE@fencepost.gnu.org>
+ <868q2jg1qm.fsf@gnu.org> <E1xXQk4-00GI0B-KM@fencepost.gnu.org>
+ <86cxro886h.fsf@gnu.org> <87v75gjc3f.fsf@posteo.net>
+
+On 2026-11-29 11:06, Philip Kaludercic wrote:
+
+> At the same time, we can gather experiences how LLM-generated code
+> affects Elisp projects, which will help us come to a better informed
+> decision if the question ever comes up whether or not Emacs may accept
+> generated code.
+
+Policy isn't there, so the sole absence of policy affects people such as 
+Thanos Apollo. Obviously man decided to give up on maintaining useful 
+packages. Who wish even to be exposed to the type of scrutiny on the 
+list, where policy is constantly being questioned or not applied, or 
+applied, or whatever, not stable.
+
+To gather experiences means also to make factual conclusions and publish 
+such. There are probable many more people reading the mailing list and 
+are afraid to contribute, even if one function was generated by the LLM.
+
+No clear policy results in discussion and over work.
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-02T20:53:19+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: [New package] org-yaap
+Message-ID: <87ld6731ev.fsf@localhost>
+In-Reply-To: <87mrqnk2hw.fsf@amypillow@lavache.com>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+ <874icwiwbe.fsf@posteo.net> <87mrqnk2hw.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> However, I believe a name that reflects its reliance on org-agenda would
+> work well too.  Maybe org-agenda-notifications or even add it to
+> org-agenda.el as org-agenda-notify-mode.
+
+Could you elaborate where exactly you rely on org-agenda?
+AFAIU, org-yaap rolls out custom lookup for scheduled items disregarding
+agenda settings.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-02T22:28:23+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: [New package] org-yaap
+Message-ID: <87tskvid8o.fsf@amypillow@lavache.com>
+In-Reply-To: <87ld6731ev.fsf@localhost>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+ <874icwiwbe.fsf@posteo.net> <87mrqnk2hw.fsf@amypillow@lavache.com>
+ <87ld6731ev.fsf@localhost>
+
+Ihor Radchenko <yantar92@posteo.net> writes:
+
+> Amy Pillow <amypillow@lavache.com> writes:
+>
+>> However, I believe a name that reflects its reliance on org-agenda would
+>> work well too.  Maybe org-agenda-notifications or even add it to
+>> org-agenda.el as org-agenda-notify-mode.
+>
+> Could you elaborate where exactly you rely on org-agenda?
+> AFAIU, org-yaap rolls out custom lookup for scheduled items disregarding
+> agenda settings.
+
+I sure hope not!  This package is meant as a drop-in solution for agenda
+notifications.  The backbone of it relies on org-map-entries over the
+agenda files.  Please do let me know if I'm bulldozing some options.
+
+-- 
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-02T23:18:25+01:00
+From: Anoncheg <vitalij@gmx.com>
+Subject: [PATCH] Add firstly-search to NonGNU ELPA
+Message-ID: <87jylrfhse.fsf@gmx.com>
+In-Reply-To: 
+References: 
+
+Hello,
+
+I'm submitting my well tested Emacs package 'firstly-search' for
+ inclusion in NonGNU ELPA. It was on MELPA for almost a year.
+
+Attached is a git patch adding 'firstly-search' to new branch
+ `externals/firstly-search`, and a line to elpa-packages. Feel free to
+ make changes to it to apply correctly.
+ 
+It is GPL-3+, that lives at
+ https://codeberg.org/Anoncheg/firstly-search for ongoing updates. Also
+ mirrored with https://github.com/Anoncheg1/firstly-search
+
+This package shapes the keymaps of certain major modes to enable
+ navigation by searching (using a heavily modified version of
+ isearch.el). It is well suited for list-based modes such as Dired,
+ BufferMenu, and recentf.
+
+Screenshot: https://codeberg.org/Anoncheg/public-share/raw/branch/main/dired-e.gif
+
+Feel free to reach out for anything.
+
+================================================================================
+Date: 2026-12-03T02:27:09+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+In-Reply-To: <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support> (message from Jean
+ Louis on Wed, 25 Nov 2026 17:19:31 +0300)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > I would add, from personal experience, that any Emacs Lisp problem can 
+  > be solved with locally running models published under a free license, 
+  > such as Qwen 3.8 27B or Qwen Flash Next 125B.
+
+Are the training inputs released?  Are they free?
+Or do they release only the weights?
+
+"Open weights" models are not free; they are proprietary tools.  We
+cannot say, "It is ok in technical terms to have that LLM-generated
+code in Emacs because there is an 'open weights' model people can work
+on it with."  It would have to be a free/libre model.
+
+If anyone can find a free/libre model, that is with training inputs
+released and free, that can do certain jobs, that would make a
+difference on the technical issue.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-03T06:28:54+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <86y0a7j5k9.fsf@gnu.org>
+In-Reply-To: <jwvbj738vaq.fsf-monnier+emacs@gnu.org> (message from Stefan
+ Monnier on Wed, 02 Dec 2026 12:11:11 -0500)
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org>
+
+> From: Stefan Monnier <monnier@iro.umontreal.ca>
+> Cc: Robert Pluim <rpluim@gmail.com>
+> Date: Wed, 02 Dec 2026 12:11:11 -0500
+> 
+> Robert Pluim [2026-12-02 11:13:14] wrote:
+> >     Don't assume Emacs is in the path on MS-Windows
+> 
+> FWIW, it's useful also in other systems.  🙂
+> 
+> > --- a/test/src/process-tests.el
+> > +++ b/test/src/process-tests.el
+> > @@ -1035,7 +1035,10 @@ Return nil if FILENAME doesn't exist."
+> >    (with-temp-buffer
+> >      (let* ((proc-buf (current-buffer))
+> >  	   ;; Start a new emacs process to wait idly until interrupted.
+> > -	   (cmd "emacs -Q -batch --eval=\"(sit-for 50000)\"")
+> > +	   (cmd (concat
+> > +                 (expand-file-name invocation-name
+> > +                                  invocation-directory)
+> > +                 " -Q -batch --eval=\"(sit-for 50000)\""))
+> >  	   (proc (start-file-process-shell-command
+> >                    "test/process-sentinel-signal-event" proc-buf cmd))
+> >  	   (events '()))
+> 
+> IIUC this can be done much more cheaply with `sleep 50000`.
+> Do we prefer using an `emacs` subprocess simply so as to avoid
+> a dependency on a `sleep` executable, or is there something deeper
+> going on?
+
+Yes, we want to avoid dependency on the sleep program.  Windows ports
+of it do exist, but it is not guaranteed that a given user system will
+have any of them available.  So any test that needs to run an external
+program is much more portable if that program is Emacs, since that is
+guaranteed to be available.
+
+================================================================================
+Date: 2026-12-03T06:34:56+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <86v75bj5a7.fsf@gnu.org>
+In-Reply-To: <87ik1bmuzd.fsf@gmail.com> (message from Robert Pluim on Wed, 02
+ Dec 2026 18:51:34 +0100)
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org> <87mrqnmw8z.fsf@gmail.com>
+ <87bj73o9uy.fsf@hiperboreo.eu> <87ik1bmuzd.fsf@gmail.com>
+
+> From: Robert Pluim <rpluim@gmail.com>
+> Cc: Stefan Monnier <monnier@iro.umontreal.ca>,  emacs-devel@gnu.org
+> Date: Wed, 02 Dec 2026 18:51:34 +0100
+> 
+> >>>>> On Wed, 02 Dec 2026 18:44:53 +0100, Óscar Fuentes <oscarfv@eclipso.eu> said:
+> 
+>     Óscar> Robert Pluim <rpluim@gmail.com> writes:
+>     Stefan> IIUC this can be done much more cheaply with `sleep 50000`.
+>     Stefan> Do we prefer using an `emacs` subprocess simply so as to avoid
+>     Stefan> a dependency on a `sleep` executable, or is there
+>     Stefan> something deeper
+>     Stefan> going on?
+>     >> 
+>     >> I have no idea. I guess itʼs a portable way to sleep, although my
+>     >> mingw64 installation comes with 'sleep'.
+> 
+>     Óscar> 'sleep' is in the MSYS2 /bin directory, right? It is not a mingw-w64
+>     Óscar> native executable, right? Therefore we cannot take for granted that it
+>     Óscar> is available, even less so that it is on PATH.
+> 
+> # file /usr/bin/sleep
+> /usr/bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+> 
+> # file /bin/sleep
+> /bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+> 
+> # echo $PATH
+> /ucrt64/bin:/usr/local/bin:/usr/bin:/bin:/c/Windows/System32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0/:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl
+> 
+> I hope that answers your question 🙂
+
+The real answer is to show the DLLs it depends on.  If one of them is
+MSYS2 DLL, then it's an MSYS2 build of 'sleep', not a native build.
+
+But it doesn't matter much: native ports of GNU 'sleep' do exist (I
+have one of them on my Windows system), but they are not guaranteed to
+be available on a given end-user system.  The only programs we can be
+sure to be available are those which come with Emacs: Emacs itself and
+the programs in lib-src/ directory.  So tests which need other
+programs are less portable.
+
+================================================================================
+Date: 2026-12-03T07:03:00+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86se0ekijv.fsf@gnu.org>
+In-Reply-To: <c9e244f92a88bf5d9b22ce652517b586@gnu.support> (message from Jean
+ Louis on Wed, 02 Dec 2026 21:50:24 +0300)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <E1xVLSd-00EBUN-IE@fencepost.gnu.org>
+ <868q2jg1qm.fsf@gnu.org> <E1xXQk4-00GI0B-KM@fencepost.gnu.org>
+ <86cxro886h.fsf@gnu.org> <87v75gjc3f.fsf@posteo.net>
+ <c9e244f92a88bf5d9b22ce652517b586@gnu.support>
+
+> Date: Wed, 02 Dec 2026 21:50:24 +0300
+> From: Jean Louis <bugs@gnu.support>
+> Cc: Eli Zaretskii <eliz@gnu.org>, rms@gnu.org, joel.reicher@gmail.com,
+>  arne_bab@web.de, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> 
+> On 2026-11-29 11:06, Philip Kaludercic wrote:
+> 
+> > At the same time, we can gather experiences how LLM-generated code
+> > affects Elisp projects, which will help us come to a better informed
+> > decision if the question ever comes up whether or not Emacs may accept
+> > generated code.
+> 
+> Policy isn't there, so the sole absence of policy affects people such as 
+> Thanos Apollo. Obviously man decided to give up on maintaining useful 
+> packages. Who wish even to be exposed to the type of scrutiny on the 
+> list, where policy is constantly being questioned or not applied, or 
+> applied, or whatever, not stable.
+
+We do have policies, and we do apply them where they are relevant.
+That people question them from time to time doesn't mean policies
+aren't there.
+
+As for LLM-related policy, we cannot have it, except the current flat
+rejection, until GNU publishes their decisions and recommendations,
+when the review of the legal aspects is completed.
+
+> To gather experiences means also to make factual conclusions and publish 
+> such.
+
+No, it doesn't, not necessarily.  Each one of the Emacs maintainers
+learns from their experience and make their conclusions, even if they
+don't publish the conclusions.  And they are under no obligation to
+publish them.  Only the policies should be published.  If and when GNU
+allows us to accept LLM-generated code, we will formulate and publish
+relevant policies, and at that time, it would be good if we had
+first-hand experience in dealing will LLM-generated code.  Which was
+Philip's point in the first place, I believe.
+
+> There are probable many more people reading the mailing list and 
+> are afraid to contribute, even if one function was generated by the LLM.
+> 
+> No clear policy results in discussion and over work.
+
+The current policy is clear: we do accept LLM-generated code into
+Emacs or GNU ELPA packages.  So what you say above has no factual
+basis.
+
+================================================================================
+Date: 2026-12-03T08:36:12+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86jylqke8j.fsf@gnu.org>
+In-Reply-To: <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> (message from Richard
+ Stallman on Wed, 02 Dec 2026 20:27:09 -0500)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+
+> From: Richard Stallman <rms@gnu.org>
+> Cc: arne_bab@web.de, eliz@gnu.org, joel.reicher@gmail.com,
+> 	philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+> 	emacs-devel@gnu.org
+> Date: Wed, 02 Dec 2026 20:27:09 -0500
+> 
+>   > I would add, from personal experience, that any Emacs Lisp problem can 
+>   > be solved with locally running models published under a free license, 
+>   > such as Qwen 3.8 27B or Qwen Flash Next 125B.
+> 
+> Are the training inputs released?  Are they free?
+> Or do they release only the weights?
+> 
+> "Open weights" models are not free; they are proprietary tools.  We
+> cannot say, "It is ok in technical terms to have that LLM-generated
+> code in Emacs because there is an 'open weights' model people can work
+> on it with."  It would have to be a free/libre model.
+> 
+> If anyone can find a free/libre model, that is with training inputs
+> released and free, that can do certain jobs, that would make a
+> difference on the technical issue.
+
+Frankly, I don't understand how can a training set be "released".
+Training a model to achieve good results requires vast amounts of
+data.  How do we expect someone to release this?  What would such
+"released data" look like?  Do we expect to have all the peta- or
+exa-bytes of it be downloadable from somewhere?  Or do we expect them
+to release an infinite list of URLs where the data can be accessed?
+Or something else?
+
+IOW, there are non-trivial technical issues with that, even before we
+consider the legal aspects (which are also non-trivial and under
+dispute in courts).
+
+Before we decide on such requirements, I suggest that we take a step
+back and discuss whether and how these requirements could be satisfied
+in practice.  Did someone do this non-trivial job?  If yes, let's hear
+the conclusions.
+
+================================================================================
+Date: 2026-12-03T08:58:43+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: master 58c751e7e48: Don't assume emacs is in the path on
+ MS-Windows
+Message-ID: <86ecbykd70.fsf@gnu.org>
+In-Reply-To: <877bhro8l8.fsf@hiperboreo.eu> (emacs-devel@gnu.org)
+References: <179622799459.8789.12595101337206619134@vcs2.savannah.gnu.org>
+ <20261202161315.0B0FBC1F57E@vcs2.savannah.gnu.org>
+ <jwvbj738vaq.fsf-monnier+emacs@gnu.org> <87mrqnmw8z.fsf@gmail.com>
+ <87bj73o9uy.fsf@hiperboreo.eu> <87ik1bmuzd.fsf@gmail.com>
+ <877bhro8l8.fsf@hiperboreo.eu>
+
+> Date: Wed, 02 Dec 2026 19:12:19 +0100
+> From: Óscar Fuentes via "Emacs development discussions." <emacs-devel@gnu.org>
+> 
+> Robert Pluim <rpluim@gmail.com> writes:
+> 
+> >>>>>> On Wed, 02 Dec 2026 18:44:53 +0100, Óscar Fuentes <oscarfv@eclipso.eu> said:
+> >
+> >     Óscar> Robert Pluim <rpluim@gmail.com> writes:
+> >     Stefan> IIUC this can be done much more cheaply with `sleep 50000`.
+> >     Stefan> Do we prefer using an `emacs` subprocess simply so as to avoid
+> >     Stefan> a dependency on a `sleep` executable, or is there
+> >     Stefan> something deeper
+> >     Stefan> going on?
+> >     >> 
+> >     >> I have no idea. I guess itʼs a portable way to sleep, although my
+> >     >> mingw64 installation comes with 'sleep'.
+> >
+> >     Óscar> 'sleep' is in the MSYS2 /bin directory, right? It is not a mingw-w64
+> >     Óscar> native executable, right? Therefore we cannot take for granted that it
+> >     Óscar> is available, even less so that it is on PATH.
+> >
+> > # file /usr/bin/sleep
+> > /usr/bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+> >
+> > # file /bin/sleep
+> > /bin/sleep: PE32+ executable for MS Windows 5.02 (console), x86-64 (stripped to external PDB), 10 sections
+> >
+> > # echo $PATH
+> > /ucrt64/bin:/usr/local/bin:/usr/bin:/bin:/c/Windows/System32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0/:/usr/bin/site_perl:/usr/bin/vendor_perl:/usr/bin/core_perl
+> >
+> > I hope that answers your question 🙂
+> 
+> Yeah, that's an MSYS2 executable (aka Cygwin), so the user would need to
+> install MSYS2 *and* add its /bin directory to PATH. That's a huge
+> dependency with lots of potential problems. Invoking emacs as you do on
+> your change is much more preferable.
+
+Native Windows ports of GNU 'sleep' do exist, so installing MSYS2 is
+not necessary.  Still, we cannot be sure 'sleep' will be available.
+
+================================================================================
+Date: 2026-12-03T10:23:17+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <6d78a828f238c49811b5c278b7b90b63@gnu.support>
+In-Reply-To: <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+
+On 2026-12-03 04:27, Richard Stallman wrote:
+> [[[ To any NSA and FBI agents reading my email: please consider    ]]]
+> [[[ whether defending the US Constitution against all enemies,     ]]]
+> [[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+> 
+>   > I would add, from personal experience, that any Emacs Lisp problem 
+> can
+>   > be solved with locally running models published under a free 
+> license,
+>   > such as Qwen 3.8 27B or Qwen Flash Next 125B.
+> 
+> Are the training inputs released?  Are they free?
+> Or do they release only the weights?
+
+You are right, that model and many others are not free. Though running 
+it locally and using SaaSS is big difference, as running the model 
+locally gives to user freedom more than using the SaaSS.
+
+To have a fully free model is possible, just that some care must be 
+taken of licensing of the datasets.
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-03T10:25:52+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+In-Reply-To: <86jylqke8j.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+
+On 2026-12-03 10:36, Eli Zaretskii wrote:
+> Frankly, I don't understand how can a training set be "released".
+> Training a model to achieve good results requires vast amounts of
+> data.  How do we expect someone to release this?  What would such
+> "released data" look like?  Do we expect to have all the peta- or
+> exa-bytes of it be downloadable from somewhere?  Or do we expect them
+> to release an infinite list of URLs where the data can be accessed?
+> Or something else?
+
+Exactly that way. Yes!
+
+Data sets are constantly released and available for download and 
+inspection. Watch here: https://huggingface.co/datasets as there is more 
+than 1 million of them, always growing.
+
+Yes, those models and organizations/authors who strive to make truly 
+free LLMs, they do publish and release or refer to datasets, including 
+to full procedures on how to duplicate the LLM.
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-03T10:37:43+01:00
+From: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87ecby66xk.fsf@web.de>
+In-Reply-To: <86jylqke8j.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org>
+ <87y0anrffj.fsf@web.de> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> Before we decide on such requirements, I suggest that we take a step
+> back and discuss whether and how these requirements could be satisfied
+> in practice.  Did someone do this non-trivial job?  If yes, let's hear
+> the conclusions.
+
+Huggingface already publishes training sets (e.g. The Stash), but there
+are lots of licensing problems in them.
+
+Curating a training set such that incidental reproduction (memoization)
+of parts of it doesn’t violate the law (if proper attribution is given,
+which does still require advances in how models are trained: preserve
+provenance instead of trying to retrofit it) is a lot of work, but
+providing those amounts of data is something that already happens (just
+without the curation).
+
+Best wishes,
+Arne
+-- 
+Unpolitisch sein
+heißt politisch sein,
+ohne es zu merken.
+https://www.draketo.de
+
+================================================================================
+Date: 2026-12-03T11:13:33+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <868q26k6ya.fsf@gnu.org>
+In-Reply-To: <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> (message from Jean
+ Louis on Thu, 03 Dec 2026 12:25:52 +0300)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+
+> Date: Thu, 03 Dec 2026 12:25:52 +0300
+> From: Jean Louis <bugs@gnu.support>
+> Cc: rms@gnu.org, arne_bab@web.de, joel.reicher@gmail.com,
+>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> 
+> On 2026-12-03 10:36, Eli Zaretskii wrote:
+> > Frankly, I don't understand how can a training set be "released".
+> > Training a model to achieve good results requires vast amounts of
+> > data.  How do we expect someone to release this?  What would such
+> > "released data" look like?  Do we expect to have all the peta- or
+> > exa-bytes of it be downloadable from somewhere?  Or do we expect them
+> > to release an infinite list of URLs where the data can be accessed?
+> > Or something else?
+> 
+> Exactly that way. Yes!
+> 
+> Data sets are constantly released and available for download and 
+> inspection. Watch here: https://huggingface.co/datasets as there is more 
+> than 1 million of them, always growing.
+
+I very much doubt that large enough training sets will be practical to
+make available in this way.  Models that were not trained on large
+enough data are of limited usability, IME.
+
+================================================================================
+Date: 2026-12-03T11:18:43+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <865wxak6po.fsf@gnu.org>
+In-Reply-To: <87ecby66xk.fsf@web.de> (arne_bab@web.de)
+References: <877bis35nn.fsf@gmail.com>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org>
+ <87y0anrffj.fsf@web.de> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <87ecby66xk.fsf@web.de>
+
+> From: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+> Cc: rms@gnu.org,  bugs@gnu.support,  joel.reicher@gmail.com,
+>   philipk@posteo.net,  shipmints@gmail.com,  arstoffel@gmail.com,
+>   emacs-devel@gnu.org
+> Date: Thu, 03 Dec 2026 10:37:43 +0100
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > Before we decide on such requirements, I suggest that we take a step
+> > back and discuss whether and how these requirements could be satisfied
+> > in practice.  Did someone do this non-trivial job?  If yes, let's hear
+> > the conclusions.
+> 
+> Huggingface already publishes training sets (e.g. The Stash), but there
+> are lots of licensing problems in them.
+> 
+> Curating a training set such that incidental reproduction (memoization)
+> of parts of it doesn’t violate the law (if proper attribution is given,
+> which does still require advances in how models are trained: preserve
+> provenance instead of trying to retrofit it) is a lot of work, but
+> providing those amounts of data is something that already happens (just
+> without the curation).
+
+My interpretation of what you wrote is that free training sets don't
+really exist, at least for now.  Which is basically what I thought
+when I wrote my message.
+
+So we are making requirements that no one can practically achieve for
+now.
+
+================================================================================
+Date: 2026-12-03T12:29:52+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+In-Reply-To: <868q26k6ya.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+
+On 2026-12-03 13:13, Eli Zaretskii wrote:
+>> Data sets are constantly released and available for download and
+>> inspection. Watch here: https://huggingface.co/datasets as there is 
+>> more
+>> than 1 million of them, always growing.
+> 
+> I very much doubt that large enough training sets will be practical to
+> make available in this way.  Models that were not trained on large
+> enough data are of limited usability, IME.
+
+You doubt despite me showing you reference with 1,163,195 downloadable 
+datasets.
+
+Sure, but me can't help more than that. If you think of undisclosed 
+models, then I have no saying about those undisclosed models used as 
+SaaSS.
+
+If you mean those freely licensed models, then people DO make models 
+based on those datasets, and 3,291,123 of various models are on same 
+website: https://huggingface.co/models
+
+Not all companies releasing models will clearly say which datasets have 
+been used, however, there is more and more companies which do that.
+
+For example Dolma dataset; The full Dolma corpus is publicly available 
+on Hugging Face, and the OLMo technical report states that the complete 
+pretraining corpus and data tools have been released. Or Pythia 
+(EleutherAI) Pretraining Dataset: The Pile, etc.
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-03T12:36:30+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <e4cb471e1b44cbf255290482aac423e2@gnu.support>
+In-Reply-To: <865wxak6po.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <87ecby66xk.fsf@web.de> <865wxak6po.fsf@gnu.org>
+
+On 2026-12-03 13:18, Eli Zaretskii wrote:
+> My interpretation of what you wrote is that free training sets don't
+> really exist, at least for now.  Which is basically what I thought
+> when I wrote my message.
+> 
+> So we are making requirements that no one can practically achieve for
+> now.
+
+Eli, you're concluding "free training sets don't really exist" without 
+having looked. They do and right now, downloadable:
+
+- Dolma (OLMo): ~4.5 TB, ODC-BY
+- The Pile (Pythia): ~825 GiB, MIT
+- RefinedWeb (Falcon): ~2.8 TB public extract, ODC-BY
+
+All on Hugging Face, all with clear licenses. So the premise is just 
+wrong, this isn't theoretical, people have trained working models on 
+exactly these.
+
+And the licensing concern isn't a blocker either. Some of those datasets 
+may well be contaminated with non-free material—but that's exactly why 
+the work is tractable: datasets are organized in sections, so you audit 
+per source, remove the questionable portions, and keep the cleanly 
+licensed remainder. That's work, sure—weeks, not years—but a 25–35B 
+model on fully free data is doable. OLMo 2 at 32B is basically the 
+existence proof.
+
+So no, we're not "making requirements no one can practically achieve." 
+We're making requirements that a few teams have already achieved. The 
+real issue is that it's rare, not that it's impossible—and "rare" is a 
+very different problem from "impossible."
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-03T12:41:01+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <d41f7145944e167f4e9cb7db63652244@gnu.support>
+In-Reply-To: <868q26k6ya.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+
+On 2026-12-03 13:13, Eli Zaretskii wrote:
+> I very much doubt that large enough training sets will be practical to
+> make available in this way.  Models that were not trained on large
+> enough data are of limited usability, IME.
+
+You are not using it, then you stay on level of doubt or disbelief. Yet 
+Qwen3.8-27B has 4,634,656 downloads last month, which proves that it is 
+very usable. You can do Emacs Lisp with it without any problem, as long 
+as using some "agent" communicating with the LLM. There are too many 
+examples out there.
+
+What is limited or not limited is highly debatable.
+
+And we are missing each other especially if you never tried running it 
+yourself.
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-03T12:44:02+01:00
+From: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <8733se6131.fsf@web.de>
+In-Reply-To: <865wxak6po.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org>
+ <87y0anrffj.fsf@web.de> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <87ecby66xk.fsf@web.de> <865wxak6po.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> My interpretation of what you wrote is that free training sets don't
+> really exist, at least for now.  Which is basically what I thought
+> when I wrote my message.
+
+Then I misunderstood you.
+
+⇒ Yes.
+
+They don’t currently exist and building them is a large project of its
+own (I wrote three steps for that here on the list some time ago).
+
+> So we are making requirements that no one can practically achieve for
+> now.
+
+That’s the current state of LLMs from the perspective of software
+freedom, yes. The current models are the pinnacle of proprietarization.
+
+Best wishes,
+Arne
+-- 
+Unpolitisch sein
+heißt politisch sein,
+ohne es zu merken.
+https://www.draketo.de
+
+================================================================================
+Date: 2026-12-03T12:47:43+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <86zeumio0w.fsf@gnu.org>
+In-Reply-To: <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> (message from Jean
+ Louis on Thu, 03 Dec 2026 14:29:52 +0300)
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+
+> Date: Thu, 03 Dec 2026 14:29:52 +0300
+> From: Jean Louis <bugs@gnu.support>
+> Cc: rms@gnu.org, arne_bab@web.de, joel.reicher@gmail.com,
+>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> 
+> On 2026-12-03 13:13, Eli Zaretskii wrote:
+> >> Data sets are constantly released and available for download and
+> >> inspection. Watch here: https://huggingface.co/datasets as there is 
+> >> more
+> >> than 1 million of them, always growing.
+> > 
+> > I very much doubt that large enough training sets will be practical to
+> > make available in this way.  Models that were not trained on large
+> > enough data are of limited usability, IME.
+> 
+> You doubt despite me showing you reference with 1,163,195 downloadable 
+> datasets.
+
+I don't doubt their existence, of course.  It would be foolish for me
+to doubt facts.
+
+What I doubt is that the resulting models are as useful (read:
+powerful) as the popular nonfree ones, like ChatGPT and Claude.
+
+================================================================================
+Date: 2026-12-03T13:26:21+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: Objed
+Message-ID: <87ecbyim8i.fsf@amypillow@lavache.com>
+In-Reply-To: <jwvik1b8w0p.fsf-monnier+emacs@gnu.org>
+References: <87bjhdrbrt.fsf@strawburster.mail-host-address-is-not-set>
+ <jwvik1b8w0p.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier via "Emacs development discussions."
+<emacs-devel@gnu.org> writes:
+
+> Hi Amy,
+>
+>> I emailed both the current maintainer of objed and this list to ask
+>> about maybe taking over package maintenance.
+>
+> [ Sorry, I missed that message on this list (and couldn't find it in the
+>   archive).  ]
+>
+> Clemens' repository hasn't seen any activity in the last
+> 6 years and the readme say:
+>
+>     Development is currently paused but I have plans for a complete
+>     overhaul of the project.  Objed is completely usable in its current
+>     state but note that its public interface is subject to change.
+>
+> So I think there's a good case to be made for someone else to take
+> over maintenance.
+>
+
+I said my farewell to Clemens Radermacher recently, I'm not expecting to
+hear from him after this long.  I think it's appropriate to share
+here[1]:
+
+    I really miss Clemens Radermacher. He was an Emacs contributor until
+    2020, when he disappeared from the internet. 3 years later his
+    domain was bought by spam companies. I really can't find much info
+    about him at all, but I've read through his entire blog and I've
+    become personally very attached to his biggest project: objed.
+
+    Reading through the development log of objed is like reading through
+    a history of Emacs package development. He constantly found
+    interesting bits from other projects and loved adding them to
+    objed. He truly loved Emacs package development, not just his own,
+    but contributing and learning from others.
+
+    So of course the objed codebase is a mess, that wasn't the
+    point. The point was to create a Frankenstein's monster type package
+    with the best parts of every modal editing software Clemens could
+    find.
+
+    Without really realizing it, I've completely adopted his philosophy
+    on text editing and repetitive strain injuries. Simply using objed
+    will teach the importance of those concepts.
+
+    Every article of his ends with the catchphrase "See you in
+    parendise!" How can you not love that?
+
+    I hope you've found your parendise, Clemens, rest in peace.
+
+    ---
+
+    His blog was archived fully[2] thankfully.
+
+    - @amy@ice.ch3.st
+
+I sincerely hope it was premature.  He had reddit and twitter accounts
+that went dark at the same time.
+
+>> I think it's wonderful,
+>> I've been using objed professionally for longer than key-game has been
+>> around as my modal editing package.  Unfortunately I didn't get a reply
+>> from the original maintainer.  I am curious though if maybe it should be
+>> under a different name.  These questions can be saved for a future email
+>> thread though, but the reason I bring it up is because it would be
+>> necessary to add this package first in either case.
+>
+> If you expect to move it in an incompatible direction, a new name would
+> make sense, but if your changes to Objed involve mostly bug fixes and
+> new features with very limited incompatible changes, I think it'd make
+> more sense to keep the same name.  It would be nice to get some kind of
+> acknowledgment from Clemens, admittedly.
+>
+> Could you submit a pull request which changes the README to point to
+> your repository as the new "official home"?
+>
+>
+> === Stefan
+>
+>
+
+I've had a PR open for 5 years already without comment, so I'm not
+hopeful, but I guess a PR would be the best way to notify users
+currently installing from git.[4]
+
+
+[1]: https://ice.ch3.st/notes/atws49y4cwh00ryf
+[2]: https://web.archive.org/web/20210612203859/https://with-emacs.com/
+[3]: https://codeberg.org/strawburster/key-game/
+[4]: https://github.com/clemera/objed/pull/95
+
+-- 
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-03T13:39:32+01:00
+From: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87wlpq4jy3.fsf@web.de>
+In-Reply-To: <e4cb471e1b44cbf255290482aac423e2@gnu.support>
+References: <877bis35nn.fsf@gmail.com> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com>
+ <867bi9krv4.fsf@gnu.org> <861p8haw7h.fsf@gmail.com>
+ <86zev5jamu.fsf@gnu.org> <864idca2zs.fsf@gmail.com>
+ <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <87ecby66xk.fsf@web.de> <865wxak6po.fsf@gnu.org>
+ <e4cb471e1b44cbf255290482aac423e2@gnu.support>
+
+Jean Louis <bugs@gnu.support> writes:
+
+> - Dolma (OLMo): ~4.5 TB, ODC-BY
+> - The Pile (Pythia): ~825 GiB, MIT
+> - RefinedWeb (Falcon): ~2.8 TB public extract, ODC-BY
+
+Are these licenses actually for the content?
+
+There are a lot of misclassified datasets on Huggingface.
+
+For example The Pile is based on
+https://arxiv.org/html/2101.00027v1
+
+Which uses "github open source repositories" and "StackExchange". At
+least the latter is definitely licensed under cc by-sa, so claiming an
+MIT license is misleading, to say the least.
+
+Best wishes,
+Arne
+-- 
+Unpolitisch sein
+heißt politisch sein,
+ohne es zu merken.
+https://www.draketo.de
+
+================================================================================
+Date: 2026-12-03T14:19:52+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m27bhqv6vb.fsf@gmail.com>
+In-Reply-To: <m2v75b3jgk.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2fqwm4gu7.fsf@gmail.com>
+ <m2bj794hrx.fsf@gmail.com> <87pkvpuwru.fsf@gmail.com>
+ <m27bhx467t.fsf@gmail.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com>
+
+This is a patch for igc.changelog, which fixes some typos, which is not
+so interesting, but also removes one !! remark.
+
+The !! referred to conditional compilation that Stefan Kangas added
+in pdumper.c in 2025-01, in
+
+  contains aec9e66178793e631f0583768315a6371054c907
+  Author:     Stefan Kangas <stefankangas@gmail.com>
+  AuthorDate: Sun Jan 26 21:17:31 2025 +0100
+  Commit:     Stefan Kangas <stefankangas@gmail.com>
+  CommitDate: Sun Jan 26 21:17:31 2025 +0100
+
+  Fix compilation warnings in pdumper with !HAVE_NATIVECOMP
+
+That commit is contained in feature/igc3, but the associated diff is
+not., Someone (tm) thought he didn't want that when merging with master.
+Indeed, I see no compilation warnings when compiling without native comp
+today without that commit.
+
+================================================================================
+Date: 2026-12-03T15:40:21+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m21p7yv356.fsf@gmail.com>
+In-Reply-To: <m27bhqv6vb.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2bj794hrx.fsf@gmail.com>
+ <87pkvpuwru.fsf@gmail.com> <m27bhx467t.fsf@gmail.com>
+ <87ecc5uiho.fsf@gmail.com> <m2zeutdn2v.fsf@gmail.com>
+ <m28q2c5jra.fsf@gmail.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com>
+
+This is a patch for an igc.changelog remarks and pdumper.c.
+
+	(dump_ptr_referrer): !!  Looks like this function has been changed
+	to not use sprintf in master by Paul Eggert.
+
+The commit in master by Paul is
+
+  4a25ed300fec579f8fc75a53edbd9a6f74e2d44f
+  Author:     Paul Eggert <eggert@cs.ucla.edu>
+  AuthorDate: Tue Jan 21 22:18:17 2025 -0800
+  Commit:     Paul Eggert <eggert@cs.ucla.edu>
+  CommitDate: Tue Jan 21 22:31:00 2025 -0800
+
+  Parent:     8ff7338fdd0 When debugging image.c, abort if silent truncation
+  Merged:     emacs-20 emacs-23
+  Follows:    emacs-30.0.93 (175927)
+  Precedes:   emacs-31.0.90 (5971)
+
+  Port pdumper to unlikely long sprintf output
+
+  * src/pdumper.c (dump_ptr_referrer): Port to platforms
+  where sprintf %p generates absurdly long output.
+  (dump_vectorlike): Port to hypothetical platforms
+  where %d generates absurdly long output.
+
+The commit is contained in feature/igc3, but the diff wasn't taken, for
+an unknown reason. The attached patch fixes that.
+
+================================================================================
+Date: 2026-12-03T16:53:26+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/org fb952bae80 9/9: Move org-file-image-p from
+ org.el to ox-odt.el
+Message-ID: <jwvv75a2wfw.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261202210113.3D4C5C1CB45@vcs2.savannah.gnu.org>
+References: <179624527051.4146.16170801290394502780@vcs2.savannah.gnu.org>
+ <20261202210113.3D4C5C1CB45@vcs2.savannah.gnu.org>
+
+> +;;; FIXME: Only called once, which should probably use
+> +;;; org-export-inline-image-p or something.
+
+Please use only two semicolons for such comments:
+three or more semicolons are used for outline headers.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-03T16:54:28+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/org d008b84a7f 2/9: Move
+ `org-before-change-functions' to org-mode.el
+Message-ID: <jwvo6b22we0.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261202210111.85A16C1F9CA@vcs2.savannah.gnu.org>
+References: <179624527051.4146.16170801290394502780@vcs2.savannah.gnu.org>
+ <20261202210111.85A16C1F9CA@vcs2.savannah.gnu.org>
+
+> +(defun org-before-change-function (_beg _end)
+> +  "Every change indicates that a table might need an update."
+> +  (setq org-table-may-need-update t))
+
+Nipick: the above docstring doesn't say what the function does.
+It should be a comment.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-03T17:02:31+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [nongnu] elpa/multiple-cursors a2babbea61 2/2: Add two
+ unsupported minor modes
+Message-ID: <jwvik1a2w7d.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261202210834.A472DC1F56B@vcs2.savannah.gnu.org>
+References: <179624571407.9425.699134080852633787@vcs2.savannah.gnu.org>
+ <20261202210834.A472DC1F56B@vcs2.savannah.gnu.org>
+
+> -(defvar mc/unsupported-minor-modes '(company-mode auto-complete-mode flyspell-mode jedi-mode)
+> +(defvar mc/unsupported-minor-modes '(company-mode auto-complete-mode flyspell-mode jedi-mode auto-save-visited-mode nameless-mode)
+>    "List of minor-modes that does not play well with multiple-cursors.
+>  They are temporarily disabled when multiple-cursors are active.")
+
+It would be good to add comments describing (to the best of our
+knowledge) why each one "doesn't play well".
+
+Such cross mode dependencies are clear code smells.  In the short
+term, there's usually not much more we can do, but in the long run we
+should try and find some common underlying cause for the problems and
+use it to design some infrastructure to break that dependency.
+The first step is to gather information about the problem to help
+understand it better.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-03T17:52:05+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: [New package] org-yaap
+Message-ID: <87mrqmcnoh.fsf@localhost>
+In-Reply-To: <87tskvid8o.fsf@amypillow@lavache.com>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+ <874icwiwbe.fsf@posteo.net> <87mrqnk2hw.fsf@amypillow@lavache.com>
+ <87ld6731ev.fsf@localhost> <87tskvid8o.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+>> Could you elaborate where exactly you rely on org-agenda?
+>> AFAIU, org-yaap rolls out custom lookup for scheduled items disregarding
+>> agenda settings.
+>
+> I sure hope not!  This package is meant as a drop-in solution for agenda
+> notifications.  The backbone of it relies on org-map-entries over the
+> agenda files.  Please do let me know if I'm bulldozing some options.
+
+The canonical Org agenda notifications are `org-agenda-to-appt'.
+It uses appt.el + `org-agenda-get-day-entries' to find the entries to
+notify users about. And org-agenda-get-day-entries is affected by the
+myriad of customization like, for example,
+`org-agenda-include-inactive-timestamps'.
+
+Simply using `org-map-entries' is much coarser and can lead to
+notifications that users did not anticipate or notifications being
+missed.
+
+So, IMHO, it is far from drop-in solution.
+
+To be clear, I have no problem with org-yaap as a package. There is a
+reason why the built-in `org-agenda-to-appt' is not used by many users
+and why multiple other notification packages are around.
+However, "add it to org-agenda.el" would require more work.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-03T17:58:44+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: Objed
+Message-ID: <jwv1p7y2tlr.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <87ecbyim8i.fsf@amypillow@lavache.com>
+References: <87bjhdrbrt.fsf@strawburster.mail-host-address-is-not-set>
+ <jwvik1b8w0p.fsf-monnier+emacs@gnu.org>
+ <87ecbyim8i.fsf@amypillow@lavache.com>
+
+>> Could you submit a pull request which changes the README to point to
+>> your repository as the new "official home"?
+[...]
+> I've had a PR open for 5 years already without comment, so I'm not
+> hopeful, but I guess a PR would be the best way to notify users
+> currently installing from git.[4]
+
+Yes, I didn't mean to wait for a reaction to the PR, but that the PR
+would be indeed the "best" way to clarify the situation until then.
+
+So IIUC you're OK taking over maintenance and we should change the
+`gnu.git` config so it pulls from
+https://codeberg.org/strawburster/objed ?
+
+
+=== Stefan
+
