@@ -1,0 +1,1284 @@
+emacs-devel messages from 2026-12-04T18:15:00+01:00 to 2026-12-05T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-04T18:43:16+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87jylposaz.fsf@gmail.com>
+In-Reply-To: <m2se0dtzt0.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m27bhx467t.fsf@gmail.com>
+ <87ecc5uiho.fsf@gmail.com> <m2zeutdn2v.fsf@gmail.com>
+ <m28q2c5jra.fsf@gmail.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com>
+
+On Fri, Dec 04 2026, Gerd Möllmann wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>
+>>> This is a patch for igc.changelog, which fixes some typos, which is not
+>>> so interesting, but also removes one !! remark.
+>>>
+>>> The !! referred to conditional compilation that Stefan Kangas added
+>>> in pdumper.c in 2025-01, in
+>>>
+>>>   contains aec9e66178793e631f0583768315a6371054c907
+>>>   Author:     Stefan Kangas <stefankangas@gmail.com>
+>>>   AuthorDate: Sun Jan 26 21:17:31 2025 +0100
+>>>   Commit:     Stefan Kangas <stefankangas@gmail.com>
+>>>   CommitDate: Sun Jan 26 21:17:31 2025 +0100
+>>>
+>>>   Fix compilation warnings in pdumper with !HAVE_NATIVECOMP
+>>>
+>>> That commit is contained in feature/igc3, but the associated diff is
+>>> not., Someone (tm) thought he didn't want that when merging with master.
+>>> Indeed, I see no compilation warnings when compiling without native comp
+>>> today without that commit.
+>>
+>> This is similar, but in dump_subr. The above commit added #ifdef
+>> HAVE_NATIVECOMP which wasn't taken when merging to igc. I see no
+>> compilations warnings, so I guess nothing has to be fixed.
+>>
+>>
+>>
+>> BTW, I found a nice tool today: git-when-merged. It shows when a given
+>> commit was merged to a given branch. Example:
+>>
+>>   feature-igc3 % git when-merged
+>> aec9e66178793e631f0583768315a6371054c907 feature/igc3
+>>   refs/heads/feature/igc3 6f7e916a6c80df11bf169587913fb0443f6b5490
+>>
+>> Git show 6f7e916a6c8 then shows the culprit^Wmerge commmit.
+>> Git-when-merged is available via Homebrew.
+>
+> Looking through igc.changelog, I think the !! where I wasn't sure if
+> there was something wrong "mechanically" (a wrong merge or something of
+> that sort) are now done. Nothing more on my list ATM.
+
+The definition of Lisp_Float changed as follows:
+
+ struct Lisp_Float
++{
++  GC_HEADER
++  int type;
++  union
+   {
+-    union
+-    {
+-      double data;
+-      struct Lisp_Float *chain;
+-      GCALIGNED_UNION_MEMBER
+-    } u;
+-  };
++    double data;
++    struct Lisp_Float *chain;
++    GCALIGNED_UNION_MEMBER
++  } u;
++};
+
+The type field is not used and can be removed, right?
+
+================================================================================
+Date: 2026-12-04T19:14:42+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2o6b03obx.fsf@gmail.com>
+In-Reply-To: <87jylposaz.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Fri, Dec 04 2026, Gerd Möllmann wrote:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>
+>>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>>
+>>>> This is a patch for igc.changelog, which fixes some typos, which is not
+>>>> so interesting, but also removes one !! remark.
+>>>>
+>>>> The !! referred to conditional compilation that Stefan Kangas added
+>>>> in pdumper.c in 2025-01, in
+>>>>
+>>>>   contains aec9e66178793e631f0583768315a6371054c907
+>>>>   Author:     Stefan Kangas <stefankangas@gmail.com>
+>>>>   AuthorDate: Sun Jan 26 21:17:31 2025 +0100
+>>>>   Commit:     Stefan Kangas <stefankangas@gmail.com>
+>>>>   CommitDate: Sun Jan 26 21:17:31 2025 +0100
+>>>>
+>>>>   Fix compilation warnings in pdumper with !HAVE_NATIVECOMP
+>>>>
+>>>> That commit is contained in feature/igc3, but the associated diff is
+>>>> not., Someone (tm) thought he didn't want that when merging with master.
+>>>> Indeed, I see no compilation warnings when compiling without native comp
+>>>> today without that commit.
+>>>
+>>> This is similar, but in dump_subr. The above commit added #ifdef
+>>> HAVE_NATIVECOMP which wasn't taken when merging to igc. I see no
+>>> compilations warnings, so I guess nothing has to be fixed.
+>>>
+>>>
+>>>
+>>> BTW, I found a nice tool today: git-when-merged. It shows when a given
+>>> commit was merged to a given branch. Example:
+>>>
+>>>   feature-igc3 % git when-merged
+>>> aec9e66178793e631f0583768315a6371054c907 feature/igc3
+>>>   refs/heads/feature/igc3 6f7e916a6c80df11bf169587913fb0443f6b5490
+>>>
+>>> Git show 6f7e916a6c8 then shows the culprit^Wmerge commmit.
+>>> Git-when-merged is available via Homebrew.
+>>
+>> Looking through igc.changelog, I think the !! where I wasn't sure if
+>> there was something wrong "mechanically" (a wrong merge or something of
+>> that sort) are now done. Nothing more on my list ATM.
+>
+> The definition of Lisp_Float changed as follows:
+>
+>  struct Lisp_Float
+> +{
+> +  GC_HEADER
+> +  int type;
+> +  union
+>    {
+> -    union
+> -    {
+> -      double data;
+> -      struct Lisp_Float *chain;
+> -      GCALIGNED_UNION_MEMBER
+> -    } u;
+> -  };
+> +    double data;
+> +    struct Lisp_Float *chain;
+> +    GCALIGNED_UNION_MEMBER
+> +  } u;
+> +};
+>
+> The type field is not used and can be removed, right?
+
+Wow, that type field comes from 
+
+  @ 8ef72d3a93a9d47ca541e25c836999bfb7dd73cb
+  Author:     Gerd Möllmann <gerd@gnu.org>
+  AuthorDate: Sat Mar 23 14:54:33 2024 +0100
+  Commit:     Gerd Möllmann <gerd@gnu.org>
+  CommitDate: Sat Mar 23 14:54:33 2024 +0100
+
+  Parent:     ab0836fef1b Don't use Lisp_Symbol sigs
+  Merged:     emacs-20 emacs-23 mps
+  Contained:  cl-packages cl-packages-orig cl-packages2 cl-packages3 igc/native-comp immovable
+              intern-wo-shorthands llvm ncterm neon port-marker-vector position-in-marker-vector se-matrix
+              text-index tty-menu undo-list with-hash-impl
+  Follows:    igc-hash-tables-work (69)
+
+  Everything has its own pad + forward
+
+in cl-packages, before I ported igc to savannah. At that time, I handled
+header and padding differently with MPS, as one might deduce from the
+commit message, and igc.c had something like this:
+
+  +enum igc_float_type
+  +{
+  +  IGC_FLOAT_NORMAL,
+  +  IGC_FLOAT_FWD,
+  +  IGC_FLOAT_PAD,
+  +};
+  +
+  +static void
+  +float_pad (mps_addr_t addr, mps_word_t nbytes)
+  +{
+  +  struct Lisp_Float *f = addr;
+  +  f->type = IGC_FLOAT_PAD;
+  +  *(mps_word_t *) &f->u.chain = nbytes;
+  +}
+
+It has somehow surived the later introduction of igc_header, IGC_OBJ_PAD
+and so on.
+
+Can go! Good catch!
+
+================================================================================
+Date: 2026-12-04T21:08:32+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xZZa4-009dAh-Ve@fencepost.gnu.org>
+In-Reply-To: <87a4mn7k75.fsf@web.de> (arne_bab@web.de)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org> <878q2e3gm3.fsf@web.de>
+ <87a4mn7k75.fsf@web.de>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > I now tried to verify the claim of the article, but in the discussion
+  > Linus does not state explicitly that an early draft was written by an
+  > LLM and I cannot check the initial cover-letter that the article says
+  > was LLM-generated, because Linus only linked to his git repository and
+  > by now the git branch is deleted in which it had been put as empty
+  > commit.
+  > (if I understand that correctly)
+
+I'm not sure it matters whether that particular story about a
+particular proposed patch to Linux is true or not.  The question that
+concerns us is not a specific alleged event in Linux development.  It
+is what sort of things tend to happen when a project uses LLM.  This
+would be one example contributing to the conclusion, not a conclusive
+answer in and of itself.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-04T22:02:04+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87a4mkpxo3.fsf@gmail.com>
+In-Reply-To: <m2o6b03obx.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeutdn2v.fsf@gmail.com>
+ <m28q2c5jra.fsf@gmail.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com>
+
+On Fri, Dec 04 2026, Gerd Möllmann wrote:
+
+[...]
+>> The definition of Lisp_Float changed as follows:
+>>
+>>  struct Lisp_Float
+>> +{
+>> +  GC_HEADER
+>> +  int type;
+>> +  union
+>>    {
+>> -    union
+>> -    {
+>> -      double data;
+>> -      struct Lisp_Float *chain;
+>> -      GCALIGNED_UNION_MEMBER
+>> -    } u;
+>> -  };
+>> +    double data;
+>> +    struct Lisp_Float *chain;
+>> +    GCALIGNED_UNION_MEMBER
+>> +  } u;
+>> +};
+>>
+>> The type field is not used and can be removed, right?
+>
+> Wow, that type field comes from 
+>
+>   @ 8ef72d3a93a9d47ca541e25c836999bfb7dd73cb
+>   Author:     Gerd Möllmann <gerd@gnu.org>
+>   AuthorDate: Sat Mar 23 14:54:33 2024 +0100
+>   Commit:     Gerd Möllmann <gerd@gnu.org>
+>   CommitDate: Sat Mar 23 14:54:33 2024 +0100
+>
+>   Parent:     ab0836fef1b Don't use Lisp_Symbol sigs
+>   Merged:     emacs-20 emacs-23 mps
+>   Contained:  cl-packages cl-packages-orig cl-packages2 cl-packages3 igc/native-comp immovable
+>               intern-wo-shorthands llvm ncterm neon port-marker-vector position-in-marker-vector se-matrix
+>               text-index tty-menu undo-list with-hash-impl
+>   Follows:    igc-hash-tables-work (69)
+>
+>   Everything has its own pad + forward
+>
+> in cl-packages, before I ported igc to savannah. At that time, I handled
+> header and padding differently with MPS, as one might deduce from the
+> commit message, and igc.c had something like this:
+>
+>   +enum igc_float_type
+>   +{
+>   +  IGC_FLOAT_NORMAL,
+>   +  IGC_FLOAT_FWD,
+>   +  IGC_FLOAT_PAD,
+>   +};
+>   +
+>   +static void
+>   +float_pad (mps_addr_t addr, mps_word_t nbytes)
+>   +{
+>   +  struct Lisp_Float *f = addr;
+>   +  f->type = IGC_FLOAT_PAD;
+>   +  *(mps_word_t *) &f->u.chain = nbytes;
+>   +}
+>
+> It has somehow surived the later introduction of igc_header, IGC_OBJ_PAD
+> and so on.
+
+I suppose there was separate pool for floats.
+
+> Can go! Good catch!
+
+It's gone.
+
+I've another question.  In igc_alloc_handler you write:
+
+  /* This was changed to use malloc and a root for Windows 64-bit,
+     AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+     produces ~700 roots, and I did not have a problem using MPS
+     memory from the beginning.  Don't rock the boat too much, so only
+     for the case I know. --gerd  */
+
+AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+this somehow not necessary on macOS/arm64?
+
+================================================================================
+Date: 2026-12-04T22:04:34+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <CAN+1Hbry_=Sm9L7-tmMg_mO+E90Ubponma+Nb+VPoF=P8tE-BQ@mail.gmail.com>
+In-Reply-To: <E1xZZa4-009dAh-Ve@fencepost.gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org> <878q2e3gm3.fsf@web.de>
+ <87a4mn7k75.fsf@web.de> <E1xZZa4-009dAh-Ve@fencepost.gnu.org>
+
+On Fri, Dec 4, 2026 at 3:08 PM Richard Stallman <rms@gnu.org> wrote:
+
+> [[[ To any NSA and FBI agents reading my email: please consider    ]]]
+> [[[ whether defending the US Constitution against all enemies,     ]]]
+> [[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+>
+>   > I now tried to verify the claim of the article, but in the discussion
+>   > Linus does not state explicitly that an early draft was written by an
+>   > LLM and I cannot check the initial cover-letter that the article says
+>   > was LLM-generated, because Linus only linked to his git repository and
+>   > by now the git branch is deleted in which it had been put as empty
+>   > commit.
+>   > (if I understand that correctly)
+>
+> I'm not sure it matters whether that particular story about a
+> particular proposed patch to Linux is true or not.  The question that
+> concerns us is not a specific alleged event in Linux development.  It
+> is what sort of things tend to happen when a project uses LLM.  This
+> would be one example contributing to the conclusion, not a conclusive
+> answer in and of itself.
+
+
+Taking neither side in this debate for the Emacs community, I am aware of
+claimed success stories leveraging LLMs, and some at a fairly large
+community scale.
+
+Take https://getartcraft.com/, for example, and their Adobe, Microsoft,
+et.al., "clean-room clone" apps.  The source code is curated at GitHub
+https://github.com/storytold (I am unaware of mirrors made on
+JavaScript-free sites).  My understanding is that these apps consist
+largely of LLM generated code (using human guidance of course, as LLMs have
+no free will).
+
+A couple of days ago, I was shown in person a video edited with their
+filmcraft software on two platforms.  They used both the GUI and an LLM
+agent driving the MCP API.  I know it works even if certain people don't
+like it.  The horses in those projects have left the barn.
+
+I took a quick look to see if I could find any complaints or concerns over
+LLMs in those fairly large-scale projects, and they seem to have figured
+out how to make it work.  I gather some of them actually read and
+understand the architecture and the code, so that bodes well for them.
+
+================================================================================
+Date: 2026-12-05T01:29:28+01:00
+From: Paul Eggert <eggert@cs.ucla.edu>
+Subject: Re: Solaris 10 support ends next month
+Message-ID: <c66252ac-a554-40ff-a524-f480952ea140@cs.ucla.edu>
+In-Reply-To: <86ld65il2t.fsf@gnu.org>
+References: <c65e68f9-7a1d-420b-b47a-94c3f1d40e2f@cs.ucla.edu>
+ <86ld65il2t.fsf@gnu.org>
+
+On 2026-12-03 23:03, Eli Zaretskii wrote:
+> I guess this warrants a note in NEWS to the effect that Emacs is no
+> longer guaranteed to build and work on Solaris 10?
+
+Yes, that notice should be in the patch. Similarly for HP-UX etc., as we 
+remove support for these no-longer-used OSes.
+
+================================================================================
+Date: 2026-12-05T05:17:03+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m27bho2wg0.fsf@gmail.com>
+In-Reply-To: <87a4mkpxo3.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Fri, Dec 04 2026, Gerd Möllmann wrote:
+>
+> [...]
+>>> The definition of Lisp_Float changed as follows:
+>>>
+>>>  struct Lisp_Float
+>>> +{
+>>> +  GC_HEADER
+>>> +  int type;
+>>> +  union
+>>>    {
+>>> -    union
+>>> -    {
+>>> -      double data;
+>>> -      struct Lisp_Float *chain;
+>>> -      GCALIGNED_UNION_MEMBER
+>>> -    } u;
+>>> -  };
+>>> +    double data;
+>>> +    struct Lisp_Float *chain;
+>>> +    GCALIGNED_UNION_MEMBER
+>>> +  } u;
+>>> +};
+>>>
+>>> The type field is not used and can be removed, right?
+>>
+>> Wow, that type field comes from 
+>>
+>>   @ 8ef72d3a93a9d47ca541e25c836999bfb7dd73cb
+>>   Author:     Gerd Möllmann <gerd@gnu.org>
+>>   AuthorDate: Sat Mar 23 14:54:33 2024 +0100
+>>   Commit:     Gerd Möllmann <gerd@gnu.org>
+>>   CommitDate: Sat Mar 23 14:54:33 2024 +0100
+>>
+>>   Parent:     ab0836fef1b Don't use Lisp_Symbol sigs
+>>   Merged:     emacs-20 emacs-23 mps
+>>   Contained:  cl-packages cl-packages-orig cl-packages2 cl-packages3 igc/native-comp immovable
+>>               intern-wo-shorthands llvm ncterm neon port-marker-vector position-in-marker-vector se-matrix
+>>               text-index tty-menu undo-list with-hash-impl
+>>   Follows:    igc-hash-tables-work (69)
+>>
+>>   Everything has its own pad + forward
+>>
+>> in cl-packages, before I ported igc to savannah. At that time, I handled
+>> header and padding differently with MPS, as one might deduce from the
+>> commit message, and igc.c had something like this:
+>>
+>>   +enum igc_float_type
+>>   +{
+>>   +  IGC_FLOAT_NORMAL,
+>>   +  IGC_FLOAT_FWD,
+>>   +  IGC_FLOAT_PAD,
+>>   +};
+>>   +
+>>   +static void
+>>   +float_pad (mps_addr_t addr, mps_word_t nbytes)
+>>   +{
+>>   +  struct Lisp_Float *f = addr;
+>>   +  f->type = IGC_FLOAT_PAD;
+>>   +  *(mps_word_t *) &f->u.chain = nbytes;
+>>   +}
+>>
+>> It has somehow surived the later introduction of igc_header, IGC_OBJ_PAD
+>> and so on.
+>
+> I suppose there was separate pool for floats.
+
+Yes, looks like there was a pool per type then:
+
+  struct igc
+  {
+    mps_arena_t arena;
+    mps_chain_t chain;
+    mps_fmt_t fmt[IGC_TYPE_LAST];
+    mps_pool_t pool[IGC_TYPE_LAST];
+    ;
+    struct igc_root_list *roots;
+    struct igc_thread_list *threads;
+  };
+
+And the data types stored the type and padding size somewhere in the
+structs, like float_pad above, or here for conses
+
+static void
+cons_pad (mps_addr_t addr, mps_word_t nbytes)
+{
+  struct Lisp_Cons *s = addr;
+  s->u.s.car = cons_pad_sig ();
+  *((mps_word_t *) &s->u.s.u.cdr) = nbytes;
+}
+
+I think Lisp_Float was the only struct that "needed" a new member for
+the type, because u.chain was already used for nbytes. In hindisght, I
+guess I could have done that differently by extending the union with a
+struct, but whatever. And, that type was a new member was then
+overlooked later, probably by me.
+
+>> Can go! Good catch!
+>
+> It's gone.
+
+👍
+
+>
+> I've another question.  In igc_alloc_handler you write:
+>
+>   /* This was changed to use malloc and a root for Windows 64-bit,
+>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>      produces ~700 roots, and I did not have a problem using MPS
+>      memory from the beginning.  Don't rock the boat too much, so only
+>      for the case I know. --gerd  */
+>
+> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+> this somehow not necessary on macOS/arm64?
+
+Hm, I don't remember much about this, except that I had a lot of doubts
+about the jmpbuf marking and the roots that are created. I could find
+something on emacs-devel, but it's not conclusive.
+
+  https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+
+Does the old GC anything about this? A mark_memory? I don't see it.
+
+And I haven't seen the slightest hint of a problem with allocating
+handlers from MPS in all the time since I did it. But I'm only on macOS,
+hence the #ifdef I guess.
+
+But the good things is -- it's your branch now ;-).
+
+================================================================================
+Date: 2026-12-05T06:42:32+01:00
+From: zhaodaniu <zhaodaniu1@gmail.com>
+Subject: Re: About overlay rendering, whitespace-mode display issues.
+Message-ID: <868q24waev.fsf@gmail.com>
+In-Reply-To: <86cxs1kw8j.fsf@gnu.org>
+References: <86ik1tcm8i.fsf@gmail.com> <86h5hdkz27.fsf@gnu.org>
+ <86cxs1ur1x.fsf@gmail.com> <86cxs1kw8j.fsf@gnu.org>
+
+> This is the expected behavior.  Emacs must select one of the sources
+> for face information, and the way it does so is documented in the
+> manual to which I pointed.
+
+
+It was more than ten days before I found the solution.
+
+```
+(define-advice whitespace-display-char-on
+      (:after (&rest _args) my-whitespace-glyph-faces)
+    "Give space/tab display-table glyphs their whitespace faces."
+    (when-let* ((table buffer-display-table))
+      (dolist (entry '((?\s . whitespace-space)
+                       (?\xA0 . whitespace-hspace)
+                       (?\t . whitespace-tab)))
+        (let ((vec (aref table (car entry))))
+          (when (vectorp vec)
+            (dotimes (i (length vec))
+              (let ((c (glyph-char (aref vec i))))
+                (unless (eq c ?\t)
+                  (aset vec i (make-glyph-code c (cdr entry)))))))))))
+```
+
+I'll leave the code here, hoping it helps someone facing the same
+problem.
+
+================================================================================
+Date: 2026-12-05T06:46:58+01:00
+From: zhaodaniu <zhaodaniu1@gmail.com>
+Subject: Re: [ELPA] New package: emacs-reader
+Message-ID: <864icswa7h.fsf@gmail.com>
+In-Reply-To: <868q2pks7q.fsf@gnu.org>
+References: <87jynkjv37.fsf@dialetheia.xyz> <877bjkavmd.fsf@posteo.net>
+ <E1xHZnI-00743h-Rg@fencepost.gnu.org> <87jyni59n2.fsf@dialetheia.xyz>
+ <E1xIIwV-009igA-1H@fencepost.gnu.org> <871p9n8pmy.fsf@posteo.net>
+ <E1xKzYz-000DLo-6M@fencepost.gnu.org>
+ <ab9691b3-af0e-42c9-85ac-85ef247b9071@dialetheia.xyz>
+ <E1xO4KK-00COOX-8m@fencepost.gnu.org> <87wlqsam3f.fsf@dialetheia.xyz>
+ <m27bismz1c.fsf@macmutant.fritz.box> <86ik1t9n59.fsf@gmail.com>
+ <868q2pks7q.fsf@gnu.org>
+
+> If the package uses the 'sort' command, it's a good idea to try
+> 'gsort' as well, because people frequently rename the GNU 'sort' to
+> 'gsort' to avoid this problem.  I suggest to report this to the
+> package developers.
+
+
+Yeah, I'll.
+
+-- 
+zhaodaniu
+
+================================================================================
+Date: 2026-12-05T06:49:45+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <4a4a21ae12502909496ed0567c8dd778@gnu.support>
+In-Reply-To: <86fqwdijoj.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support> <86fqwdijoj.fsf@gnu.org>
+
+On 2026-12-04 10:33, Eli Zaretskii wrote:
+>> Date: Fri, 04 Dec 2026 00:43:33 +0300
+>> From: Jean Louis <bugs@gnu.support>
+>> Cc: rms@gnu.org, arne_bab@web.de, joel.reicher@gmail.com,
+>>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>>  emacs-devel@gnu.org
+>> 
+>> I am sure you did not try running it locally. So doubting is very
+>> hypothetical.
+> 
+> And I'm quite sure you haven't tried the nonfree non-local ones.
+
+That is the actual problem. I did try it in 2023 somewhere, and then 
+later and over again, technically all of the larger models worsened! So 
+you cannot even rely to get the same quality over the time when using 
+remote things.
+
+Social evidence:
+https://html.duckduckgo.com/html/?q=ChatGPT+GPT-5.2+worse
+https://html.duckduckgo.com/html/?q=DeepSeek+dumber
+https://html.duckduckgo.com/html/?q=Anthropic+Claude+quality+regression
+
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2026-12-05T07:37:22+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <5B30D65D-26CB-4DBE-A38B-5BE5A2014632@posteo.net>
+In-Reply-To: <4a4a21ae12502909496ed0567c8dd778@gnu.support>
+References: <877bis35nn.fsf@gmail.com> <877biktlyw.fsf@posteo.net>
+ <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support> <86fqwdijoj.fsf@gnu.org>
+ <4a4a21ae12502909496ed0567c8dd778@gnu.support>
+
+Please remove me from this thread.
+
+On 5 December 2026 06:49:45 CET, Jean Louis <bugs@gnu.support> wrote:
+>On 2026-12-04 10:33, Eli Zaretskii wrote:
+>>> Date: Fri, 04 Dec 2026 00:43:33 +0300
+>>> From: Jean Louis <bugs@gnu.support>
+>>> Cc: rms@gnu.org, arne_bab@web.de, joel.reicher@gmail.com,
+>>>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>>>  emacs-devel@gnu.org
+>>> 
+>>> I am sure you did not try running it locally. So doubting is very
+>>> hypothetical.
+>> 
+>> And I'm quite sure you haven't tried the nonfree non-local ones.
+>
+>That is the actual problem. I did try it in 2023 somewhere, and then later and over again, technically all of the larger models worsened! So you cannot even rely to get the same quality over the time when using remote things.
+>
+>Social evidence:
+>https://html.duckduckgo.com/html/?q=ChatGPT+GPT-5.2+worse
+>https://html.duckduckgo.com/html/?q=DeepSeek+dumber
+>https://html.duckduckgo.com/html/?q=Anthropic+Claude+quality+regression
+>
+>
+
+Please excuse top-posting and brevity. I am writing to you from a mobile phone.
+
+================================================================================
+Date: 2026-12-05T07:43:00+01:00
+From: zhaodaniu <zhaodaniu1@gmail.com>
+Subject: Possible to Implement a Frame Widget?
+Message-ID: <86zeukut1n.fsf@gmail.com>
+In-Reply-To: 
+References: 
+
+I recently had an idea about frames. Here, "frame" refers to the window
+created by make-frame.
+
+The C source code of a frame is essentially an OS-level window
+wrapper—at least on Windows, it is created with CreateWindow.
+
+Beyond that, is it possible to wrap a frame as a widget and put it
+inside a buffer? Currently, the window created by a frame is floating
+and cannot be docked.  If it were wrapped as a widget and docked inside
+a buffer, would that be possible?
+
+
+Why do I have this idea?
+Within a frame, you can switch to other buffers, which means you can
+edit other buffers inside one buffer. This is a kind of nested
+buffer layout.
+
+-----------------------
+|        buf 1        |
+|      ---------      |
+|      | buf 2 |      |
+|      ---------      |
+|---------------------|
+|      mode line      |
+-----------------------
+
+Second, a frame has an OS window handle in the GUI, and there is an
+Elisp API to obtain the window handle. Could we use a dynamic module
+to achieve some cool effects? For example, embedding other software
+into a frame. Of course, this requires the OS or desktop protocol to
+provide APIs for redirecting windows or setting parent-child window
+relationships.
+
+This is just an idea for now, so I'd like to hear what everyone thinks.
+
+-- 
+zhaodaniu
+
+================================================================================
+Date: 2026-12-05T10:18:53+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Solaris 10 support ends next month
+Message-ID: <86pkvggk5e.fsf@gnu.org>
+In-Reply-To: <c66252ac-a554-40ff-a524-f480952ea140@cs.ucla.edu> (message from
+ Paul Eggert on Fri, 4 Dec 2026 16:29:28 -0800)
+References: <c65e68f9-7a1d-420b-b47a-94c3f1d40e2f@cs.ucla.edu>
+ <86ld65il2t.fsf@gnu.org> <c66252ac-a554-40ff-a524-f480952ea140@cs.ucla.edu>
+
+> Date: Fri, 4 Dec 2026 16:29:28 -0800
+> Cc: emacs-devel@gnu.org
+> From: Paul Eggert <eggert@cs.ucla.edu>
+> 
+> On 2026-12-03 23:03, Eli Zaretskii wrote:
+> > I guess this warrants a note in NEWS to the effect that Emacs is no
+> > longer guaranteed to build and work on Solaris 10?
+> 
+> Yes, that notice should be in the patch. Similarly for HP-UX etc., as we 
+> remove support for these no-longer-used OSes.
+
+Do you plan on submitting such a patch in the future?  Or do you
+expect someone else to do it?
+
+================================================================================
+Date: 2026-12-05T10:18:53+01:00
+From: Tushar <tusharhero@sdf.org>
+Subject: Re: [ELPA] New package: emacs-reader
+Message-ID: <202612050920.6B59KVg8005925@sdf.org>
+In-Reply-To: 
+References: 
+
+zhaodaniu <zhaodaniu1@gmail.com> writes:
+
+>> If the package uses the 'sort' command, it's a good idea to try
+>> 'gsort' as well, because people frequently rename the GNU 'sort' to
+>> 'gsort' to avoid this problem.  I suggest to report this to the
+>> package developers.
+>
+>
+> Yeah, I'll.
+
+I forgot to mention here, but I have incorporated this change already.
+We now try gsort as well.
+
+-- 
+tusharhero
+
+================================================================================
+Date: 2026-12-05T10:52:16+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: About overlay rendering, whitespace-mode display issues.
+Message-ID: <86ld64gilr.fsf@gnu.org>
+In-Reply-To: <868q24waev.fsf@gmail.com> (message from zhaodaniu on Sat, 05 Dec
+ 2026 13:42:32 +0800)
+References: <86ik1tcm8i.fsf@gmail.com> <86h5hdkz27.fsf@gnu.org>
+ <86cxs1ur1x.fsf@gmail.com> <86cxs1kw8j.fsf@gnu.org> <868q24waev.fsf@gmail.com>
+
+> From: zhaodaniu <zhaodaniu1@gmail.com>
+> Cc: emacs-devel@gnu.org
+> Date: Sat, 05 Dec 2026 13:42:32 +0800
+> 
+> (define-advice whitespace-display-char-on
+>       (:after (&rest _args) my-whitespace-glyph-faces)
+>     "Give space/tab display-table glyphs their whitespace faces."
+>     (when-let* ((table buffer-display-table))
+>       (dolist (entry '((?\s . whitespace-space)
+>                        (?\xA0 . whitespace-hspace)
+>                        (?\t . whitespace-tab)))
+>         (let ((vec (aref table (car entry))))
+>           (when (vectorp vec)
+>             (dotimes (i (length vec))
+>               (let ((c (glyph-char (aref vec i))))
+>                 (unless (eq c ?\t)
+>                   (aset vec i (make-glyph-code c (cdr entry)))))))))))
+> ```
+> 
+> I'll leave the code here, hoping it helps someone facing the same
+> problem.
+
+Of course: display tables can specify faces for their glyphs, that is
+a documented feature.
+
+================================================================================
+Date: 2026-12-05T10:58:02+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m21p7w59sl.fsf@gmail.com>
+In-Reply-To: <m2se0dtzt0.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m27bhx467t.fsf@gmail.com>
+ <87ecc5uiho.fsf@gmail.com> <m2zeutdn2v.fsf@gmail.com>
+ <m28q2c5jra.fsf@gmail.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>
+>>> This is a patch for igc.changelog, which fixes some typos, which is not
+>>> so interesting, but also removes one !! remark.
+>>>
+>>> The !! referred to conditional compilation that Stefan Kangas added
+>>> in pdumper.c in 2025-01, in
+>>>
+>>>   contains aec9e66178793e631f0583768315a6371054c907
+>>>   Author:     Stefan Kangas <stefankangas@gmail.com>
+>>>   AuthorDate: Sun Jan 26 21:17:31 2025 +0100
+>>>   Commit:     Stefan Kangas <stefankangas@gmail.com>
+>>>   CommitDate: Sun Jan 26 21:17:31 2025 +0100
+>>>
+>>>   Fix compilation warnings in pdumper with !HAVE_NATIVECOMP
+>>>
+>>> That commit is contained in feature/igc3, but the associated diff is
+>>> not., Someone (tm) thought he didn't want that when merging with master.
+>>> Indeed, I see no compilation warnings when compiling without native comp
+>>> today without that commit.
+>>
+>> This is similar, but in dump_subr. The above commit added #ifdef
+>> HAVE_NATIVECOMP which wasn't taken when merging to igc. I see no
+>> compilations warnings, so I guess nothing has to be fixed.
+>>
+>>
+>>
+>> BTW, I found a nice tool today: git-when-merged. It shows when a given
+>> commit was merged to a given branch. Example:
+>>
+>>   feature-igc3 % git when-merged aec9e66178793e631f0583768315a6371054c907 feature/igc3
+>>   refs/heads/feature/igc3                6f7e916a6c80df11bf169587913fb0443f6b5490
+>>
+>> Git show 6f7e916a6c8 then shows the culprit^Wmerge commmit.
+>> Git-when-merged is available via Homebrew.
+>
+> Looking through igc.changelog, I think the !! where I wasn't sure if
+> there was something wrong "mechanically" (a wrong merge or something of
+> that sort) are now done. Nothing more on my list ATM.
+>
+> Ich sag schon mal schönes Wochenende!
+
+Idea: Since my fork doesn't exist anymore, it makes sense to remove some
+conditional compilation in igc.c (I had CL packages, and had no obarrays).
+
+================================================================================
+Date: 2026-12-05T11:09:58+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2wlpo3uo9.fsf@gmail.com>
+In-Reply-To: <m27bho2wg0.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Fri, Dec 04 2026, Gerd Möllmann wrote:
+>>
+>> [...]
+>>>> The definition of Lisp_Float changed as follows:
+>>>>
+>>>>  struct Lisp_Float
+>>>> +{
+>>>> +  GC_HEADER
+>>>> +  int type;
+>>>> +  union
+>>>>    {
+>>>> -    union
+>>>> -    {
+>>>> -      double data;
+>>>> -      struct Lisp_Float *chain;
+>>>> -      GCALIGNED_UNION_MEMBER
+>>>> -    } u;
+>>>> -  };
+>>>> +    double data;
+>>>> +    struct Lisp_Float *chain;
+>>>> +    GCALIGNED_UNION_MEMBER
+>>>> +  } u;
+>>>> +};
+>>>>
+>>>> The type field is not used and can be removed, right?
+>>>
+>>> Wow, that type field comes from 
+>>>
+>>>   @ 8ef72d3a93a9d47ca541e25c836999bfb7dd73cb
+>>>   Author:     Gerd Möllmann <gerd@gnu.org>
+>>>   AuthorDate: Sat Mar 23 14:54:33 2024 +0100
+>>>   Commit:     Gerd Möllmann <gerd@gnu.org>
+>>>   CommitDate: Sat Mar 23 14:54:33 2024 +0100
+>>>
+>>>   Parent:     ab0836fef1b Don't use Lisp_Symbol sigs
+>>>   Merged:     emacs-20 emacs-23 mps
+>>>   Contained:  cl-packages cl-packages-orig cl-packages2 cl-packages3 igc/native-comp immovable
+>>>               intern-wo-shorthands llvm ncterm neon port-marker-vector position-in-marker-vector se-matrix
+>>>               text-index tty-menu undo-list with-hash-impl
+>>>   Follows:    igc-hash-tables-work (69)
+>>>
+>>>   Everything has its own pad + forward
+>>>
+>>> in cl-packages, before I ported igc to savannah. At that time, I handled
+>>> header and padding differently with MPS, as one might deduce from the
+>>> commit message, and igc.c had something like this:
+>>>
+>>>   +enum igc_float_type
+>>>   +{
+>>>   +  IGC_FLOAT_NORMAL,
+>>>   +  IGC_FLOAT_FWD,
+>>>   +  IGC_FLOAT_PAD,
+>>>   +};
+>>>   +
+>>>   +static void
+>>>   +float_pad (mps_addr_t addr, mps_word_t nbytes)
+>>>   +{
+>>>   +  struct Lisp_Float *f = addr;
+>>>   +  f->type = IGC_FLOAT_PAD;
+>>>   +  *(mps_word_t *) &f->u.chain = nbytes;
+>>>   +}
+>>>
+>>> It has somehow surived the later introduction of igc_header, IGC_OBJ_PAD
+>>> and so on.
+>>
+>> I suppose there was separate pool for floats.
+>
+> Yes, looks like there was a pool per type then:
+>
+>   struct igc
+>   {
+>     mps_arena_t arena;
+>     mps_chain_t chain;
+>     mps_fmt_t fmt[IGC_TYPE_LAST];
+>     mps_pool_t pool[IGC_TYPE_LAST];
+>     ;
+>     struct igc_root_list *roots;
+>     struct igc_thread_list *threads;
+>   };
+>
+> And the data types stored the type and padding size somewhere in the
+> structs, like float_pad above, or here for conses
+>
+> static void
+> cons_pad (mps_addr_t addr, mps_word_t nbytes)
+> {
+>   struct Lisp_Cons *s = addr;
+>   s->u.s.car = cons_pad_sig ();
+>   *((mps_word_t *) &s->u.s.u.cdr) = nbytes;
+> }
+>
+> I think Lisp_Float was the only struct that "needed" a new member for
+> the type, because u.chain was already used for nbytes. In hindisght, I
+> guess I could have done that differently by extending the union with a
+> struct, but whatever. And, that type was a new member was then
+> overlooked later, probably by me.
+>
+>>> Can go! Good catch!
+>>
+>> It's gone.
+>
+> 👍
+>
+>>
+>> I've another question.  In igc_alloc_handler you write:
+>>
+>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>      produces ~700 roots, and I did not have a problem using MPS
+>>      memory from the beginning.  Don't rock the boat too much, so only
+>>      for the case I know. --gerd  */
+>>
+>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>> this somehow not necessary on macOS/arm64?
+>
+> Hm, I don't remember much about this, except that I had a lot of doubts
+> about the jmpbuf marking and the roots that are created. I could find
+> something on emacs-devel, but it's not conclusive.
+>
+>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>
+> Does the old GC anything about this? A mark_memory? I don't see it.
+>
+> And I haven't seen the slightest hint of a problem with allocating
+> handlers from MPS in all the time since I did it. But I'm only on macOS,
+> hence the #ifdef I guess.
+>
+> But the good things is -- it's your branch now ;-).
+
+Just realized that the last sentence might sound a bit harsh. It wasn't
+meant harsh. I just wanted to say "please do as you see fit".
+
+================================================================================
+Date: 2026-12-05T13:28:02+01:00
+From: arthur miller <arthur.miller@live.com>
+Subject: Crash with bit vectors
+Message-ID: <VI1PR09MB24962CE9368029DAEFD23ED096492@VI1PR09MB2496.eurprd09.prod.outlook.com>
+In-Reply-To: 
+References: 
+
+This crashes both debug and optmized build of Emacs here:
+
+(bool-vector-union (make-bool-vector 4 t) (make-bool-vector 9 t) 5)
+
+/a
+
+================================================================================
+Date: 2026-12-05T13:35:46+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Possible to Implement a Frame Widget?
+Message-ID: <86bj6zgb19.fsf@gnu.org>
+In-Reply-To: <86zeukut1n.fsf@gmail.com> (message from zhaodaniu on Sat, 05 Dec
+ 2026 14:43:00 +0800)
+References: <86zeukut1n.fsf@gmail.com>
+
+> From: zhaodaniu <zhaodaniu1@gmail.com>
+> Date: Sat, 05 Dec 2026 14:43:00 +0800
+> 
+> 
+> I recently had an idea about frames. Here, "frame" refers to the window
+> created by make-frame.
+> 
+> The C source code of a frame is essentially an OS-level window
+> wrapper—at least on Windows, it is created with CreateWindow.
+> 
+> Beyond that, is it possible to wrap a frame as a widget and put it
+> inside a buffer? Currently, the window created by a frame is floating
+> and cannot be docked.  If it were wrapped as a widget and docked inside
+> a buffer, would that be possible?
+> 
+> 
+> Why do I have this idea?
+> Within a frame, you can switch to other buffers, which means you can
+> edit other buffers inside one buffer. This is a kind of nested
+> buffer layout.
+> 
+> -----------------------
+> |        buf 1        |
+> |      ---------      |
+> |      | buf 2 |      |
+> |      ---------      |
+> |---------------------|
+> |      mode line      |
+> -----------------------
+> 
+> Second, a frame has an OS window handle in the GUI, and there is an
+> Elisp API to obtain the window handle. Could we use a dynamic module
+> to achieve some cool effects? For example, embedding other software
+> into a frame. Of course, this requires the OS or desktop protocol to
+> provide APIs for redirecting windows or setting parent-child window
+> relationships.
+> 
+> This is just an idea for now, so I'd like to hear what everyone thinks.
+
+Don't child frames provide what you want?
+
+Adding Martin, in case he has some comments or suggestions.
+
+================================================================================
+Date: 2026-12-05T14:04:49+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Crash with bit vectors
+Message-ID: <867bhng9ou.fsf@gnu.org>
+In-Reply-To: <VI1PR09MB24962CE9368029DAEFD23ED096492@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ (message from arthur miller on Sat, 5 Dec 2026 12:28:02 +0000)
+References: <VI1PR09MB24962CE9368029DAEFD23ED096492@VI1PR09MB2496.eurprd09.prod.outlook.com>
+
+> From: arthur miller <arthur.miller@live.com>
+> Date: Sat, 5 Dec 2026 12:28:02 +0000
+> msip_labels: 
+> 
+> This crashes both debug and optmized build of Emacs here:
+> 
+> (bool-vector-union (make-bool-vector 4 t) (make-bool-vector 9 t) 5)
+
+Thanks, fixed.
+
+In the future, please report this using report-emacs-bug, as that
+makes the bugs easier to track.
+
+================================================================================
+Date: 2026-12-05T15:14:54+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87tskr95mg.fsf@localhost>
+In-Reply-To: <86fqwdijoj.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org>
+ <87y0anrffj.fsf@web.de> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support> <86fqwdijoj.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> I am sure you did not try running it locally. So doubting is very 
+>> hypothetical.
+>
+> And I'm quite sure you haven't tried the nonfree non-local ones.
+>
+> I don't have time to try everything by myself.  (Try maintaining
+> Emacs, and being co-maintainer for a few other GNU projects, and then
+> we'll talk.)  Someone should compare these models with the popular
+> nonfree ones on typical jobs, and tell what they see.
+
+I tried nonfree non-local models, free non-local models deployed on
+lendable GPUs, and free local models.
+
+free non-local models are quite capable.
+They require more diligence as of now, but are basically comparable to
+the state of non-free models maybe a year ago.
+
+Free local models are weaker, but can be used for specialized
+tasks. However, I am talking about really small models here, ~8B
+parameters. Larger models are more capable, and I tried them non-locally
+(because I do not personally possess a powerful GPU).
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-05T16:39:47+01:00
+From: zhaodaniu <zhaodaniu1@gmail.com>
+Subject: Re: Possible to Implement a Frame Widget?
+Message-ID: <86mrqjlosc.fsf@gmail.com>
+In-Reply-To: <86bj6zgb19.fsf@gnu.org>
+References: <86zeukut1n.fsf@gmail.com> <86bj6zgb19.fsf@gnu.org>
+
+> Don't child frames provide what you want?
+
+Yeah, I was wondering whether child-frame could be embedded in the
+buffer, like an image.
+
+Sometimes I’d like frames to use the same kind of layout as images—not
+floating, but embedded inline like an image. If it wouldn’t be too
+difficult to implement, perhaps we could discuss whether to add this
+feature. I can take care of the related code and tests, though this is
+just an idea for now.
+
+Because I’m not sure what everyone thinks of this feature.
+
+-- 
+zhaodaniu
+
+================================================================================
+Date: 2026-12-05T17:21:36+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Possible to Implement a Frame Widget?
+Message-ID: <86y0a3em0f.fsf@gnu.org>
+In-Reply-To: <86mrqjlosc.fsf@gmail.com> (message from zhaodaniu on Sat, 05 Dec
+ 2026 23:39:47 +0800)
+References: <86zeukut1n.fsf@gmail.com> <86bj6zgb19.fsf@gnu.org>
+ <86mrqjlosc.fsf@gmail.com>
+
+> From: zhaodaniu <zhaodaniu1@gmail.com>
+> Cc: martin rudalics <rudalics@gmx.at>,  emacs-devel@gnu.org
+> Date: Sat, 05 Dec 2026 23:39:47 +0800
+> 
+> 
+> > Don't child frames provide what you want?
+> 
+> Yeah, I was wondering whether child-frame could be embedded in the
+> buffer, like an image.
+
+What is the purpose of embedding a frame as part of the buffer?  Your
+original message talked about several rationales, but none of those
+reasons require embedding, only a movable "inner" frame.
+
+My gut feeling is that actually embedding this in buffer text will not
+be a good idea, as long as our display engine remains intact, because
+we currently don't handle tall images well, and an embedded frame is
+very similar to a tall image.  Which is why I ask why you need this.
+Why is it important to have that "frame" move to and fro when the text
+is inserted or deleted into the buffer? what features does this
+enable?
+
+> Sometimes I’d like frames to use the same kind of layout as images—not
+> floating, but embedded inline like an image. If it wouldn’t be too
+> difficult to implement, perhaps we could discuss whether to add this
+> feature.
+
+It isn't hard, you just need to define a new display element that is
+handled similarly to images.  The question is: why would we want to?
+
