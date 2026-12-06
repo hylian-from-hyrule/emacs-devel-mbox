@@ -1,0 +1,882 @@
+emacs-devel messages from 2026-12-05T18:15:00+01:00 to 2026-12-06T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-05T18:57:44+01:00
+From: Paul Eggert <eggert@cs.ucla.edu>
+Subject: Re: Solaris 10 support ends next month
+Message-ID: <fb3e31dd-5a91-421b-85b1-51f5aaa3ca19@cs.ucla.edu>
+In-Reply-To: <86pkvggk5e.fsf@gnu.org>
+References: <c65e68f9-7a1d-420b-b47a-94c3f1d40e2f@cs.ucla.edu>
+ <86ld65il2t.fsf@gnu.org> <c66252ac-a554-40ff-a524-f480952ea140@cs.ucla.edu>
+ <86pkvggk5e.fsf@gnu.org>
+
+On 2026-12-05 01:18, Eli Zaretskii wrote:
+>> Date: Fri, 4 Dec 2026 16:29:28 -0800
+>> Cc: emacs-devel@gnu.org
+>> From: Paul Eggert <eggert@cs.ucla.edu>
+>>
+>> On 2026-12-03 23:03, Eli Zaretskii wrote:
+>>> I guess this warrants a note in NEWS to the effect that Emacs is no
+>>> longer guaranteed to build and work on Solaris 10?
+>>
+>> Yes, that notice should be in the patch. Similarly for HP-UX etc., as we
+>> remove support for these no-longer-used OSes.
+> 
+> Do you plan on submitting such a patch in the future?  Or do you
+> expect someone else to do it?
+
+I am planning to do it (assuming nobody else does, which is likely a safe assumption).
+
+================================================================================
+Date: 2026-12-05T21:11:02+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Solaris 10 support ends next month
+Message-ID: <86tskrebe1.fsf@gnu.org>
+In-Reply-To: <fb3e31dd-5a91-421b-85b1-51f5aaa3ca19@cs.ucla.edu> (message from
+ Paul Eggert on Sat, 5 Dec 2026 09:57:44 -0800)
+References: <c65e68f9-7a1d-420b-b47a-94c3f1d40e2f@cs.ucla.edu>
+ <86ld65il2t.fsf@gnu.org> <c66252ac-a554-40ff-a524-f480952ea140@cs.ucla.edu>
+ <86pkvggk5e.fsf@gnu.org> <fb3e31dd-5a91-421b-85b1-51f5aaa3ca19@cs.ucla.edu>
+
+> Date: Sat, 5 Dec 2026 09:57:44 -0800
+> Cc: emacs-devel@gnu.org
+> From: Paul Eggert <eggert@cs.ucla.edu>
+> 
+> On 2026-12-05 01:18, Eli Zaretskii wrote:
+> >> Date: Fri, 4 Dec 2026 16:29:28 -0800
+> >> Cc: emacs-devel@gnu.org
+> >> From: Paul Eggert <eggert@cs.ucla.edu>
+> >>
+> >> On 2026-12-03 23:03, Eli Zaretskii wrote:
+> >>> I guess this warrants a note in NEWS to the effect that Emacs is no
+> >>> longer guaranteed to build and work on Solaris 10?
+> >>
+> >> Yes, that notice should be in the patch. Similarly for HP-UX etc., as we
+> >> remove support for these no-longer-used OSes.
+> > 
+> > Do you plan on submitting such a patch in the future?  Or do you
+> > expect someone else to do it?
+> 
+> I am planning to do it (assuming nobody else does, which is likely a safe assumption).
+
+OK, thanks.
+
+================================================================================
+Date: 2026-12-05T21:48:34+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <8733sbpi71.fsf@gmail.com>
+In-Reply-To: <m27bho2wg0.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m24id05iwg.fsf@gmail.com>
+ <878q2bv221.fsf@gmail.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com>
+
+On Sat, Dec 05 2026, Gerd Möllmann wrote:
+
+>> I've another question.  In igc_alloc_handler you write:
+>>
+>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>      produces ~700 roots, and I did not have a problem using MPS
+>>      memory from the beginning.  Don't rock the boat too much, so only
+>>      for the case I know. --gerd  */
+>>
+>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>> this somehow not necessary on macOS/arm64?
+>
+> Hm, I don't remember much about this, except that I had a lot of doubts
+> about the jmpbuf marking and the roots that are created. I could find
+> something on emacs-devel, but it's not conclusive.
+>
+>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>
+> Does the old GC anything about this? A mark_memory? I don't see it.
+
+No, mark_one_thread only marks the val and tag_or_ch fields.
+
+> And I haven't seen the slightest hint of a problem with allocating
+> handlers from MPS in all the time since I did it. But I'm only on macOS,
+> hence the #ifdef I guess.
+>
+> But the good things is -- it's your branch now ;-).
+
+I changed things to no longer scan the jmp_buf.  My current thinking is
+this:
+
+    /* We don't trace the jmp_buf h->jmp because we assume that it only
+       contains references to objects that are already pinned.
+       Specifically, we assume that the jmp_buf contains only the values
+       of callee-saved registers and that the values of the registers
+       are either still in registers or have been saved to the stack by
+       some callee.  */
+
+Let's see what happens.
+
+Helmut
+
+================================================================================
+Date: 2026-12-05T23:54:03+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87ld63nxtg.fsf@gmail.com>
+In-Reply-To: <8733sbpi71.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com>
+
+On Sat, Dec 05 2026, Helmut Eller wrote:
+
+> On Sat, Dec 05 2026, Gerd Möllmann wrote:
+>
+>>> I've another question.  In igc_alloc_handler you write:
+>>>
+>>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>>      produces ~700 roots, and I did not have a problem using MPS
+>>>      memory from the beginning.  Don't rock the boat too much, so only
+>>>      for the case I know. --gerd  */
+>>>
+>>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>>> this somehow not necessary on macOS/arm64?
+>>
+>> Hm, I don't remember much about this, except that I had a lot of doubts
+>> about the jmpbuf marking and the roots that are created. I could find
+>> something on emacs-devel, but it's not conclusive.
+>>
+>>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>>
+>> Does the old GC anything about this? A mark_memory? I don't see it.
+>
+> No, mark_one_thread only marks the val and tag_or_ch fields.
+>
+>> And I haven't seen the slightest hint of a problem with allocating
+>> handlers from MPS in all the time since I did it. But I'm only on macOS,
+>> hence the #ifdef I guess.
+>>
+>> But the good things is -- it's your branch now ;-).
+>
+> I changed things to no longer scan the jmp_buf.  My current thinking is
+> this:
+>
+>     /* We don't trace the jmp_buf h->jmp because we assume that it only
+>        contains references to objects that are already pinned.
+>        Specifically, we assume that the jmp_buf contains only the values
+>        of callee-saved registers and that the values of the registers
+>        are either still in registers or have been saved to the stack by
+>        some callee.  */
+>
+> Let's see what happens.
+
+The 64-bit Windows version fails to bootstrap; the 32-bit version seems
+to work.  At least I know now that my thinking is wrong.  I reverted
+that change.
+
+Helmut
+
+================================================================================
+Date: 2026-12-06T07:29:01+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2cxre3osy.fsf@gmail.com>
+In-Reply-To: <87ld63nxtg.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeur3s5y.fsf@gmail.com>
+ <m2v75e5032.fsf@gmail.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sat, Dec 05 2026, Helmut Eller wrote:
+>
+>> On Sat, Dec 05 2026, Gerd Möllmann wrote:
+>>
+>>>> I've another question.  In igc_alloc_handler you write:
+>>>>
+>>>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>>>      produces ~700 roots, and I did not have a problem using MPS
+>>>>      memory from the beginning.  Don't rock the boat too much, so only
+>>>>      for the case I know. --gerd  */
+>>>>
+>>>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>>>> this somehow not necessary on macOS/arm64?
+>>>
+>>> Hm, I don't remember much about this, except that I had a lot of doubts
+>>> about the jmpbuf marking and the roots that are created. I could find
+>>> something on emacs-devel, but it's not conclusive.
+>>>
+>>>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>>>
+>>> Does the old GC anything about this? A mark_memory? I don't see it.
+>>
+>> No, mark_one_thread only marks the val and tag_or_ch fields.
+>>
+>>> And I haven't seen the slightest hint of a problem with allocating
+>>> handlers from MPS in all the time since I did it. But I'm only on macOS,
+>>> hence the #ifdef I guess.
+>>>
+>>> But the good things is -- it's your branch now ;-).
+>>
+>> I changed things to no longer scan the jmp_buf.  My current thinking is
+>> this:
+>>
+>>     /* We don't trace the jmp_buf h->jmp because we assume that it only
+>>        contains references to objects that are already pinned.
+>>        Specifically, we assume that the jmp_buf contains only the values
+>>        of callee-saved registers and that the values of the registers
+>>        are either still in registers or have been saved to the stack by
+>>        some callee.  */
+>>
+>> Let's see what happens.
+>
+> The 64-bit Windows version fails to bootstrap; the 32-bit version seems
+> to work.  At least I know now that my thinking is wrong.  I reverted
+> that change.
+>
+> Helmut
+
+Quite strange.
+
+I have meanwhile built my fork configured like I always did it
+(emacs-mac + native comp), and with handlers xmalloc'd, to see if it is
+still the case that I get hundreds of handler roots.
+
+I don't remember if it matters how long Emacs runs, but at least from
+running it a few minutes with my init file, it does not seem to be the
+case. It's with my init file, current packages and so on.
+
+This is from igc-root-stats:
+
+EmacsMainView.inputEvent       ambig               3             384
+GUI control stack              ambig               1             nil
+atimer                         ambig               2             128
+bc-stack                       ambig               1         4194304
+bidi_cache                     ambig               1          465600
+buffer                         exact               2            2160
+control stack                  ambig               1             nil
+current-minor-maps             exact               1             240
+current-minor-modes            exact               1             240
+exact                          exact               1            8192
+exact-n                        exact               6              48
+exact-ptr                      exact              16             128
+face cache                     exact               1             600
+handler                        ambig              15            4440
+hash-table-user-test           exact               2              96
+hash_table_being_accessed      ambig               1              40
+igc-xzalloc-ambig              ambig              32           19712
+igc_pin[]                      ambig               1           10952
+kbd-buffer                     ambig               1          262144
+kboard                         exact               2             400
+lface-id-to-name               exact               1           11336
+lispsym                        exact               1          103992
+mac:one_display_info           ambig               1             296
+mac:output_data                ambig               5            1400
+main-thread                    exact               1             304
+main-thread-getcjmp            ambig               1             192
+rdstack                        exact               1             792
+specpdl                        exact               1           12256
+staticvec                      exact               1           16384
+tty-list                       exact               1               8
+xalloc-raw-exact               exact              11           33520
+xpalloc-exact                  exact               2           16232
+
+For 15 roots, it does not really matter, I guess, and one could get rid
+of the #if.
+
+Maybe others could check the number of roots also? If on macOS, just add
+a 0 here in igc.c:
+
+@@ -5365,7 +5365,7 @@ igc_alloc_blv (void)
+ void *
+ igc_alloc_handler (void)
+ {
+-#if defined DARWIN_OS && defined __arm64__
++#if 0 && defined DARWIN_OS && defined __arm64__
+   /* This was changed to use malloc and a root for Windows 64-bit,
+      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+      produces ~700 roots, and I did not have a problem using MPS
+
+and build. On other systems nothing has to be done.
+
+Then observe with M-x igc-root-stats what the number of roots with label
+"handlers" is over time.
+
+================================================================================
+Date: 2026-12-06T08:24:46+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m27bhm3m81.fsf@gmail.com>
+In-Reply-To: <m2cxre3osy.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Sat, Dec 05 2026, Helmut Eller wrote:
+>>
+>>> On Sat, Dec 05 2026, Gerd Möllmann wrote:
+>>>
+>>>>> I've another question.  In igc_alloc_handler you write:
+>>>>>
+>>>>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>>>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>>>>      produces ~700 roots, and I did not have a problem using MPS
+>>>>>      memory from the beginning.  Don't rock the boat too much, so only
+>>>>>      for the case I know. --gerd  */
+>>>>>
+>>>>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>>>>> this somehow not necessary on macOS/arm64?
+>>>>
+>>>> Hm, I don't remember much about this, except that I had a lot of doubts
+>>>> about the jmpbuf marking and the roots that are created. I could find
+>>>> something on emacs-devel, but it's not conclusive.
+>>>>
+>>>>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>>>>
+>>>> Does the old GC anything about this? A mark_memory? I don't see it.
+>>>
+>>> No, mark_one_thread only marks the val and tag_or_ch fields.
+>>>
+>>>> And I haven't seen the slightest hint of a problem with allocating
+>>>> handlers from MPS in all the time since I did it. But I'm only on macOS,
+>>>> hence the #ifdef I guess.
+>>>>
+>>>> But the good things is -- it's your branch now ;-).
+>>>
+>>> I changed things to no longer scan the jmp_buf.  My current thinking is
+>>> this:
+>>>
+>>>     /* We don't trace the jmp_buf h->jmp because we assume that it only
+>>>        contains references to objects that are already pinned.
+>>>        Specifically, we assume that the jmp_buf contains only the values
+>>>        of callee-saved registers and that the values of the registers
+>>>        are either still in registers or have been saved to the stack by
+>>>        some callee.  */
+>>>
+>>> Let's see what happens.
+>>
+>> The 64-bit Windows version fails to bootstrap; the 32-bit version seems
+>> to work.  At least I know now that my thinking is wrong.  I reverted
+>> that change.
+>>
+>> Helmut
+>
+> Quite strange.
+>
+> I have meanwhile built my fork configured like I always did it
+> (emacs-mac + native comp), and with handlers xmalloc'd, to see if it is
+> still the case that I get hundreds of handler roots.
+>
+> I don't remember if it matters how long Emacs runs, but at least from
+> running it a few minutes with my init file, it does not seem to be the
+> case. It's with my init file, current packages and so on.
+>
+> This is from igc-root-stats:
+>
+> EmacsMainView.inputEvent       ambig               3             384
+> GUI control stack              ambig               1             nil
+> atimer                         ambig               2             128
+> bc-stack                       ambig               1         4194304
+> bidi_cache                     ambig               1          465600
+> buffer                         exact               2            2160
+> control stack                  ambig               1             nil
+> current-minor-maps             exact               1             240
+> current-minor-modes            exact               1             240
+> exact                          exact               1            8192
+> exact-n                        exact               6              48
+> exact-ptr                      exact              16             128
+> face cache                     exact               1             600
+> handler                        ambig              15            4440
+> hash-table-user-test           exact               2              96
+> hash_table_being_accessed      ambig               1              40
+> igc-xzalloc-ambig              ambig              32           19712
+> igc_pin[]                      ambig               1           10952
+> kbd-buffer                     ambig               1          262144
+> kboard                         exact               2             400
+> lface-id-to-name               exact               1           11336
+> lispsym                        exact               1          103992
+> mac:one_display_info           ambig               1             296
+> mac:output_data                ambig               5            1400
+> main-thread                    exact               1             304
+> main-thread-getcjmp            ambig               1             192
+> rdstack                        exact               1             792
+> specpdl                        exact               1           12256
+> staticvec                      exact               1           16384
+> tty-list                       exact               1               8
+> xalloc-raw-exact               exact              11           33520
+> xpalloc-exact                  exact               2           16232
+>
+> For 15 roots, it does not really matter, I guess, and one could get rid
+> of the #if.
+>
+> Maybe others could check the number of roots also? If on macOS, just add
+> a 0 here in igc.c:
+>
+> @@ -5365,7 +5365,7 @@ igc_alloc_blv (void)
+>  void *
+>  igc_alloc_handler (void)
+>  {
+> -#if defined DARWIN_OS && defined __arm64__
+> +#if 0 && defined DARWIN_OS && defined __arm64__
+>    /* This was changed to use malloc and a root for Windows 64-bit,
+>       AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>       produces ~700 roots, and I did not have a problem using MPS
+>
+> and build. On other systems nothing has to be done.
+>
+> Then observe with M-x igc-root-stats what the number of roots with label
+> "handlers" is over time.
+
+Just read a message in bug#80112, where Yavor Doganov says
+
+  P.S.  I hope that some fix will be committed to the emacs-31 branch; I
+  usually end a 3-days long Emacs session with more than 100 threads.
+
+This is something something in NS, I think, I haven't read the bug.
+Maybe something like that was or is going on on macOS?
+
+================================================================================
+Date: 2026-12-06T09:51:14+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87wlpmn665.fsf@gmail.com>
+In-Reply-To: <m2cxre3osy.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com>
+
+On Sun, Dec 06 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Sat, Dec 05 2026, Helmut Eller wrote:
+>>
+>>> On Sat, Dec 05 2026, Gerd Möllmann wrote:
+>>>
+>>>>> I've another question.  In igc_alloc_handler you write:
+>>>>>
+>>>>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>>>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>>>>      produces ~700 roots, and I did not have a problem using MPS
+>>>>>      memory from the beginning.  Don't rock the boat too much, so only
+>>>>>      for the case I know. --gerd  */
+>>>>>
+>>>>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>>>>> this somehow not necessary on macOS/arm64?
+>>>>
+>>>> Hm, I don't remember much about this, except that I had a lot of doubts
+>>>> about the jmpbuf marking and the roots that are created. I could find
+>>>> something on emacs-devel, but it's not conclusive.
+>>>>
+>>>>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>>>>
+>>>> Does the old GC anything about this? A mark_memory? I don't see it.
+>>>
+>>> No, mark_one_thread only marks the val and tag_or_ch fields.
+>>>
+>>>> And I haven't seen the slightest hint of a problem with allocating
+>>>> handlers from MPS in all the time since I did it. But I'm only on macOS,
+>>>> hence the #ifdef I guess.
+>>>>
+>>>> But the good things is -- it's your branch now ;-).
+>>>
+>>> I changed things to no longer scan the jmp_buf.  My current thinking is
+>>> this:
+>>>
+>>>     /* We don't trace the jmp_buf h->jmp because we assume that it only
+>>>        contains references to objects that are already pinned.
+>>>        Specifically, we assume that the jmp_buf contains only the values
+>>>        of callee-saved registers and that the values of the registers
+>>>        are either still in registers or have been saved to the stack by
+>>>        some callee.  */
+>>>
+>>> Let's see what happens.
+>>
+>> The 64-bit Windows version fails to bootstrap; the 32-bit version seems
+>> to work.  At least I know now that my thinking is wrong.  I reverted
+>> that change.
+>>
+>> Helmut
+>
+> Quite strange.
+
+On closer inspection, it's probably an alignment problem that prevents
+the 64-bit built: setjmp wants to save some xmms registers and those
+need to be stored at 16-byte aligned addresses.
+
+I tried to change the alignment of the dflt pool.  That was enough for
+the bootstrap but other tests failed; probably because dflt_skip counts
+words and not 16-byte units.
+
+Then I tried to insert pad objects to allocate handler objects at
+16-bytes alignment but that's not enough either because after the GC
+copies a handler it may longer be aligned.
+
+Next I will try to create a separate pool with 16-byte alignment to see
+how that goes.
+
+> I have meanwhile built my fork configured like I always did it
+> (emacs-mac + native comp), and with handlers xmalloc'd, to see if it is
+> still the case that I get hundreds of handler roots.
+>
+> I don't remember if it matters how long Emacs runs, but at least from
+> running it a few minutes with my init file, it does not seem to be the
+> case. It's with my init file, current packages and so on.
+>
+> This is from igc-root-stats:
+>
+> EmacsMainView.inputEvent       ambig               3             384
+> GUI control stack              ambig               1             nil
+> atimer                         ambig               2             128
+> bc-stack                       ambig               1         4194304
+> bidi_cache                     ambig               1          465600
+> buffer                         exact               2            2160
+> control stack                  ambig               1             nil
+> current-minor-maps             exact               1             240
+> current-minor-modes            exact               1             240
+> exact                          exact               1            8192
+> exact-n                        exact               6              48
+> exact-ptr                      exact              16             128
+> face cache                     exact               1             600
+> handler                        ambig              15            4440
+> hash-table-user-test           exact               2              96
+> hash_table_being_accessed      ambig               1              40
+> igc-xzalloc-ambig              ambig              32           19712
+> igc_pin[]                      ambig               1           10952
+> kbd-buffer                     ambig               1          262144
+> kboard                         exact               2             400
+> lface-id-to-name               exact               1           11336
+> lispsym                        exact               1          103992
+> mac:one_display_info           ambig               1             296
+> mac:output_data                ambig               5            1400
+> main-thread                    exact               1             304
+> main-thread-getcjmp            ambig               1             192
+> rdstack                        exact               1             792
+> specpdl                        exact               1           12256
+> staticvec                      exact               1           16384
+> tty-list                       exact               1               8
+> xalloc-raw-exact               exact              11           33520
+> xpalloc-exact                  exact               2           16232
+>
+> For 15 roots, it does not really matter, I guess, and one could get rid
+> of the #if.
+>
+> Maybe others could check the number of roots also? If on macOS, just add
+> a 0 here in igc.c:
+
+The handler stack never shrinks, so any uses deep stacks like
+
+;; -*- lexical-binding: t; -*-
+
+(defun foo (tag n)
+  (cond ((= n 0) (throw tag n))
+	(t
+	 (handler-bind ((t (lambda (e)
+			     (message "handler: %d %s" n e))))
+	   (foo tag (1- n))))))
+
+(defun bar ()
+  (catch 'foo (foo 'foo 2000)))
+
+creates permanent handler roots.
+
+Helmut
+
+================================================================================
+Date: 2026-12-06T10:27:04+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2zeuioj2v.fsf@gmail.com>
+In-Reply-To: <87wlpmn665.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <8733siviy2.fsf@gmail.com>
+ <m2qzg24crn.fsf@gmail.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sun, Dec 06 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Sat, Dec 05 2026, Helmut Eller wrote:
+>>>
+>>>> On Sat, Dec 05 2026, Gerd Möllmann wrote:
+>>>>
+>>>>>> I've another question.  In igc_alloc_handler you write:
+>>>>>>
+>>>>>>   /* This was changed to use malloc and a root for Windows 64-bit,
+>>>>>>      AFAIU.  I don't understand why it is necessary on macOS/arm64, it
+>>>>>>      produces ~700 roots, and I did not have a problem using MPS
+>>>>>>      memory from the beginning.  Don't rock the boat too much, so only
+>>>>>>      for the case I know. --gerd  */
+>>>>>>
+>>>>>> AFAIU, we want to scan the jmp_buf in struct handler ambiguously.  Is
+>>>>>> this somehow not necessary on macOS/arm64?
+>>>>>
+>>>>> Hm, I don't remember much about this, except that I had a lot of doubts
+>>>>> about the jmpbuf marking and the roots that are created. I could find
+>>>>> something on emacs-devel, but it's not conclusive.
+>>>>>
+>>>>>   https://yhetil.org/emacs-devel/m2a50pj8m8.fsf@gmail.com/
+>>>>>
+>>>>> Does the old GC anything about this? A mark_memory? I don't see it.
+>>>>
+>>>> No, mark_one_thread only marks the val and tag_or_ch fields.
+>>>>
+>>>>> And I haven't seen the slightest hint of a problem with allocating
+>>>>> handlers from MPS in all the time since I did it. But I'm only on macOS,
+>>>>> hence the #ifdef I guess.
+>>>>>
+>>>>> But the good things is -- it's your branch now ;-).
+>>>>
+>>>> I changed things to no longer scan the jmp_buf.  My current thinking is
+>>>> this:
+>>>>
+>>>>     /* We don't trace the jmp_buf h->jmp because we assume that it only
+>>>>        contains references to objects that are already pinned.
+>>>>        Specifically, we assume that the jmp_buf contains only the values
+>>>>        of callee-saved registers and that the values of the registers
+>>>>        are either still in registers or have been saved to the stack by
+>>>>        some callee.  */
+>>>>
+>>>> Let's see what happens.
+>>>
+>>> The 64-bit Windows version fails to bootstrap; the 32-bit version seems
+>>> to work.  At least I know now that my thinking is wrong.  I reverted
+>>> that change.
+>>>
+>>> Helmut
+>>
+>> Quite strange.
+>
+> On closer inspection, it's probably an alignment problem that prevents
+> the 64-bit built: setjmp wants to save some xmms registers and those
+> need to be stored at 16-byte aligned addresses.
+>
+> I tried to change the alignment of the dflt pool.  That was enough for
+> the bootstrap but other tests failed; probably because dflt_skip counts
+> words and not 16-byte units.
+>
+> Then I tried to insert pad objects to allocate handler objects at
+> 16-bytes alignment but that's not enough either because after the GC
+> copies a handler it may longer be aligned.
+>
+> Next I will try to create a separate pool with 16-byte alignment to see
+> how that goes.
+
+Thanks, and wow, alignment! That explains it _perfectly_. Maybe, I mean
+this sounds like a lot of work, don't #if, or only for Win64? Unless
+it's interesting ;-)?
+
+[...]
+
+> The handler stack never shrinks, so any uses deep stacks like
+>
+> ;; -*- lexical-binding: t; -*-
+>
+> (defun foo (tag n)
+>   (cond ((= n 0) (throw tag n))
+> 	(t
+> 	 (handler-bind ((t (lambda (e)
+> 			     (message "handler: %d %s" n e))))
+> 	   (foo tag (1- n))))))
+>
+> (defun bar ()
+>   (catch 'foo (foo 'foo 2000)))
+>
+> creates permanent handler roots.
+>
+> Helmut
+
+Yeah. One could tackle that separately when it really gets a problem, I
+guess.
+
+(So far, the number of handler roots is 16 here, so it has grown only by
+1. That's nothing compared to the 700 or 800 I had at some point in
+2025.)
+
+================================================================================
+Date: 2026-12-06T11:22:33+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Bug in igc.el roots display
+Message-ID: <m2v756ogie.fsf_-_@gmail.com>
+In-Reply-To: <m2zeuioj2v.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> (So far, the number of handler roots is 16 here, so it has grown only by
+> 1. That's nothing compared to the 700 or 800 I had at some point in
+> 2025.)
+
+Found a bug in igc.el:
+
+================================================================================
+Date: 2026-12-06T12:35:49+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: Bug in igc.el roots display
+Message-ID: <m2ik16sktm.fsf@gmail.com>
+In-Reply-To: <m2v756ogie.fsf_-_@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <m2v756ogie.fsf_-_@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> (So far, the number of handler roots is 16 here, so it has grown only by
+>> 1. That's nothing compared to the 700 or 800 I had at some point in
+>> 2025.)
+>
+> Found a bug in igc.el:
+
+As usual, when there is one bug, there are two or more. What is still
+broken in the diff od roots, is when the two lists being diffed have
+different lengths, i.e. when a new kind of root has appeared, or one is
+no longer present. I guess one can add that when a bug report comes in.
+
+================================================================================
+Date: 2026-12-06T12:52:42+01:00
+From: zhaodaniu <zhaodaniu1@gmail.com>
+Subject: Re: Possible to Implement a Frame Widget?
+Message-ID: <867bhm7hit.fsf@gmail.com>
+In-Reply-To: <86y0a3em0f.fsf@gnu.org>
+References: <86zeukut1n.fsf@gmail.com> <86bj6zgb19.fsf@gnu.org>
+ <86mrqjlosc.fsf@gmail.com> <86y0a3em0f.fsf@gnu.org>
+
+> My gut feeling is that actually embedding this in buffer text will not
+> be a good idea, as long as our display engine remains intact, because
+> we currently don't handle tall images well, and an embedded frame is
+> very similar to a tall image.  Which is why I ask why you need this.
+> Why is it important to have that "frame" move to and fro when the text
+> is inserted or deleted into the buffer? what features does this
+> enable?
+
+I need this feature—it's just my personal idea, so I sent an email to
+ask whether others have the same idea too.  If everyone thinks it's
+feasible, it could count as enriching Emacs's frame API.
+
+When I was browsing online before, I found that someone had stuffed a
+browser into a window created by a frame, setting the frame's window
+size to match the buffer's size so as to overlay the buffer display.
+
+People who like Emacs want to do all their work inside Emacs, which made
+me realize that Emacs's frames have great potential.  But I hadn't
+considered that tall images are handled poorly.  If embedding into
+the buffer wouldn't be handled well, then it shouldn't be implemented.
+Sorry, this was something I didn't think through carefully.
+
+Perhaps I should look into making Emacs support the system's webview
+on Windows; as far as I know, macOS and linux supports it.  It seems I
+took a detour.
+
+-- 
+zhaodaniu
+
+================================================================================
+Date: 2026-12-06T14:10:21+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: Bug in igc.el roots display
+Message-ID: <m28q22sgg2.fsf@gmail.com>
+In-Reply-To: <m2ik16sktm.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <m2v756ogie.fsf_-_@gmail.com>
+ <m2ik16sktm.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>
+>>> (So far, the number of handler roots is 16 here, so it has grown only by
+>>> 1. That's nothing compared to the 700 or 800 I had at some point in
+>>> 2025.)
+>>
+>> Found a bug in igc.el:
+>
+> As usual, when there is one bug, there are two or more. What is still
+> broken in the diff od roots, is when the two lists being diffed have
+> different lengths, i.e. when a new kind of root has appeared, or one is
+> no longer present. I guess one can add that when a bug report comes in.
+
+This is a patch that implements a real diff. Please appy on top of the
+other patches I sent.
+
