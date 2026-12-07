@@ -18016,3 +18016,2047 @@ index e1aa17712e6..46599cb35d7 100644
 --=-=-=--
 
 
+From MAILER-DAEMON Sun Dec 06 12:53:18 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaGQI-0007D9-B4
+	for mharc-emacs-devel@gnu.org; Sun, 06 Dec 2026 12:53:18 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eller.helmut@gmail.com>)
+ id 1xaGQH-0007Cc-DK
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 12:53:17 -0500
+Received: from mail-wr1-x42d.google.com ([2a00:1450:4864:20::42d])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <eller.helmut@gmail.com>)
+ id 1xaGQF-0004y8-Lx
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 12:53:16 -0500
+Received: by mail-wr1-x42d.google.com with SMTP id
+ ffacd0b85a97d-4cf418d85bbso1615034f8f.2
+ for <emacs-devel@gnu.org>; Sun, 06 Dec 2026 09:53:15 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1796579594; x=1797184394; darn=gnu.org;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:from:to
+ :cc:subject:date:message-id:reply-to:content-type;
+ bh=Be74koZXQMLjs8aReQ3omfJE0pAgiOfBEotp2iuyGvQ=;
+ b=AIt2nB6IEZkmkE+65xL2i6i3AxJRwmGp0BN6arGX52UzIE1k7JynF1N+sczOo2qaOD
+ 8aIl/M+T2Jk6va296Q1okluT9qT97L/BhRgqx2wSRc6wpHmj31R3xcpEEeiwjbLAEpkF
+ zvyLj9joNnRhB9RyMbhazAkHVVJhzSmh4AAoF/zaHzbdQA5a6OawutKBq32amuvfBq4v
+ cHSmbI7r/qcGA04qppPVBSx/sMxgWllBxrw7R9IpTLcpS7fG4DdQ77LBFFRp704vzlrB
+ R4sg+Q5I6mHRUc/YLSVFBvk76IWi868BGkdygKxHV60it5IN6oiN3dstpTIZa1ZlcsJJ
+ cXkg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1796579594; x=1797184394;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:x-gm-gg
+ :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+ :content-type;
+ bh=Be74koZXQMLjs8aReQ3omfJE0pAgiOfBEotp2iuyGvQ=;
+ b=cfdaKs34UVeVec/72F4jeRqPYC4f1t35oErSRlYjDNuI5UpIRfcf24QSuIbCRADzs5
+ 4OuER17kgxIoRcfVbNVif46jH8Wdiw+uFKRMhELFquzrn4llDPF0dlFuTbv7nN2A5tdu
+ wV+nVVM7rmL8xeZBOvYTNh0BRT5uuVceTLohZfsauBp11vG7nRSo8rKcI0NapR/iUU6W
+ wm5mM83Kt5MJqnvmyo03bSBywJjnOKEwbicBt26PefWYd917cdT1pSe5+h/LeKjZ0gRz
+ ipGUO2Z/p8a2UhuQdN4ZCuW6OjCx5Fc43unwu9be+S1ybEhmUhTyBUbR3RFa7TX4/y5M
+ p9Yw==
+X-Forwarded-Encrypted: i=1;
+ AL+hErFfSTwTeXcnKNuedPcszTx06w9elL1uVGkyeuTkLF3wvJTDcO+Yy+eChQQ8ZloVH4JcGAjO8mVzDH3qHw==@gnu.org
+X-Gm-Message-State: AB4q+uHoWUyDThh4Q7TH10UX7Lfc93us3HOKLTMAAcS7JjNL62aA4Q4t
+ kFredJBHbo7iOGps/6l/urtQufXlnPbj1K20YIO5EXxHU9FIzvglEivC5PsqpQ==
+X-Gm-Gg: AZFdTZcMiTAnWdJOBztR6p0RZT/sY4YbrkjuFj/Tua/5KROmMaXaQeoJScy9DOrHZ6h
+ /ut5YODIzOaHLY8Mz17gFXxi7uXJV5dfSNJo8reogWANgsKarkE6ml8C2iG+h6iIb+R0zlTEH2z
+ TUaO1XTvjxbbf3SuCF/eldTyTu4nNydZAZrZaU+sBNvjF8bKrhJnNhn6VNPRAzzBXv7iJuvHBpm
+ 9c4NhF32DK6FtNAWlj6+d28PymfN5fbQIuW2HRtJydpIxN5wVrwLK+9CTbGRfiCymeW8NtttEsl
+ srY2qYyd+eekoqbDh0FZ+sgw2jm5CLVpFqvmAhRqhBYUIpoHRvK8+kLVuoRtThrgV2f6ZTjbxeP
+ eaxXHdhQt3a44XxORjEGSGuYFlUp0BFLPtOgvLWNVnezQFWHzrSA3QTtkPznrEYEsCj7nXujkO7
+ dqe1BIsS1dPc6UKOybJ90TpZ5AW5PzyQczYNr2GZ2uK4B+u+2OIAg9adNnATaupheiTwKuHMGk6
+ mJ/6d/M0rrgnl9jWsbM2V5keObHoezI41SUZtYYQFI9vrbD3KCTaG5NcyTD96U9xyvyvt/NKPru
+ W92nfL3pXvb2pPc+7GcGX0evT2+WSrRECZjvxyPUFs69oSM2C6jFMl0EeA4X
+X-Received: by 2002:a05:6000:2798:b0:490:411a:1eed with SMTP id
+ ffacd0b85a97d-4d1eb5ecf53mr11503182f8f.39.1796579593914; 
+ Sun, 06 Dec 2026 09:53:13 -0800 (PST)
+Received: from hessra (dial-189137.pool.broadband44.net. [212.46.189.137])
+ by smtp.gmail.com with ESMTPSA id
+ ffacd0b85a97d-4d17426821asm18286132f8f.45.2026.12.06.09.53.13
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sun, 06 Dec 2026 09:53:13 -0800 (PST)
+From: Helmut Eller <eller.helmut@gmail.com>
+To: Gerd =?utf-8?Q?M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+ Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+Subject: Re: feature/igc3 status
+In-Reply-To: <m21p7w59sl.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87ecc5uiho.fsf@gmail.com>
+ <m2zeutdn2v.fsf@gmail.com> <m28q2c5jra.fsf@gmail.com>
+ <m24id05iwg.fsf@gmail.com> <878q2bv221.fsf@gmail.com>
+ <m2zeur3s5y.fsf@gmail.com> <m2v75e5032.fsf@gmail.com>
+ <8733siviy2.fsf@gmail.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <m21p7w59sl.fsf@gmail.com>
+Date: Sun, 06 Dec 2026 18:53:12 +0100
+Message-ID: <87mrqimh2v.fsf@gmail.com>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=2a00:1450:4864:20::42d;
+ envelope-from=eller.helmut@gmail.com; helo=mail-wr1-x42d.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 06 Dec 2026 17:53:17 -0000
+
+On Sat, Dec 05 2026, Gerd M=C3=B6llmann wrote:
+> Idea: Since my fork doesn't exist anymore, it makes sense to remove some
+> conditional compilation in igc.c (I had CL packages, and had no obarrays).
+
+Thanks.  Applied.
+
+Helmut
+
+
+From MAILER-DAEMON Sun Dec 06 12:55:48 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaGSh-0008F7-Ns
+	for mharc-emacs-devel@gnu.org; Sun, 06 Dec 2026 12:55:48 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eller.helmut@gmail.com>)
+ id 1xaGSf-0008Eq-Lo
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 12:55:46 -0500
+Received: from mail-wr1-x42e.google.com ([2a00:1450:4864:20::42e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <eller.helmut@gmail.com>)
+ id 1xaGSe-0005SZ-0E
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 12:55:45 -0500
+Received: by mail-wr1-x42e.google.com with SMTP id
+ ffacd0b85a97d-490d59c3f0aso1090849f8f.1
+ for <emacs-devel@gnu.org>; Sun, 06 Dec 2026 09:55:43 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1796579742; x=1797184542; darn=gnu.org;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:from:to
+ :cc:subject:date:message-id:reply-to:content-type;
+ bh=ljR0W5T1mVxo6FCYNbZvHgJm3jjO/xvGZrYk2Lw8rww=;
+ b=ycLfys4BpGa1rYcaNbGilCn1b5h39/nfD7jlRBIN5HND6L+ShBAP4XOWgGd7UTPv/u
+ JMzXSz8neHxs47PRWjfBvy6YzKwCmXYLbngddi7VvuH8zXE7vXN3Xd7lgT7B4MaebP7A
+ i0L5KfzjVwthf9YAJeB9/G8plyp9elCsXhefp5oUAoG+0TEIGHJRXZQh14EYbhY1jmGj
+ lC6IWdjiYo9wciVisStJ23Kk97Pm7DfsgU5leoNTA3m+7NKxQQgvHSrA667JmDWkFSNs
+ FaARTH1++vP0m64b4UluJ7G6tDNNBHvG9ZlO02R+2olcsUItrjHKht2xPW5QtAq7FUKT
+ OBZQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1796579742; x=1797184542;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:x-gm-gg
+ :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+ :content-type;
+ bh=ljR0W5T1mVxo6FCYNbZvHgJm3jjO/xvGZrYk2Lw8rww=;
+ b=RHpIyj13IIzQYzroV/dJEgh6WbsZ28V2xCZSyhop3PGHnpSWpaYyuCyRFbT539MhIM
+ H4QJ/jCmJkt43bCjQQ1eFfJBDBub2Wm3H0H6gvz5Z8+nmU/sGX/miMWQTA0w3Ojnf20g
+ upJFEkqcrgMwz38L8fWl2aBpj5oDwn74cCr3lgIvkPARfe7+GJY8A8yeswv9nC8VJ3dy
+ eGF4mJvZBG4DApB40wD/M4ivGow5QnZdFA/EqzKrxgE4TWUbJdYLzK7nrgAmPSRVYEhK
+ 4OZrt8qYpSuz4gP/t31wMqcivmQWVpFYgaUqRooJE3ynNrTutG1t6/m8LNGY3o7tAMR+
+ h2PQ==
+X-Forwarded-Encrypted: i=1;
+ AL+hErExMIRsbFsi8f0rm1GdxA8poBI796DbEq8wu/86OjDijO0Tr1PnC0ELhDRoWu1XOWMyTjflxAuEohKTyQ==@gnu.org
+X-Gm-Message-State: AB4q+uHype4KvtE39ehiBfhnN1m7w/JI6Kio8aAHrOUXjfo8MpuK3VWW
+ mI0kH2QdrAIqcpEYqkRREEGYbXQUDMT9gkQFWdgsJ8N8D1K30R5mcW9hS/1WZQ==
+X-Gm-Gg: AZFdTZcuNo/cqZ5I7O/dVVPY6zVeem0ueVh03YfvCSqkVzkQ7npQiW23Kt1Tk8SIejv
+ 7Cbc8Hxa8/2bdoOQXSXZihqbvmzUuusDBzfrnMgicDu1gbryurm+UAXlvSmdKakfvKZ35/8luEX
+ grdndqVmdoVDyHByJzaemF3brKE4y5szyYaAMAWC+u2bVSpLQc0fEz2F4oyn2Rp3QGclENhgdwn
+ /6xj6AmEzfne4NAwOCUcAEalMzfejMGzAeVUMXXWFXqHfp/6A/tw2O1QffzRaob++H2R0LEwIPy
+ qat6hwioNVNbc39FC42YnqDapuH067iK4qDTccJwCTwSnJWh/a8RT2S56TxyJ1OzhWxwan1mL4E
+ tE+m63bBE/v7tjodsvaeI78imszn43jAmzg1IyhD0xjfpmbMDogSgbJQ9HoyzDN2fOG+VxIGOKy
+ Y9NPEtiTtUz7XJcN1R3LKre/ADoNHDsbSxjTr1ZlUiDp6WJDY5XZNV9oKo0CT8gNzcLL7MEH4LQ
+ bITTqrokA5SozXXYDHT+Q3X2Nl6cCrJNBFGgcsHwlVQEpeMxzu1gyaG8rQpjasc9zhbz3xKPFvj
+ rbA2/UySdHy6x5GNpGUnjJfFdt/FkiG80/THvp65ocOgAg2UC3Bt2WaxFxaD
+X-Received: by 2002:adf:e011:0:20b0:494:6f49:246d with SMTP id
+ ffacd0b85a97d-4d1e9a2b020mr11313772f8f.24.1796579742174; 
+ Sun, 06 Dec 2026 09:55:42 -0800 (PST)
+Received: from hessra (dial-189137.pool.broadband44.net. [212.46.189.137])
+ by smtp.gmail.com with ESMTPSA id
+ ffacd0b85a97d-4d172e41e06sm18447698f8f.24.2026.12.06.09.55.41
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sun, 06 Dec 2026 09:55:41 -0800 (PST)
+From: Helmut Eller <eller.helmut@gmail.com>
+To: Gerd =?utf-8?Q?M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+ Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+Subject: Re: feature/igc3 status
+In-Reply-To: <m2zeuioj2v.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2qzg24crn.fsf@gmail.com>
+ <m2se0ha82c.fsf@gmail.com> <m2jylt9ibo.fsf@gmail.com>
+ <87ld68spri.fsf@gmail.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com>
+Date: Sun, 06 Dec 2026 18:55:40 +0100
+Message-ID: <87h5gqmgyr.fsf@gmail.com>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=2a00:1450:4864:20::42e;
+ envelope-from=eller.helmut@gmail.com; helo=mail-wr1-x42e.google.com
+X-Spam_score_int: -10
+X-Spam_score: -1.1
+X-Spam_bar: -
+X-Spam_report: (-1.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FORGED_GMAIL_RCVD=1,
+ FREEMAIL_FROM=0.001, RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=no autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 06 Dec 2026 17:55:46 -0000
+
+On Sun, Dec 06 2026, Gerd M=C3=B6llmann wrote:
+
+[...]
+>> Next I will try to create a separate pool with 16-byte alignment to see
+>> how that goes.
+>
+> Thanks, and wow, alignment! That explains it _perfectly_. Maybe, I mean
+> this sounds like a lot of work, don't #if, or only for Win64? Unless
+> it's interesting ;-)?
+
+Mostly wanted to see if it works.  Looks good so far.
+
+Helmut
+
+
+
+From MAILER-DAEMON Sun Dec 06 12:57:21 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaGUD-0000Wv-90
+	for mharc-emacs-devel@gnu.org; Sun, 06 Dec 2026 12:57:21 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eller.helmut@gmail.com>)
+ id 1xaGUB-0000WT-BO
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 12:57:19 -0500
+Received: from mail-wm1-x332.google.com ([2a00:1450:4864:20::332])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <eller.helmut@gmail.com>)
+ id 1xaGU9-0004bP-Ud
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 12:57:19 -0500
+Received: by mail-wm1-x332.google.com with SMTP id
+ 5b1f17b1804b1-4bb9d8e8e90so26757125e9.3
+ for <emacs-devel@gnu.org>; Sun, 06 Dec 2026 09:57:17 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1796579836; x=1797184636; darn=gnu.org;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:from:to
+ :cc:subject:date:message-id:reply-to:content-type;
+ bh=PGXt40/XYXGVDRUB6LKWXtI7EVCMgBx5O+k3r0LgnZo=;
+ b=GblnNkL5DvcyhdSFGvwTqqAfoqwwpU1qclc+WKr0XLq8uAQUIz3VC7ADNaHc8bWnSD
+ SuOaLKwqrgEpuDtqkK3ChkC54JKKQqu0C4m31dMk9LR1sMwr2FdKGiL5bHAbprQ/kNgQ
+ /9Ivs8F6dnCPhX7Oi9gPc9lsai+mC68qtywoegVE8QvrBGkty5Lpd/eQu5hGti7sCq0e
+ eGWH7GEHtE60LRWU5kkPjN4xF7Ww9uKHsjx83KXz/c1Yyy4KsPXGhxFkcxsSAPQ+ZD74
+ GcbgPTviMuNhoqMGexgMIJIa/9iCZd/6AmrT/0rwtHkY78FdsQtLHc4wAp5jBR0uEqxy
+ Xrgg==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1796579836; x=1797184636;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:x-gm-gg
+ :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+ :content-type;
+ bh=PGXt40/XYXGVDRUB6LKWXtI7EVCMgBx5O+k3r0LgnZo=;
+ b=r65oCeNXdqRcIiPsNEbwlOac55Jd/rcP7oz87X5ETkujn2vYOjyzqasPHdcKkC+4J2
+ mTuACjkVEhRNCUGrQuZgoPeXYhssP9WsvgHjy97LO27T3b8kN6RwHEpp4HP80tzVwBMQ
+ wruOWpaB+mb4elzB70/iizc/WQqwx7l+tSoVTuMd4vhyRcxl5y2LVxV/lmdC+yFK28tY
+ Te/YIXUaPqXmqWaV5XvbNnF+YeraK6c2xCdoG6UCsCIjgYxRpc064rHzXUdt3E5ucFJS
+ R2uxJHDoWlbdhnhXzaGNRCqKe2pdGacZSlMl8e0C/vw9BKdUSk5l4oKNqRpZkrQ3fcqe
+ L7Zw==
+X-Forwarded-Encrypted: i=1;
+ AL+hErGw7TG1ySz7TuvxNtmztKqDyEvhTLKsddzfd4bp9cxWOQ5w3wV00q2j/M8mGs6WqPlhcIlUCXO6lO6XWg==@gnu.org
+X-Gm-Message-State: APuU4Z/HRdB41YcpdwwlhCtuqLwyGxozdIa4bk75GnsYSQnNNfXY4r0W
+ Tc0ofs/s4E07jDrEeilBVeplo8Ow63HT8zq/KDn19FFpgHY/ex+6PGWx3Bzz2g==
+X-Gm-Gg: AZFdTZcADWbpoGSnfpIT3DEvRwLltlp67N2oqA5L1USS7BBbxgzBWtfclc3/idQ4LD+
+ VGtVttDORVUwv/pGS0OFtAjgWKGWrl/YS7XpNu2yPSJARdIpRhH1DSLl7fzgoqLCkGWq0Q3TAWV
+ meQWNXP2uBfS3yq7wsgIbo1mHe3o0HNXar/lpM7y8PVhgGVThotyoQ7WGnsvyyqOJpWlTuahNI5
+ 2JyopIv2TW2XQ3V5qWtx4bE8gha+4yrLCNqz4dk3ANawxJ2cIdfqS3o/3LyVo7uJ+jdqt/226IO
+ BzGjETif1CdgwWuFJQeYR9iC3tOqS9FodYbMS0zwFOZ4DlFMgFrnb90mGVUxhT+Og8Jr3pjGWS7
+ vZlyedW6jNWZ/5vxMpI6jhBsky6qgPx0dAedOl847exwPzrSxrcue7bEFhEIaoch0k0T2sxzdd5
+ I3D6EnZrB69PBcVewHQ/hLiqDkziZNsOBB42UGVztK3pG0DfVNLAY0TB/fOLttW48VMbbbtQ3tX
+ tM3IZign6FBe5TBxX12e9LXMeX5aYVrl6xZZ4HYADqe1drT8HlzSu7fEhL6kbOn9cVn57JEv4lB
+ uVw4BTryn0ZAyf9Gdo3JETMhzFx7pz7GaVH/LVMRfVl49icXmIQN44gsPZu3w6fFLQGU0PDArbR
+ JAPQyzA==
+X-Received: by 2002:a05:600c:4692:b0:4bb:a5e1:7257 with SMTP id
+ 5b1f17b1804b1-4bbeb8d0d50mr155224535e9.33.1796579836347; 
+ Sun, 06 Dec 2026 09:57:16 -0800 (PST)
+Received: from hessra (dial-189137.pool.broadband44.net. [212.46.189.137])
+ by smtp.gmail.com with ESMTPSA id
+ ffacd0b85a97d-4d17426825csm17493511f8f.46.2026.12.06.09.57.14
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sun, 06 Dec 2026 09:57:15 -0800 (PST)
+From: Helmut Eller <eller.helmut@gmail.com>
+To: Gerd =?utf-8?Q?M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+ Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+Subject: Re: Bug in igc.el roots display
+In-Reply-To: <m28q22sgg2.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <m2v756ogie.fsf_-_@gmail.com> <m2ik16sktm.fsf@gmail.com>
+ <m28q22sgg2.fsf@gmail.com>
+Date: Sun, 06 Dec 2026 18:57:14 +0100
+Message-ID: <87bj6ymgw5.fsf@gmail.com>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=2a00:1450:4864:20::332;
+ envelope-from=eller.helmut@gmail.com; helo=mail-wm1-x332.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 06 Dec 2026 17:57:20 -0000
+
+On Sun, Dec 06 2026, Gerd M=C3=B6llmann wrote:
+
+> Gerd M=C3=B6llmann <gerd.moellmann@gmail.com> writes:
+>>> Found a bug in igc.el:
+>>
+>> As usual, when there is one bug, there are two or more. What is still
+>> broken in the diff od roots, is when the two lists being diffed have
+>> different lengths, i.e. when a new kind of root has appeared, or one is
+>> no longer present. I guess one can add that when a bug report comes in.
+>
+> This is a patch that implements a real diff. Please appy on top of the
+> other patches I sent.
+
+Thanks.  Applied all three.  I may have messed up the merge of the
+second but I think the third corrects that anyway.
+
+Helmut
+
+
+From MAILER-DAEMON Sun Dec 06 13:07:27 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaGdy-0002y2-RS
+	for mharc-emacs-devel@gnu.org; Sun, 06 Dec 2026 13:07:27 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <gerd.moellmann@gmail.com>)
+ id 1xaGdx-0002xt-6R
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 13:07:25 -0500
+Received: from mail-wr1-x430.google.com ([2a00:1450:4864:20::430])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <gerd.moellmann@gmail.com>)
+ id 1xaGdv-0006gS-Ml
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 13:07:24 -0500
+Received: by mail-wr1-x430.google.com with SMTP id
+ ffacd0b85a97d-498f5fa5103so1649262f8f.2
+ for <emacs-devel@gnu.org>; Sun, 06 Dec 2026 10:07:23 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1796580442; x=1797185242; darn=gnu.org;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:from:to
+ :cc:subject:date:message-id:reply-to:content-type;
+ bh=KvqlfxTQ1l7PVAWFQreJ223ht8l7c8ANo/tOTDfA1PU=;
+ b=wBx0GEWLjRThsCpzY1PK1JZbCX0bFOFnYpGiWgtQSemYNSjS2ATlAN6WnzsvEzGQ8T
+ +mXaKnj8a4SViwPqKGka7QlD2zlMpPrQ+f5POedqdN4h+Jp3koi9lWSyS+EpXxNJEpza
+ GYVCWXrbz1ERkTbjKQtG9sVxosJwXQmLixOfTOx7gCO2KCh6IOimu6ojDKUv2Y2kSQmB
+ i7zKZnEQWzfng7+859q7VewlYkWEXTcq2aho40cRtFVQTVSgJPxCQIvoBOM/pQ2kvrFh
+ CeHnoj4+BQgOxhgA5aPIfRGNA27HSoxsOEMu85hA2BJjAoN4YBkYYkIiDs8xW0blYo7j
+ KriA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1796580442; x=1797185242;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:x-gm-gg
+ :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+ :content-type;
+ bh=KvqlfxTQ1l7PVAWFQreJ223ht8l7c8ANo/tOTDfA1PU=;
+ b=SJsnGZPdyIWScMoUHH18HKy8wYe3gLcX9CNOacAwikgoVeGPqFP1Uc1uhUpNcO+9s7
+ k3ucAe7JgAH1Omp/zfQV4XgGuTtRqppGAeiBOXsvjiDA/SzLCGKY+Le+vWx96kpuGXjE
+ OZU68Bztmj5uZgF9MAcYeAIkOaBUO+Y+QlCOeOMxcwX2sXcfdAtaFhTxhkK/Y6h/Q+ZT
+ 5WXTQ1lHshGXyDuWN5abN3RD6f6sOh1V6IrmyH7E0JA5cH4kG3wAAYMq4k8otH/MbE/Z
+ i7ktndUU+yxHY5b36BHTg8JegAIY5UXHcpQF5XFy1Q86SP3x79YOuXERV1NmoNp0huxU
+ I0hg==
+X-Forwarded-Encrypted: i=1;
+ AL+hErGIqLPb/AriK2m+F1q3PNi/MCvVRQSMScJpqCoy1qIkGIah2xxXUzxfYx/xC6PWaw7XF2chboU3+W9ksQ==@gnu.org
+X-Gm-Message-State: APuU4Z9jLBlyKR8rpXqWf7/Viza3ydYMnRaZq5R4y5QFXi++mpnycicB
+ 5ZcUEuDxu1e8wucZhTfsVILVqifXSaotVCa3FK0YRxOJqPKaGA9cl9dRPcN9JAll
+X-Gm-Gg: AZFdTZdPbDDdQBg92VOFQruKQD/HcHT1NSAoCNSaNM6vI6U2CeMN/S//Dr5Som7m3EZ
+ DubXPLh6m3HKS+drIWtap3lKpDM+cObqTtozIJnNicB1vXQL+ic4Vix7FF54GOMuYn4KoLBC5sV
+ LCn3jdwQy6afQw4d96oJW7ZvnZrBkjwoK6Oj0kQ89+2oR6dKxT8esReSpqeyyA+PyVZ6pqidhm3
+ n4hTnDoLBjpOzhOAt5Io4tsl6jHL9cUTAmEzhC7nlqZmTYKAYQVhWUqhEnSCk1obwo7RFKWgvEI
+ 4vDymU85o1BO/llvY5i3BXx4IFhR40A2zouecRKjsQUEGsMZIHNAz+Bp0XYryekuTtSfhi4CnAh
+ w43oUBGs4eFaxUaeVZ1s2+yOlphs2kQe8ofT3fU/1KfE49R/Y8K8v7FPPRlFNWjQR10DYkj94ZJ
+ huNVDKdMSWb5XAsuCG2cLqZpSKb/kIizd2Sza8o9i1AkfrBoq4jDZ+zyIkcSYWTkvnsLbIO5CiS
+ XtOYvRmtXGrbrgtr/ofz+jy33y3ZPjTFt8be5NSCW/6iUKQ+mxkzM1ETFNMOXDd4w9ysQXZ67t2
+ Oe1HjE75uBOdQrngYgXcACDOIZd9ODnjvC1yzDRpeZ4bXD5kc4EAAAkNckQPctPCc8N5wMy6Mfs
+ cFnM1a2gTvbNudmOAPx6TlvRGBCBmGQ5N0r5sdbTgLM2emuClr8C23Ya4vw==
+X-Received: by 2002:a05:600c:354f:b0:4ab:e27d:e241 with SMTP id
+ 5b1f17b1804b1-4bbeb8dc31cmr172277655e9.15.1796580441791; 
+ Sun, 06 Dec 2026 10:07:21 -0800 (PST)
+Received: from pro4 (p200300e0b7102900b80ce58347f00ac3.dip0.t-ipconnect.de.
+ [2003:e0:b710:2900:b80c:e583:47f0:ac3])
+ by smtp.gmail.com with ESMTPSA id
+ 5b1f17b1804b1-4bbf17eefe6sm131184865e9.5.2026.12.06.10.07.20
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sun, 06 Dec 2026 10:07:21 -0800 (PST)
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+To: Helmut Eller <eller.helmut@gmail.com>
+Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+ Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+Subject: Re: Bug in igc.el roots display
+In-Reply-To: <87bj6ymgw5.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2fqwg9pby.fsf@gmail.com>
+ <m2v75c81d3.fsf@gmail.com> <87a4mnsua8.fsf@gmail.com>
+ <m2v75b3jgk.fsf@gmail.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <m2v756ogie.fsf_-_@gmail.com>
+ <m2ik16sktm.fsf@gmail.com> <m28q22sgg2.fsf@gmail.com>
+ <87bj6ymgw5.fsf@gmail.com>
+Date: Sun, 06 Dec 2026 19:07:20 +0100
+Message-ID: <m24icqs2p3.fsf@gmail.com>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=2a00:1450:4864:20::430;
+ envelope-from=gerd.moellmann@gmail.com; helo=mail-wr1-x430.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 06 Dec 2026 18:07:25 -0000
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sun, Dec 06 2026, Gerd M=C3=B6llmann wrote:
+>
+>> Gerd M=C3=B6llmann <gerd.moellmann@gmail.com> writes:
+>>>> Found a bug in igc.el:
+>>>
+>>> As usual, when there is one bug, there are two or more. What is still
+>>> broken in the diff od roots, is when the two lists being diffed have
+>>> different lengths, i.e. when a new kind of root has appeared, or one is
+>>> no longer present. I guess one can add that when a bug report comes in.
+>>
+>> This is a patch that implements a real diff. Please appy on top of the
+>> other patches I sent.
+>
+> Thanks.  Applied all three.  I may have messed up the merge of the
+> second but I think the third corrects that anyway.
+
+Thanks, and yeah, the 3rd one replaced the whole function with something
+new. I found it too embarassing ;-).
+
+
+From MAILER-DAEMON Sun Dec 06 13:13:00 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaGjD-00043U-Ov
+	for mharc-emacs-devel@gnu.org; Sun, 06 Dec 2026 13:12:54 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <gerd.moellmann@gmail.com>)
+ id 1xaGj7-000436-Tp
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 13:12:47 -0500
+Received: from mail-wm1-x330.google.com ([2a00:1450:4864:20::330])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <gerd.moellmann@gmail.com>)
+ id 1xaGj4-000513-Ib
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 13:12:45 -0500
+Received: by mail-wm1-x330.google.com with SMTP id
+ 5b1f17b1804b1-4bb64ef5a14so23216195e9.1
+ for <emacs-devel@gnu.org>; Sun, 06 Dec 2026 10:12:42 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1796580761; x=1797185561; darn=gnu.org;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:from:to
+ :cc:subject:date:message-id:reply-to:content-type;
+ bh=Cg8+pFWiZ69EvswwMn1i41oFkGgHq46TJO8AvFFkqW8=;
+ b=X53/QWPGOl0JFkRm4R90r5ye730b50l8tEbqRDI5Pc++GDt8eLO4J3BPxw13QBZIcl
+ lJ7g8kcAfm8X9DTPvk6tLh6Hm4guxA4YggT/1BupLc/vXt1nqwj3aIjov/nyvtu/v39G
+ Vk3yxsmW7tDo4ulfkUNzBAPbKI0QmruGAR1DcQuFS9z2wyJaupsUv12rNdmmCNVsuPrH
+ zc0FNz2FXpxi4uMBLLypg2KJR/f1yZPBEX3jwvtRVBTIh/MpMV6p1LuuEuGa6eQZPt35
+ XvWzhRG3cANL8Xsr6uWmykRRwH1KaWNuygo2rtlJVJaqw62RNXNwKluNmV0JRVOKNntP
+ PzgQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1796580761; x=1797185561;
+ h=content-transfer-encoding:content-type:mime-version:user-agent
+ :message-id:date:references:in-reply-to:subject:cc:to:from:x-gm-gg
+ :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+ :content-type;
+ bh=Cg8+pFWiZ69EvswwMn1i41oFkGgHq46TJO8AvFFkqW8=;
+ b=sfp/v+g1Kozj1XCR+VPmDGQLpLGZ+/qxMpXQT/kpTxkbNoBwkmQcClIuDCGQRaJx2N
+ WecStg5fwxzM97fXd8/so3EmxTfIz3wrlour484btHCMItyDBiBccXvESYznyi/Bu7Iw
+ 3oP7i6upotNqHg+pwlgQ39crXXKwNLmsntE+2kFMMdNQLX/RmfkcYIPn/rMcK28uST/G
+ a3OZzaHqvD9h3CoJwggx64eYAdNHsMgTElnUnsoIvJMzxUFJ+U2AwRJQ4xfGr4KX6R3+
+ HQEAL3TQWZ4TNhz5YPqqtouLOiEkvMu1jtQMcgiN2warMsCkXMA2ji5bMxKFUtr0NJ+/
+ L3Xg==
+X-Forwarded-Encrypted: i=1;
+ AL+hErHF73GuIWV02r8laICz/4Wv2rmIaxJdRqgCDvxyGpQMCOPkngINwSY4FeBxY1H1UB+qznIWQcImHNAgFg==@gnu.org
+X-Gm-Message-State: APuU4Z+4eKH8lVr8bPEn3s1zIqPHqeRBhABIaDx2GcJjAWTh7ZOvVYHA
+ +OxjgARuwxS8L+QzBAKQKnwRA8tAGnP54sZnBIy5gTOp3fP+5aJOHNqUunReT9F4
+X-Gm-Gg: AZFdTZe+7W2tBc8vRbrZloAsW/sc2N4l+suwNrNK1Vs6RD6L5yGfltRGVhASIkfsLdX
+ eYFdQPGpD/4jlXDuVKexiguxN5ODPA/jW81mPdvdJV1adzzSaMVeTdEJl3VxuqT+qtPfOE8W26J
+ Q5VdFfIgksHhw+W1H9gN7mhouOYslBELpernlXcVISqfeEEyxLkpRjmTYYRGkibpXDSo378sX7E
+ Xwk8MPAkXmSbxJ/D+IXxBnuTl3FlXqB1l0gzNO6fC5M5/KB/9V8k5NDmlsK7V1zApMMPbHa6MdX
+ ETLCCeWhtv1lTd0u+aUzMSZgpv9KRp5zKBvWOGj6FMwF3KNMiD5fwGMA+toqgT+7WiuNP6VHMOO
+ gr7IxRcbXv8hm7zS3y4ZALooEaR6W+WDJYWNrDF5DdhBHa0KaHLF1En5LFl9T1RhD+0Yi8ZorlY
+ 7sDid1vaQ6LnWXnvqsch/h7s7oYrv69GZPf1ZF7R4ynIfQEypMjeduUCL1JEpPLeYWLnSSlsMwR
+ IDwXO4hU6eQQHLWfc47W1ng0KVLat/E4/b4/AyseJnW8SY12p12WD1B4vntXqwKBi2GOqqL2o6x
+ 1KQLuK1QBClpuVkKx8FnMoib9Dmll+t0AI0NcJXXRXydA0EExi0JvPOfNaklsP1Lqortrr97cb2
+ ZfDLcxv5qHS+X+IPMhhbyaRahuJxiQnIuQTvUz3OJAF/4ZTMEybYw4bC5
+X-Received: by 2002:a05:600c:a106:b0:4bb:e92c:f0eb with SMTP id
+ 5b1f17b1804b1-4bbeb8cfb4bmr127060915e9.17.1796580760931; 
+ Sun, 06 Dec 2026 10:12:40 -0800 (PST)
+Received: from pro4 (p200300e0b7102900b80ce58347f00ac3.dip0.t-ipconnect.de.
+ [2003:e0:b710:2900:b80c:e583:47f0:ac3])
+ by smtp.gmail.com with ESMTPSA id
+ 5b1f17b1804b1-4bbe00792besm313762405e9.4.2026.12.06.10.12.39
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sun, 06 Dec 2026 10:12:40 -0800 (PST)
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+To: Helmut Eller <eller.helmut@gmail.com>
+Cc: Sean Whitton <spwhitton@spwhitton.name>,  Eli Zaretskii <eliz@gnu.org>,
+ Pip Cet <pipcet@protonmail.com>,  emacs-devel@gnu.org
+Subject: Re: feature/igc3 status
+In-Reply-To: <87h5gqmgyr.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2se0ha82c.fsf@gmail.com>
+ <m2jylt9ibo.fsf@gmail.com> <87ld68spri.fsf@gmail.com>
+ <m2fqwg9pby.fsf@gmail.com> <m2v75c81d3.fsf@gmail.com>
+ <87a4mnsua8.fsf@gmail.com> <m2v75b3jgk.fsf@gmail.com>
+ <m27bhqv6vb.fsf@gmail.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com>
+Date: Sun, 06 Dec 2026 19:12:38 +0100
+Message-ID: <m2wlpmqnvt.fsf@gmail.com>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=2a00:1450:4864:20::330;
+ envelope-from=gerd.moellmann@gmail.com; helo=mail-wm1-x330.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 06 Dec 2026 18:12:47 -0000
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sun, Dec 06 2026, Gerd M=C3=B6llmann wrote:
+>
+> [...]
+>>> Next I will try to create a separate pool with 16-byte alignment to see
+>>> how that goes.
+>>
+>> Thanks, and wow, alignment! That explains it _perfectly_. Maybe, I mean
+>> this sounds like a lot of work, don't #if, or only for Win64? Unless
+>> it's interesting ;-)?
+>
+> Mostly wanted to see if it works.  Looks good so far.
+
+=F0=9F=91=8D
+
+I wasn't able to reproduce the 700 handler roots so far, whatever I do.
+I guess I give up and just consider it fixed by something somehow.
+
+
+From MAILER-DAEMON Sun Dec 06 13:39:07 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaH8d-0007XA-Pe
+	for mharc-emacs-devel@gnu.org; Sun, 06 Dec 2026 13:39:07 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rudalics@gmx.at>) id 1xaH8W-0007Ws-U8
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 13:39:01 -0500
+Received: from mout.gmx.net ([212.227.15.19])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rudalics@gmx.at>) id 1xaH8U-0000HS-9u
+ for emacs-devel@gnu.org; Sun, 06 Dec 2026 13:38:59 -0500
+DKIM2-Signature: i=1; m=1; t=1796582335; mf=PHJ1ZGFsaWNzQGdteC5hdD4=;
+ rt=PGVtYWNzLWRldmVsQGdudS5vcmc+; d=gmx.at;
+ s=s31663417:rsa-sha256:enUyIsEpPRWqczVx+sihr+HQI2n5
+ u2op5M/UEvw8cVPM/AHaNjstYChd2boRILdEYGaNUPTuAC1RrhMdoE7OxGo3y5m9HEmFXS0w8uS
+ 2NZrW/ul6p5hFOOLKthfdYzZpCFHNUnkusNsHzzzPlioS5Jb78GsP+qyXj1gkYcPhY8hsj5FBl7
+ VbZaHT1Rrs525MEnEFy/n8mctLBSU0osTs7XnAfeSP1YUgP9GqRseccQjauTgRxCuGXzXS6TNZ2
+ cl0k39ifT5EpvwiAMVAFOAbvK6akKp7yUtpYm0sDRqtZw5DWig/bVf7lDi4TWmOIs2HtyhT6ISV
+ WfV5opwyiosQgw==;
+Message-Instance: m=1; h=sha256: ZdblSNZaIdiM3nR8QmOzbe1M3WSIBDNeA4GV/p3Kgco=:
+ yMNsY3uTkZCNYlyEB9tvrGto1p+ccg2BD2Mh8KxxbgA=, sha512:
+ gJn7Jc+bNrqUus0nttIhFP4zHKhKY7xYWL9cDU3I0tXM4qcTWiMTwDRY49zH6W5tOt+YXrkKrxtbkQQ3utVuGg==:
+ qBfPKjk5WKWtKAaaL1OpTLyg70Hx/nWyuM3Oh2mppghXLVS/dVhAEfM0wxZjQlYP+MLcXm0utPdGzG0XjmLnYQ==;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=gmx.at;
+ s=s31663417; t=1796582324; x=1797187124; i=rudalics@gmx.at;
+ bh=PkN4Eo4gqpKSKvpm1IQcskIry5Z/vwHG6WryiSn+csc=;
+ h=X-UI-Sender-Class:Message-ID:Date:MIME-Version:Subject:To:Cc:
+ References:From:In-Reply-To:Content-Type:
+ Content-Transfer-Encoding:cc:content-transfer-encoding:
+ content-type:date:from:message-id:mime-version:reply-to:subject:
+ to;
+ b=gbZ6I+GrvLr4oFYz0tLhNbuwRruK851KYl1YlnM5aWx/XZSqPq4TcH9/9g+CO334
+ yDKbfGaknxqB7b8San15Owh0pUSGMAOv5TC5D1KgeHwwbm3wkmM2ydSAJRRCUaTf7
+ 5ImPYYU60Z1qZBVpFJb3WHaXbfcCyQPvGO7T0A4JQT/iTFSWnl2j7oXwDjGzNN/Dg
+ QChp+RThbnyKvy49m+SY4f+N/aBiaNAUCl/i9eq6ksyq9JEzRcZUXaDZFoz6L/SJC
+ hdWUSq1jBneFUraz2NDW8oQ2zwwbF8m+IDwfv/Aj9IybmJGQXhNilzf+Rvd+dTAbq
+ jLlinQqWfP9dN4wsaQ==
+X-UI-Sender-Class: 724b4f7f-cbec-4199-ad4e-598c01a50d3a
+Received: from client.hidden.invalid by mail.gmx.net (mrgmx005
+ [212.227.17.190]) with ESMTPSA (Nemesis) id 1MUXtS-1y0hy00u6C-00LGmF; Sun, 06
+ Dec 2026 19:38:44 +0100
+Message-ID: <e8c28797-9594-44cf-94f9-57789b3922fc@gmx.at>
+Date: Sun, 6 Dec 2026 19:38:43 +0100
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: Possible to Implement a Frame Widget?
+To: zhaodaniu <zhaodaniu1@gmail.com>, Eli Zaretskii <eliz@gnu.org>
+Cc: emacs-devel@gnu.org
+References: <86zeukut1n.fsf@gmail.com> <86bj6zgb19.fsf@gnu.org>
+ <86mrqjlosc.fsf@gmail.com> <86y0a3em0f.fsf@gnu.org>
+ <867bhm7hit.fsf@gmail.com>
+Content-Language: en-US
+From: martin rudalics <rudalics@gmx.at>
+In-Reply-To: <867bhm7hit.fsf@gmail.com>
+Content-Type: text/plain; charset=UTF-8; format=flowed
+Content-Transfer-Encoding: 7bit
+X-Provags-ID: V03:K1:tayU5WZwm10RuboB7iUVzj4yHhhSEf0IKiHLyKwGSfp+0CALFFA
+ Pj7q/Ce2irUhX7KUKGrg+TJ0TpXHNBkhiBebC3wL6SpEp4ObPYOlFgEloAm+9qBI+q3Irhz
+ qm5yq33P8+tsWDVOr0h5Etw1m5AXGaYBPg1ELfDbCLhifL2D//0CrcSWS8x2WBQlsI9ZmkU
+ Y0etMvhY+vtGkroDHfQ2w==
+UI-OutboundReport: notjunk:1;M01:P0:nfJv3xHSZ4o=;yZogFmS7YTu7+KmonyaYJO77yE/
+ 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
+ d0Gto7wxs3yJxTNVVBdI+w/egUlAwA=
+Received-SPF: pass client-ip=212.227.15.19; envelope-from=rudalics@gmx.at;
+ helo=mout.gmx.net
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_MSPIKE_H4=-0.01, RCVD_IN_MSPIKE_WL=-0.01, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=unavailable autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 06 Dec 2026 18:39:04 -0000
+
+ > When I was browsing online before, I found that someone had stuffed a
+ > browser into a window created by a frame, setting the frame's window
+ > size to match the buffer's size so as to overlay the buffer display.
+
+Can you tell us how "browser", "window", "frame" and "buffer" are
+related in what you've found here?
+
+In principle, it is possible to "embed" a child frame in an Emacs window
+just like an image.  The greatest problem is that Emacs cannot crop a
+child frame at window edges.  If the child frame is too large, it may
+cover everything on the parent frame but the frame's decorations and
+(usually) the menu bar.
+
+martin
+
+
+From MAILER-DAEMON Mon Dec 07 00:49:27 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaRbK-000273-SZ
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 00:49:26 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>) id 1xaRbJ-00026k-HO
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 00:49:25 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>)
+ id 1xaRbJ-0005Nd-3R; Mon, 07 Dec 2026 00:49:25 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=Date:References:Subject:In-Reply-To:To:From:
+ mime-version; bh=8WRmfEju4+vgQZnK71Zmau/k0SXO8CI1eOIE7ivKKMI=; b=P5UvbU9PR9WD
+ KqEo1lCDzRFiGzWyj9u8vqIynLryUdWjTJt5QHNQyNMAZaXmiKXGmEda2dqFzPEaIzb5CJTpR3xDa
+ il84mfiHZ357OCbJex71eeiUnvAsAmewY8yRgTS8hzB7eO9ks4208fzy9gnlJy3eWMTcdTMiLWvqD
+ nVmdfUOB+F47qK2P75M4Rb5WxNS2uD6zG1cUXdT1QdWgzzbNeks3TfSl3EHBfXUj0rDUm73fFk/c9
+ /2BdEWr9eAAanOqAod3V0Gb+C9TT0a4CXUdun5tNZBn08aTJiDPglfuc7UK4QvIGkR+/7D8Cs/wAr
+ bG4sFeS+xIT1YK029hI9Mw==;
+Received: from rms by fencepost.gnu.org with local (Exim 4.93)
+ (envelope-from <rms@gnu.org>)
+ id 1xaRbH-004W0U-HV; Mon, 07 Dec 2026 00:49:23 -0500
+Content-Type: text/plain; charset=Utf-8
+From: Richard Stallman <rms@gnu.org>
+To: Jean Louis <bugs@gnu.support>
+Cc: arne_bab@web.de, eliz@gnu.org, joel.reicher@gmail.com,
+ philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+In-Reply-To: <6d78a828f238c49811b5c278b7b90b63@gnu.support> (message from Jean
+ Louis on Thu, 03 Dec 2026 12:23:17 +0300)
+Subject: Re: ELPA submission: vibe-spell
+Reply-To: rms@gnu.org
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net> <874idjxa4a.fsf@web.de>
+ <E1xTTS1-004ofn-3n@fencepost.gnu.org> <86se0xs7rp.fsf@gmail.com>
+ <86ld6pl0kh.fsf@gnu.org> <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+ <6d78a828f238c49811b5c278b7b90b63@gnu.support>
+Message-Id: <E1xaRbH-004W0U-HV@fencepost.gnu.org>
+Date: Mon, 07 Dec 2026 00:49:23 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 05:49:25 -0000
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > You are right, that model and many others are not free. Though running 
+  > it locally and using SaaSS is big difference, as running the model 
+  > locally gives to user freedom more than using the SaaSS.
+
+I agree that running a nonfree model (if the code is free) locally
+should be less dangerous than running the same stuff as SaaSS.  But it still
+tramples the user's freedom.  We can't recommend it.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+
+
+
+From MAILER-DAEMON Mon Dec 07 00:54:14 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaRfy-0003xt-5J
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 00:54:14 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>) id 1xaRfw-0003xa-7I
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 00:54:12 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>)
+ id 1xaRfv-0005k1-OV; Mon, 07 Dec 2026 00:54:11 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=Date:References:Subject:In-Reply-To:To:From:
+ mime-version; bh=hu8MZ8SL7oYe2vBcoHp+ObTZKQlAt/Vo7oPKn8U6hoA=; b=WP1J9YxNRa7M
+ OhlLrPHMf8eHucORFLmJ7H3+Lt/zffhkLtsN29obB5TU+cIyQelrXiHR7/5QcW9GzAdKsmQftFpy8
+ QtbX/RM1mIRPFgTCxvPhUlemUk8PDkSdGLpLitX2VmvjrQXVM50KPKBU3XFlweE5qX6C7U8BN0fpm
+ 9lBr3AFTP1Ev/G5gwZHemBT262ZWZwA7MBKPbXTByqAmcdtat+XAyVS0PZ0fiL4cH+gnwi5hlMcNl
+ OvCiE5MWXt60N4CWF/4SALETS4tJjAoGCCBJnt/AIECxCAa0egZUNkOpNFtHroJxfXxP31AMzHxu9
+ Tk2w5uvOhjjn0k9RPigPmg==;
+Received: from rms by fencepost.gnu.org with local (Exim 4.93)
+ (envelope-from <rms@gnu.org>)
+ id 1xaRfv-004bnL-HU; Mon, 07 Dec 2026 00:54:11 -0500
+Content-Type: text/plain; charset=Utf-8
+From: Richard Stallman <rms@gnu.org>
+To: "Dr. Arne Babenhauserheide" <arne_bab@web.de>
+Cc: philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+In-Reply-To: <87cxs4fld7.fsf@web.de> (arne_bab@web.de)
+Subject: Re: ELPA submission: vibe-spell
+Reply-To: rms@gnu.org
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <877bicimx4.fsf@posteo.net> <87cxs4fld7.fsf@web.de>
+Message-Id: <E1xaRfv-004bnL-HU@fencepost.gnu.org>
+Date: Mon, 07 Dec 2026 00:54:11 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 05:54:12 -0000
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > See GPL 3.0 point 1: https://www.gnu.org/licenses/gpl-3.0
+  > »The “source code” for a work means the preferred form of the work for
+  > making modifications to it.«
+
+  > That’s why what matters is not just what’s possible, but what’s intended.
+
+That's right.  I see two possible plans we could intend to follow.
+
+1. Develop the Elisp program independently of nuspell (or hunspell).
+So the former would have no relationship to the latter any longer.
+
+2. Treat the Elisp program as a derivative of nuspell, so that changes
+in nuspell should be translated into Elisp.
+
+That leads to a choice between two specific plans:
+
+2a. A human programmer does the translation.  There is no moral issue
+with doing that, if people actually do it.
+
+2b. Use an LLM to do the translation.  If the LLM is free/libre and
+not SaaSS, the plan is morally acceptable provided it is feasible.
+
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+
+
+
+From MAILER-DAEMON Mon Dec 07 00:54:15 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaRfz-0003yE-Ag
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 00:54:15 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>) id 1xaRfx-0003xj-JN
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 00:54:13 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>)
+ id 1xaRfx-0005kC-78; Mon, 07 Dec 2026 00:54:13 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=Date:References:Subject:In-Reply-To:To:From:
+ mime-version; bh=bfKyYv+mi5Nn5WX/KS5AVhWGLWruKftLoim3HgfH8Pw=; b=oF8uUSw0j3Q+
+ 8K4SCxWJArr9KEdhUN8akOnrKeFl6m8/VS74KzPF5fv5GP61AH9WcwkhrnGE+ohO6LQRpw3BNb5Tq
+ ycY5Q78UXLz8n0PyueYczuGNdhxxhVe2c5SGpU1gDUqQWJLRIpGFDy5vYvBWkPE0Wa1v0aWPZaq3/
+ 2yVBuiSjAx3ezQRbrqhPvpvCQ1R7sqy/+R53F3jbXbsF0S5ryeNlNyAKmOxoFyiE/qpHpPB3TyVxV
+ I/VTOJocz7Iy9XTE+vce6U0LntIMpsDQp/wyT/ECLaYnBEEr7waGEb5NBfw5yg5N3tsqAZvKusInt
+ kURBZXbOwrqEEH5LvEDEcQ==;
+Received: from rms by fencepost.gnu.org with local (Exim 4.93)
+ (envelope-from <rms@gnu.org>)
+ id 1xaRfw-004bnn-IO; Mon, 07 Dec 2026 00:54:12 -0500
+Content-Type: text/plain; charset=Utf-8
+From: Richard Stallman <rms@gnu.org>
+To: Arash Esbati <arash@gnu.org>
+Cc: eliz@gnu.org, shipmints@gmail.com, paaguti@gmail.com,
+ arstoffel@gmail.com, emacs-devel@gnu.org
+In-Reply-To: <m2ecckz8dt.fsf@macmutant.fritz.box> (message from Arash Esbati
+ on Tue, 17 Nov 2026 00:03:42 +0100)
+Subject: Re: Alternatives without running a library's source code through an
+ LLM
+Reply-To: rms@gnu.org
+References: <8b8a0779-aea1-4aae-99b4-89cdf644be14@gmail.com>
+ <87a4netbjj.fsf@gmail.com> <E1xSZ7i-001OSM-OX@fencepost.gnu.org>
+ <85f04d1a-67e8-4f94-bcdd-7fd413b956ce@gmail.com>
+ <CAN+1HbrVJ6JmE0ZLA5-GwQzVqmK-sAaz8zq45K=8mbchQxfQfg@mail.gmail.com>
+ <86zevaowpm.fsf@gnu.org> <m2ecckz8dt.fsf@macmutant.fritz.box>
+Message-Id: <E1xaRfw-004bnn-IO@fencepost.gnu.org>
+Date: Mon, 07 Dec 2026 00:54:12 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 05:54:13 -0000
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > Apologies if my comment is off, but in that case, maybe this item should
+  > be removed from TODO?
+
+  > --8<---------------cut here---------------start------------->8---
+  > ** FFI (foreign function interface)
+  > See e.g. https://lists.gnu.org/r/emacs-devel/2013-10/msg00246.html
+
+  > One way of doing this is to start with fx's dynamic loading, and use it
+  > to implement things like auto-loaded buffer parsers and database
+  > access in cases which need more than Lisp.
+  > --8<---------------cut here---------------end--------------->8---
+
+I removed it -- thanks.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+
+
+
+From MAILER-DAEMON Mon Dec 07 00:54:26 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaRgA-0004MD-4R
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 00:54:26 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>) id 1xaRg8-0004E9-6W
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 00:54:24 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>)
+ id 1xaRg7-0005kw-Hx; Mon, 07 Dec 2026 00:54:23 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=Date:References:Subject:In-Reply-To:To:From:
+ mime-version; bh=4oh5u3WvBl0j5Hg99Hij3avezRmig4QRv/k8x0xLb20=; b=i9x5eqbCLgn0
+ Drowrw/dy+fhaRKWfbQetpPF2fYgJCF1SJLjsu9Zo1rhAJKl3slsnSMvuSpbViP9tRWuW/sDdVODB
+ m5FgykqRBWCaG0LjpjtWWqThJVcY0ore65zV0SCkcyrcPVva++Vfnf8iYNmlPivXvnWq231QJ5IOi
+ /w6wlg/3xnU6rxBsUODaVRxi8dJukxE+p1ShNcj/cGYXtaqQIjBpdEBWRnH50hrKPhRgQ09cKWEeW
+ 8An+CwrAqg9XlMb9bMyA+1gO8vU0nhAT+QWyr2SgIm6QsbiDl4ALEUo2jymDhKz4zHdqV5iof0uss
+ UMloY8ZUsrZ7cGRQgkqQsw==;
+Received: from rms by fencepost.gnu.org with local (Exim 4.93)
+ (envelope-from <rms@gnu.org>)
+ id 1xaRg6-004brk-Ra; Mon, 07 Dec 2026 00:54:22 -0500
+Content-Type: text/plain; charset=Utf-8
+From: Richard Stallman <rms@gnu.org>
+To: Joel Reicher <joel.reicher@gmail.com>
+Cc: arne_bab@web.de, philipk@posteo.net, shipmints@gmail.com,
+ arstoffel@gmail.com, emacs-devel@gnu.org
+In-Reply-To: <86se0xs7rp.fsf@gmail.com> (message from Joel Reicher on Thu, 19
+ Nov 2026 16:35:38 +1100)
+Subject: Re: ELPA submission: vibe-spell
+Reply-To: rms@gnu.org
+References: <877bis35nn.fsf@gmail.com> <87o6c44dbz.fsf@posteo.net>
+ <877biktlyw.fsf@posteo.net> <E1xSDYt-009g2W-Bs@fencepost.gnu.org>
+ <CAN+1HbqkcVa3-BHzMdWssiBFFrN6Wpq+5vxDK0PDDP_sqbueQw@mail.gmail.com>
+ <87cxs71j7m.fsf@web.de> <87eccnxc1p.fsf@posteo.net>
+ <874idjxa4a.fsf@web.de> <E1xTTS1-004ofn-3n@fencepost.gnu.org>
+ <86se0xs7rp.fsf@gmail.com>
+Message-Id: <E1xaRg6-004brk-Ra@fencepost.gnu.org>
+Date: Mon, 07 Dec 2026 00:54:22 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 05:54:24 -0000
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > I've thought for some time this is a key point, but unfortunately 
+  > subjective. Emacs maintainers, being proficient in elisp, would 
+  > probably not feel pressure to use an LLM, assuming the initial use 
+  > produced decent code (as Philip seems to be saying is the case 
+  > with this package).
+
+  > But someone less proficient who wishes to use a package like 
+  > vibe-spell as an opportunity to contribute, and to enter the 
+  > community, on hearing that it was originally authored by an LLM 
+  > would, I believe, be inclined to ease their own entry to the 
+  > community by also using an LLM.
+
+  > I believe this constitutes "pressure", and is a danger to the 
+  > wider (potential) community, even though it is probably not a 
+  > feeling experienced by maintainers in the same position.
+
+I tend to think that IF a situation like this comes to pass,
+this _weak_ pressure won't be enough to constitute a problem.
+The experienced developers won't feel constrained by weak pressure,
+and if secondary developers do feel that, they won't be influential
+enough to lock the project in.
+
+This point doesn't affect the other issues about whether to use
+LLMs: the issue about copyrightability, the issue of whether
+we have free LLMs to use, and the issue of whether the core developers
+feel practically compelled to use LLMs for working on the program.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+
+
+
+From MAILER-DAEMON Mon Dec 07 05:36:17 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaW4v-0003e3-2d
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 05:36:17 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <spwhitton@spwhitton.name>)
+ id 1xaW4m-0003ai-Uu
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 05:36:12 -0500
+Received: from flow-b1-smtp.messagingengine.com ([202.12.124.136])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <spwhitton@spwhitton.name>)
+ id 1xaW4k-0002yk-SK
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 05:36:08 -0500
+Received: from phl-compute-05.internal (phl-compute-05.internal [10.202.2.45])
+ by mailflow.stl.internal (Postfix) with ESMTP id 37C4A1300480
+ for <emacs-devel@gnu.org>; Mon,  7 Dec 2026 05:36:05 -0500 (EST)
+Received: from phl-frontend-03 ([10.202.2.162])
+ by phl-compute-05.internal (MEProxy); Mon, 07 Dec 2026 05:36:05 -0500
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=spwhitton.name;
+ h=cc:content-type:content-type:date:date:from:from:in-reply-to
+ :in-reply-to:message-id:mime-version:references:reply-to:subject
+ :subject:to:to; s=fm3; t=1796639764; x=1796646964; bh=yk7aPAWKg2
+ rRbGblJZwdvG+VZLOpSGz9vPPpp+9Rnq0=; b=WKh5ObpC8gIobqV/H9bi3OPPrp
+ VM6YwvZ54Fv114/V8q8AN6ZBQrL7QzH5XJJ0afvJFPxSHsJuZdgC/VN4TEcQDcUV
+ O/TlLATckPSp2GPespqrdIYtljDBKQcZe/9Q7U0yupbhUsUhVOed7/hSTTBnZtXA
+ MoZ0cerRkPYQ0zTiBjUd0ibn8IFqoQFi+jYSNXAtg1A3+x9EKnn9g9s7jxWCTjyR
+ GT4d66YgWqp1HBxDtHf8opyXJ+Y4Wu2Dp//TeqKYMdiX1D4U0mYSZG5PyLW/JO/q
+ 8z4K9/Fcw8ocnXd6LoUgHAAkhIb8rsRxaw/XnLqWT3XRGc8jTJKakyh4d+dw==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=
+ messagingengine.com; h=cc:content-type:content-type:date:date
+ :feedback-id:feedback-id:from:from:in-reply-to:in-reply-to
+ :message-id:mime-version:references:reply-to:subject:subject:to
+ :to:x-me-proxy:x-me-sender:x-me-sender:x-sasl-enc; s=fm1; t=
+ 1796639764; x=1796646964; bh=yk7aPAWKg2rRbGblJZwdvG+VZLOpSGz9vPP
+ pp+9Rnq0=; b=BqDJHMHrqiesEaQhGEwSA+o8g8ygce2wM6Gy3FL9SV+UgCmc2G4
+ rdHu2ebo+Y0W4/655tGz+whgu/767+4BjjsDe1edgC2GfGwKYsa3GGWJfTUCbbL+
+ nkFF3NB3gn9zY2cSYcOfcJVeTZOqs2Ap/hXgzILpNKN+NEJcJ8Eb04n6caMbdXlu
+ kRPSLlaLOh35j0Xq1bx5wKwydion+gnA0USdOjokiX1gTTWpy7x1FMg/j/r0u04F
+ c30A63NdWf/MQkfsd2yghbwgZlOqCcE8O6M3KgTRi/HyT3hqzlin6/bHovfD3mBM
+ w9MvUgbc6IpeIvgmh7fgEu9qF062IS5siwg==
+X-DKIM2-Info: draft=ietf-dkim-dkim2-spec-09;
+ repo=github.com/dkim2wg/interop; date=2026-11-03; sw=lmtpprox;
+ action=sign d=spwhitton.name a=rsa-sha256;
+DKIM2-Signature: i=1; m=1; t=1796639764; d=spwhitton.name;
+ mf=PHNwd2hpdHRvbkBzcHdoaXR0b24ubmFtZT4=;
+ rt=PGVtYWNzLWRldmVsQGdudS5vcmc+;
+ s=fm3:rsa-sha256:LXgMIFHEtKkxWqAeK+S/N+kTZhRWFtcGwFReaWUNd90w1zR
+ tx5FXZJDT+1Azg6jSkw6y9ItCGNw/VsC994HlXps1jN7Bw8FElgjxsNx1P8IjbDH
+ 8o9DDaFtxcG9W6Pz9K0bjjeQquGPEqjkTNmfGhqrlTUZaeKcfR8oko0L7PN1ndb1
+ nejxTQs8JunIn6zdJGje/OxkyCIgAF43cy2ryCdQ1cC4KQPi42Rao323tAmK64jP
+ zICRsAjhgTxSbWAraUDJCVRaQxVJjUsWHrsP8NTa0U6FOrRu+PZHP75k97vwqEME
+ 9TSZWYtnuBUTB+7D2lhNhwCepJz+LfqjXx/UhdQ==;
+X-DKIM2-Info: draft=ietf-dkim-dkim2-spec-09;
+ repo=github.com/dkim2wg/interop; date=2026-11-03; sw=lmtpprox;
+ action=mi-m=1; hc=10;
+ hn=content-type,date,feedback-id,from,in-reply-to,message-id,
+ mime-version,references,subject,to;
+Message-Instance: m=1;
+ h=sha256:Uc/sqwM3gTqA8suShqvuLwLti1ETqg6uFVBOBVdhq6o=:WE44cW9YefuF5tOsnpRefPP8eHEt8KPg1Lu8gZRFwXE=;
+X-ME-Sender: <xms:FIwWaznjTVJqP9GsiEqJ8bKBTqVbWxA_BuvP94c1UPMKFlq5SN_k5Q>
+ <xme:FIwWa-TsrJ0XyU7PhpF05z-S3VMjSh5LfhWhJmGTRpQNfQLmlDFBFBrocvFU2PXPq
+ WxtxnbK4TrojmmFG9BtWHqPoaOXnIXpRGJUBq6mBzkmXDy3v9FnbB-G>
+X-ME-Received: <xmr:FIwWa3C9I86ag_KUaGqPrPGR9tLMFJTiHuUV6XDjx_CGZp8Q-M3HRO1jidz-gxZQrL_xRRV8QtRpqHrrECrrBtd3uHIiyc29HA>
+X-ME-Proxy-Cause: dmFkZTFTEaXbwJUhcA4Syd/nGaLzhixeN28drxajIcJ2SPkNzEbisLxtOXe5vK5aq+l5gr
+ /zn8v6Ef1zkG8zUmQ33c4vIFXr3tqQqHF15LHC51Z4LLgspytdGv5faa/FzaGcwiTBmOMB
+ 3NAtdFAXYwZXZf4gceu7EXevNlkuipLCh2wgsmDjyfzsK5FXtEypX7PQ7opqsW260+M62T
+ 6NyqINsWpp/A8N4uJ1JWhuTlEChuVgBnSDi3lsvbMC1CQ5BfukgGTWPD4D6qdooqaKbnIj
+ xd3/mZA6YW3eY01b7K5zxX5kE+mkawHOvDvoDRp8FliVjeAQYjPsk6gx9i2z1eD9/Pjcho
+ vaBBkqsHj+Cy55YRnsbw4lL/WoZ+Dnmm4rFGrWWMQ2bvspqhUuhBKYmfYOzt1rjxe+WrYE
+ AiZiFO/Zab2oIy06QlFAMlZ5d1Cma26C7wB4/zvYDwGE/lE9C6JQKmFYvkog7K890IPI3L
+ j4fIQb1Q2qPh7bPaThlWRpWTL2ahyK8Bggx51B+XUbWsQRmF8Z2/XKocMNXrABJr8wVNxR
+ uhrYh6eozj6wBzaeHNc1X3Fndu4Pxrf8RYN91t2Ok3d/IsK2ldP68TcSOt/KggGZY22LRR
+ 6x+bGhtNbY/8EoYvaCi2S7oIiOf1FbNzuTY4Xaf1511GS32U6dhXsLS/u8iA
+X-ME-Proxy: <xmx:FIwWa1TMdI0y67urSgu3y41sF0IgUNGwIcHbddTnV3Wn_Uw1eLrErQ>
+ <xmx:FIwWa1rzH8okywzRjLdRX2Nwd2vtVmgtV-i6eYELmg-5Eg1bl6qdPA>
+ <xmx:FIwWa3z6xjHzla6IJbAgjLqYS10lhOAG1SK0i84cnowxHKZG78IxBA>
+ <xmx:FIwWa6IY59ZE5Tb5TJ9Drvw_JEKGdN8_EPZaOrcTVJ1TFBFeKUh-cg>
+ <xmx:FIwWa_Madon_fRefbKB3hHLnz9EuOHveRvpN_Y2zKELhZrg5PgrqG5Ez>
+Feedback-ID: i62564b17:Fastmail
+Received: by mail.messagingengine.com (Postfix) with ESMTPA; Mon,
+ 7 Dec 2026 05:36:04 -0500 (EST)
+Received: by athena.silentflame.com (Postfix, from userid 1000)
+ id C99422828B7; Mon, 07 Dec 2026 10:36:03 +0000 (GMT)
+From: Sean Whitton <spwhitton@spwhitton.name>
+To: Philipp Stephani <p.stephani2@gmail.com>, emacs-devel@gnu.org, Stefan
+ Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master d911017dd9d: * lisp/simple.el (string-empty-p): Clarify
+ that symbols are allowed
+In-Reply-To: <20261205192208.ED428C1FB79@vcs2.savannah.gnu.org>
+References: <179649852855.29756.17538681242181927181@vcs2.savannah.gnu.org>
+ <20261205192208.ED428C1FB79@vcs2.savannah.gnu.org>
+Date: Mon, 07 Dec 2026 10:36:03 +0000
+Message-ID: <87h5gp5qek.fsf@athena.silentflame.com>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=202.12.124.136;
+ envelope-from=spwhitton@spwhitton.name; helo=flow-b1-smtp.messagingengine.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H2=-0.01, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 10:36:12 -0000
+
+Philipp Stephani [05/Dec  2:22pm -05] wrote:
+> branch: master
+> commit d911017dd9dc30d966feb73092eed2945a8d55ea
+> Author: Philipp Stephani <p.stephani2@gmail.com>
+> Commit: Philipp Stephani <p.stephani2@gmail.com>
+>
+>     * lisp/simple.el (string-empty-p): Clarify that symbols are allowed
+> ---
+>  lisp/simple.el | 3 ++-
+>  1 file changed, 2 insertions(+), 1 deletion(-)
+
+I'm not sure about this.  string= operating on both strings and symbols
+is mostly a bad thing, so we could keep string-empty-p untainted by this
+by leaving this as an implementation quirk, not a documented interface.
+Do you have thoughts, Stefan?
+
+-- 
+Sean Whitton
+
+
+From MAILER-DAEMON Mon Dec 07 06:07:13 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaWYr-0006UQ-8y
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 06:07:13 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <arash@gnu.org>) id 1xaWYf-0006OV-Ja
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 06:07:03 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <arash@gnu.org>)
+ id 1xaWYd-0006dj-Ce; Mon, 07 Dec 2026 06:07:00 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=MIME-Version:Date:References:In-Reply-To:Subject:To:
+ From; bh=BBQz5f/XABXzZthDk1AdnOcKhJrhs8XkqCrLNH+a/u4=; b=IRg7CKjn/wRyjRJjDOHG
+ 5/UddwwX4rsaFs4w8bHWXCgi7KZba+/SrwhPIAT1Wps8VR4H7vohGuC/tuCl784E4QIIYjeEESGjH
+ +jPfwxfA/psKDSUxLW7xWtnElLJxL/hxzLUsdEWQudWCKfBQAc8s0AMhPJ+pTzWjcXYS2KqB69QXX
+ IepDMmV2ctGfprL/iGLPe/ei9n65zfEpYH8AyyuNhq8q0LwRLZvGHvqO1MYQK5nZ1DiZMFpWfra1t
+ iCpgOVZx05iQWcKRcZk8NX6JokTHNG0FZW+nd95zYBc3WC7OVRjPkNBHMKwRkdjh3AXS2p9cgnxkj
+ GVjpo1W3LAT2Rg==;
+From: Arash Esbati <arash@gnu.org>
+To: Sean Whitton <spwhitton@spwhitton.name>
+Cc: Philipp Stephani <p.stephani2@gmail.com>, emacs-devel@gnu.org, Stefan
+ Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master d911017dd9d: * lisp/simple.el (string-empty-p): Clarify
+ that symbols are allowed
+In-Reply-To: <87h5gp5qek.fsf@athena.silentflame.com>
+References: <179649852855.29756.17538681242181927181@vcs2.savannah.gnu.org>
+ <20261205192208.ED428C1FB79@vcs2.savannah.gnu.org>
+ <87h5gp5qek.fsf@athena.silentflame.com>
+Date: Mon, 07 Dec 2026 12:06:55 +0100
+Message-ID: <m24icps628.fsf@macmutant.fritz.box>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 11:07:06 -0000
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+> Philipp Stephani [05/Dec  2:22pm -05] wrote:
+>> branch: master
+>> commit d911017dd9dc30d966feb73092eed2945a8d55ea
+>> Author: Philipp Stephani <p.stephani2@gmail.com>
+>> Commit: Philipp Stephani <p.stephani2@gmail.com>
+>>
+>>     * lisp/simple.el (string-empty-p): Clarify that symbols are allowed
+>> ---
+>>  lisp/simple.el | 3 ++-
+>>  1 file changed, 2 insertions(+), 1 deletion(-)
+>
+> I'm not sure about this.  string= operating on both strings and symbols
+> is mostly a bad thing, so we could keep string-empty-p untainted by this
+> by leaving this as an implementation quirk, not a documented interface.
+> Do you have thoughts, Stefan?
+
+I'm not Stefan, but that was exactly my thinking as I saw that change.
+I also don't see the benefit running:
+
+  (string-empty-p 'foo)
+
+which always returns nil.  Or am I missing something?
+
+Best, Arash
+
+
+From MAILER-DAEMON Mon Dec 07 06:16:47 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaWi7-0001J9-NH
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 06:16:47 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <spwhitton@spwhitton.name>)
+ id 1xaWhw-0001Ii-Ps
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 06:16:41 -0500
+Received: from fhigh-b5-smtp.messagingengine.com ([202.12.124.156])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <spwhitton@spwhitton.name>)
+ id 1xaWhu-00014f-7p
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 06:16:35 -0500
+Received: from phl-compute-03.internal (phl-compute-03.internal [10.202.2.43])
+ by mailfhigh.stl.internal (Postfix) with ESMTP id 418307A01CC
+ for <emacs-devel@gnu.org>; Mon,  7 Dec 2026 06:16:33 -0500 (EST)
+Received: from phl-frontend-04 ([10.202.2.163])
+ by phl-compute-03.internal (MEProxy); Mon, 07 Dec 2026 06:16:33 -0500
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=spwhitton.name;
+ h=cc:cc:content-type:content-type:date:date:from:from
+ :in-reply-to:in-reply-to:message-id:mime-version:references
+ :reply-to:subject:subject:to:to; s=fm3; t=1796642192; x=
+ 1796728592; bh=eA2ynfKsQj9Yg+GzdzRJaxQI8HZ2TiBzMW0wpCco/rg=; b=e
+ OrcV60Tmu1QxbkP5Mn+CfQRY3MmCoIxuTymACJg5TecujqrZKPMhzo+YTLSZMgq7
+ 9kLS7281UxxL1s4BYrQc4ej132ZRILWMUIu/31/5JQ/wQz2oxMH/6qt239+jpcYS
+ ehlh1sP92u2chdB3IbIJY2RfpnZo6V9pfY/5Pkj5ajfZPRSYTSzJ3Vapf0va6Vbg
+ 094WaDD9zigHa0LP3cMPCuQhvNsBSbvO3qpIMPnoe5DpPoTkQScuTRFbzMRD/pDz
+ sdP4Ij018GGinRk4HvdeYFcAfdrG6tFwiSO72+2bnFRZeh7fG86iAFM/N8Kq33jy
+ b32Wb7HHqROIQYEgo3awQ==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=
+ messagingengine.com; h=cc:cc:content-type:content-type:date:date
+ :feedback-id:feedback-id:from:from:in-reply-to:in-reply-to
+ :message-id:mime-version:references:reply-to:subject:subject:to
+ :to:x-me-proxy:x-me-sender:x-me-sender:x-sasl-enc; s=fm1; t=
+ 1796642192; x=1796728592; bh=eA2ynfKsQj9Yg+GzdzRJaxQI8HZ2TiBzMW0
+ wpCco/rg=; b=uYil4OumCu80KvrK3AJ2WijV56AH2e07asucoFlZmbWX/su0hcf
+ zurXbYir/7g2wrGqyBS6oMI4lMwDZ6olNNRCore1Sq+6GmP+9ukOvqmNBdfXCygn
+ lENTy8dQykI9THSwVTuwJlNHSbHHhTu5Hkgy6yfNXmQm/xeExk7DQ/nQSeQNhTKa
+ zMkwLrGomd7M2Tv+QjzZt8uA8Ffz5eubdZZcHarAeRex5MnbrNogAgmh0AXcUJTI
+ LPFBZ2VvPb9jFgY4OyRV35Z0eB/7YeDqITAydaj7j1/U64pZbF8ZppAWmeeZjUcK
+ iNZzLORis4WfYLyuBhrNmj291kxJNLO+ssg==
+X-DKIM2-Info: draft=ietf-dkim-dkim2-spec-09;
+ repo=github.com/dkim2wg/interop; date=2026-11-03; sw=lmtpprox;
+ action=sign d=spwhitton.name a=rsa-sha256;
+DKIM2-Signature: i=1; m=1; t=1796642192; d=spwhitton.name;
+ mf=PHNwd2hpdHRvbkBzcHdoaXR0b24ubmFtZT4=;
+ rt=PGVtYWNzLWRldmVsQGdudS5vcmc+;
+ s=fm3:rsa-sha256:JcIPp9fO+4XHXqIEcZ/oo70VeokYrlBVrOEoWBzeTBvlfR1
+ ZUe0m+jjdC/G/W7dLkCB6N/TgSQxuc9FpbL756yMMbOoksxVkRWfls6kZMh0FxxR
+ 3dfNgCDDdZEfv9nxI6VEtLYvsuA+Ul6T5s0lR3PnXzO9UD5m1l9H8dPaX8vY68MS
+ /We8S582I3wlPadBagsKOYuIdTPrYi2px49FuWbmS8JJM6vM+SmMIKaCcb0EZxer
+ r/4rc5Oz8HLLPZZb+1rTj8aNeV6mVrCNJy2S0XdBN0RJeGIC3Q46wk7l8UWVNhGy
+ RalTSFUJT7u8bZyqYgkj1/6jSmC1uv8iH4Tz0+A==;
+X-DKIM2-Info: draft=ietf-dkim-dkim2-spec-09;
+ repo=github.com/dkim2wg/interop; date=2026-11-03; sw=lmtpprox;
+ action=mi-m=1; hc=11;
+ hn=cc,content-type,date,feedback-id,from,in-reply-to,message-id,
+ mime-version,references,subject,to;
+Message-Instance: m=1;
+ h=sha256:wo/p1UhJYdXUIqYwT9Q+hJRPhyB9K5KWdrl5LfSqzDs=:lC+i5uNbnuuXOwDQcP2YnJJdSJ5jeo216USUWQIg1Tg=;
+X-ME-Sender: <xms:kJUWa6BohbN4V70lt7-WTSami6-oOZScf7VqRaWyBRDb0jNLvaxV4g>
+ <xme:kJUWa7gMfOJoC9ahNP6Z8ZovunHk09K_FbeWNwRFh6lWmmbaseUbu4R3mT9-r4gpw
+ lx5o_w15tH-2Kdk_gIJ0EdmY5ePw8HjJ5vOT8JGzA1YNg08V31DUGHA>
+X-ME-Received: <xmr:kJUWaynIyJk9gnVtRG-lmk3fDCSpOkL6h7HTuzqiEYPO25gscjcgZH2q_z_n0VJljxYKKOyHGcaclDvC4blfGCAfnutc-CArcA>
+X-ME-Proxy-Cause: dmFkZTFIdzs2V7njbvT3C59R9B4TjqUvIFzh1Kum48T2LHc8BRs1OH8PxShWWMrIDH9DIN
+ kqYfmGfEkKeAiEXmlJ7RR2qvXrQAT/OFI7xvIc5tyIFfbHePyaE0pMMvG1TAnfqz0FQd0o
+ 63cMi7JPjzXwGOeIH7yJBpGdQ+0peA1xsKu3eZIgF/P1TH6r0WCZx/VsLmkONpDXhTBb0Z
+ avi3zcCvenO91+9fbex0NdfwdOqoOaMfyyyg1VSNENl7UGTzKfXVO+GDmuaP6qgPdsBiQ6
+ Xa1UkdJ6krqC3cpggNGQhmi2L+lNK52C1tQEuAfO7QiAHGlnbWegAH1boWl36OyaKDj8So
+ TD08FoZTumGRkbjJPh60vWFtL681NIgx5Hp6J4bpzXxvncpJEit8NoiRqvmasYSDAPijHj
+ YonhNb6UPcPBgZS0lNu28UAB1bLLQhScSFPg4SVfkf4UEBJVCRLqyc9pFfk8QWjc0o7IjX
+ bxQLcnNENJDfs8ASkPH0PVNb6sTl3irvdRxviM29lPWJ4lCbnlmmqwdAPsULsk6RzHc9EQ
+ uraP7Dd9//NfQJAsE9Z/5vQPBJhyNR8ntcp6kslBQ1yMSK35X6iM+Xhrpw/AeG/jKZ5XC1
+ OHcaTcHTNhdYtdFii3s4MSAjgVxYhrcWPMi+fJHtPrafmLOkTtZb5yWtoCwA
+X-ME-Proxy: <xmx:kJUWa3odPss6Ejrlq3kky0n41JmmUNPZ1Csh9s3coAT61FPUTIuTMQ>
+ <xmx:kJUWa7Fep_2ZgP4hRFDX3VsJSbSf94iCCWTaR3oB5mRZOPRndHSN9w>
+ <xmx:kJUWazylGHd7uHoQrCLkNBtoCaN45TclAk2b1tvxIaVIAjCpG-SglQ>
+ <xmx:kJUWawpWLb00KQgTDGR9mvXrsa2LVD157OmCwgbtuQ77Z4w6QJFfuw>
+ <xmx:kJUWayyFju6eGO3AldM93fIyCTYRb_O6Eo25sZzQe2IrTEOPyIKxdxKj>
+Feedback-ID: i62564b17:Fastmail
+Received: by mail.messagingengine.com (Postfix) with ESMTPA; Mon,
+ 7 Dec 2026 06:16:32 -0500 (EST)
+Received: by athena.silentflame.com (Postfix, from userid 1000)
+ id 769A72828B7; Mon, 07 Dec 2026 11:16:31 +0000 (GMT)
+From: Sean Whitton <spwhitton@spwhitton.name>
+To: Arash Esbati <arash@gnu.org>
+Cc: Philipp Stephani <p.stephani2@gmail.com>, emacs-devel@gnu.org, Stefan
+ Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master d911017dd9d: * lisp/simple.el (string-empty-p): Clarify
+ that symbols are allowed
+In-Reply-To: <m24icps628.fsf@macmutant.fritz.box>
+References: <179649852855.29756.17538681242181927181@vcs2.savannah.gnu.org>
+ <20261205192208.ED428C1FB79@vcs2.savannah.gnu.org>
+ <87h5gp5qek.fsf@athena.silentflame.com>
+ <m24icps628.fsf@macmutant.fritz.box>
+Date: Mon, 07 Dec 2026 11:16:31 +0000
+Message-ID: <87ecbt5oj4.fsf@athena.silentflame.com>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=202.12.124.156;
+ envelope-from=spwhitton@spwhitton.name; helo=fhigh-b5-smtp.messagingengine.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 11:16:46 -0000
+
+Arash Esbati [07/Dec 12:06pm +01] wrote:
+> Sean Whitton <spwhitton@spwhitton.name> writes:
+>
+>> Philipp Stephani [05/Dec  2:22pm -05] wrote:
+>>> branch: master
+>>> commit d911017dd9dc30d966feb73092eed2945a8d55ea
+>>> Author: Philipp Stephani <p.stephani2@gmail.com>
+>>> Commit: Philipp Stephani <p.stephani2@gmail.com>
+>>>
+>>>     * lisp/simple.el (string-empty-p): Clarify that symbols are allowed
+>>> ---
+>>>  lisp/simple.el | 3 ++-
+>>>  1 file changed, 2 insertions(+), 1 deletion(-)
+>>
+>> I'm not sure about this.  string= operating on both strings and symbols
+>> is mostly a bad thing, so we could keep string-empty-p untainted by this
+>> by leaving this as an implementation quirk, not a documented interface.
+>> Do you have thoughts, Stefan?
+>
+> I'm not Stefan, but that was exactly my thinking as I saw that change.
+> I also don't see the benefit running:
+>
+>   (string-empty-p 'foo)
+>
+> which always returns nil.  Or am I missing something?
+
+(string-empty-p (intern "")) returns non-nil, but this also isn't very
+useful.
+
+-- 
+Sean Whitton
+
+
+From MAILER-DAEMON Mon Dec 07 07:02:45 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaXQb-00013b-Bh
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 07:02:45 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xaR1I-0005tD-U4
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 00:12:17 -0500
+Received: from ciao.gmane.io ([49.12.148.96])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xaR1H-000756-90
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 00:12:12 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed;
+ d=m.gmane-mx.org; s=ciao2026; h=Content-Type:MIME-Version:Message-ID:Date:
+ Subject:From:To:Sender:Reply-To:Cc:Content-Transfer-Encoding:Content-ID:
+ Content-Description:Resent-Date:Resent-From:Resent-Sender:Resent-To:Resent-Cc
+ :Resent-Message-ID:In-Reply-To:References:List-Id:List-Help:List-Unsubscribe:
+ List-Subscribe:List-Post:List-Owner:List-Archive;
+ bh=0Mf0pe+OmdU1zkZsYzT+yVLg5hZ0cNBjMscgZh9bSIc=; b=LiL0lJuD4VMs/WfNqrHTaBR0Ve
+ Vr6wkEm8iB2aUmMXin3VuYftJ35YLEAoWSap0+tOJzpoIhpg2XE3qwbdlmJzZ+Db9PDgvossVm2E8
+ AWwkp18dDo9tE+EU7l9LslA0nGS2Yyvdiqf7cFJNAcv+vsdhN39g7E4nEIEXCqY6lE+PDRHUmq2zP
+ tOmR74m6QqK4eEKldmx2JsTrg5qNYDizUFwSe7nRN3m9A1tXIvXxukPROtMEBlvsVPkoV2VHiF8rZ
+ cSVlPh5eZo3gHjg1AZHTaazbIhyyCG/EQT9uGPt1OKocbJOg/nrGPGt3r5gohyNUt9mp38/+DiM95
+ x7CmDR0A==;
+Received: from list by ciao.gmane.io with local (Exim 4.98.2)
+ (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xaR1D-0000000E7Fd-3LmB for emacs-devel@gnu.org;
+ Mon, 07 Dec 2026 06:12:07 +0100
+X-Injected-Via-Gmane: http://gmane.org/
+To: emacs-devel@gnu.org
+From: Madhu <enometh@meer.net>
+Subject: display buffer in tab without selecting the frame
+Date: Mon, 07 Dec 2026 10:42:01 +0530
+Message-ID: <m31p7tad3y.fsf@pison.robolove.meer.net>
+MIME-Version: 1.0
+Content-Type: text/plain
+Cancel-Lock: sha1:Vmkj7haJ7d4OfU3GSvcOzZXFfxk=
+Received-SPF: pass client-ip=49.12.148.96;
+ envelope-from=ged-emacs-devel@m.gmane-mx.org; helo=ciao.gmane.io
+X-Spam_score_int: -18
+X-Spam_score: -1.9
+X-Spam_bar: -
+X-Spam_report: (-1.9 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, HEADER_FROM_DIFFERENT_DOMAINS=0.001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-Mailman-Approved-At: Mon, 07 Dec 2026 07:02:43 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 05:12:19 -0000
+
+I'm trying to use the tab-bar facility for the first time, with multiple
+frames to display-buffers. display-buffer doc says
+
+ "Display BUFFER-OR-NAME in some window, without
+selecting it."
+
+However it does not seem to be possible to display buffer in a tab
+without selecting the tab and setting the input focus on that frame.
+
+Is this inherent because of how tab-bar.el is implemented?
+Any potential workaround?
+
+
+
+From MAILER-DAEMON Mon Dec 07 07:03:45 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xaXRX-0001fJ-JS
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 07:03:44 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <public@thanosapollo.org>)
+ id 1xaUAS-0002M0-Eg
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 03:33:58 -0500
+Received: from mail.thanosapollo.org ([23.95.65.229])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <public@thanosapollo.org>)
+ id 1xaUAQ-0006C9-Jy; Mon, 07 Dec 2026 03:33:51 -0500
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=thanosapollo.org;
+ s=vps20261030; t=1796632428;
+ bh=CZIEKXsih4cw25dYBYGeO12nbUQjSX/m2p9NuyUnXSs=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=S5eU7LHyU5xAAaYqpO1g7pYlHHJ13DFiFofa060A9oZzpT+kaYMY5n6alRvTh3G4E
+ QI9wDR9FQkEeVDItTqxfcATHv4r9DJcpfnyTk5E7tF1liiuYZgejPHCRh3b65cDOgT
+ wi3PVqmdMjAB94enKya4O1Q9QiOwK+2UO2GW4HY0/nnfZ6tZA3HOuTOgTl9UzAROa4
+ AXSMEK+2znXO/SK3bzVjTEXHUlIhBuBem7uFKPJaC319VN+vi+gLAhKPI2kWkS7+IJ
+ kXy+yafi32dUImTEl2Pyo8r8w4iTtdxpBk5zt7TfIyeM1wpz4oXkU9pZa/uLTwzDaa
+ 7XwK8CuTXGb2g==
+Received: by mail.thanosapollo.org (Postfix) id 98EB61F840;
+ Mon, 07 Dec 2026 10:33:47 +0200 (EET)
+From: Thanos Apollo <public@thanosapollo.org>
+To: Eli Zaretskii <eliz@gnu.org>
+Cc: emacs-devel@gnu.org
+Subject: Re: ELPA submission: vibe-spell
+In-Reply-To: <86fqwdijoj.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <86ld6pl0kh.fsf@gnu.org>
+ <86v75tb067.fsf@gmail.com> <867bi9krv4.fsf@gnu.org>
+ <861p8haw7h.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org>
+ <87y0anrffj.fsf@web.de> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org>
+Date: Mon, 07 Dec 2026 10:33:45 +0200
+Message-ID: <87a4mhwkuu.romacs@thanosapollo.org>
+MIME-Version: 1.0
+Content-Type: multipart/signed; boundary="=-=-=";
+ micalg=pgp-sha512; protocol="application/pgp-signature"
+Received-SPF: pass client-ip=23.95.65.229;
+ envelope-from=public@thanosapollo.org; helo=mail.thanosapollo.org
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-Mailman-Approved-At: Mon, 07 Dec 2026 07:03:41 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 08:34:03 -0000
+
+--=-=-=
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> Someone should compare these models with the popular nonfree ones on
+> typical jobs, and tell what they see.
+
+There is no real comparison to make right now; it is a bicycle against
+an airplane.  OpenAI, Anthropic, and Google sell inference for less than
+the electricity alone to self-host a decent model, before you even count
+the hardware.
+
+From=20daily use, the bigger practical issue for GNU Emacs is not policy
+on LLMs, it is running agents inside Emacs at all.  Emacs was designed
+around one human typing into a single synchronous evaluator and
+redisplay loop.  Once you have several coding agents streaming output,
+editing buffers, running subprocesses, and triggering syntax and
+font-lock updates at 1000+ wpm, the UI freezes constantly.
+
+When Java or other ecosystems arrived, people could still comfortably
+work with them inside Emacs and build great third-party packages around
+them.  With multi-agent workflows, the single-threaded UI loop gets in
+the way before a "Magit for agents" ecosystem can even attempt to form.
+
+=2D-=20
+Thanos Apollo =E2=98=A7
+https://thanosapollo.org
+
+--=-=-=
+Content-Type: application/pgp-signature; name="signature.asc"
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQT8Sfl7aimGMASg9+nHhedB4pNYHQUCaxZvaQAKCRDHhedB4pNY
+HRpyAP0aBh4knQgNlljNPnhHzTAnMJ6nEAz1KwfHSk2I/iIJwAEAsAb2NoKHHydj
+gitZtTukLkKCbTYXNT3DQa8/X+kcRg8=
+=8OFv
+-----END PGP SIGNATURE-----
+--=-=-=--
+
+
+From MAILER-DAEMON Mon Dec 07 11:20:47 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xabSE-0002ro-4Y
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 11:20:42 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <juri@linkov.net>) id 1xabS9-0002rR-Sh
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 11:20:38 -0500
+Received: from mout-p-101.mailbox.org ([80.241.56.151])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <juri@linkov.net>) id 1xabS8-00068e-71
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 11:20:37 -0500
+Received: from smtp202.mailbox.org (smtp202.mailbox.org
+ [IPv6:2001:67c:2050:b231:465::202])
+ (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+ key-exchange X25519MLKEM768 server-signature RSA-PSS (4096 bits) server-digest
+ SHA256) (No client certificate requested)
+ by mout-p-101.mailbox.org (Postfix) with ESMTPS id 4jjnQ50HMPz8tZn;
+ Mon, 07 Dec 2026 17:20:29 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linkov.net; s=MBO0001; 
+ t=1796660429;
+ h=from:from:reply-to:subject:subject:date:date:message-id:message-id:
+ to:to:cc:cc:mime-version:mime-version:content-type:content-type:
+ in-reply-to:in-reply-to:references:references;
+ bh=P4OjvnpFo9uDLASWBkChh8XnOH7aMYAIZz9u7dSC3ek=;
+ b=Q4vs77H6bTEWlha1TipSUnKeQXqLwhD2DSMwwD6IByLOCCNZDvh4V7ZR6ut2+Lwted28/s
+ P93TZXseiR9lVJANKOFmepCIAJaBRjjbU1LW1HAtl4zPYy/WcQEG5TciPGVn9AASFLf9TM
+ gUHVdbtqaQtLqdaxGTAm6Z/BvG3ld/IwU7L76bBl1B1VQiN88L6auxeHtBW35AhMvfHTwb
+ 6Ye3qkFaOJFOEbu5EELROAmBrBknniTs3rvTImJ00gGuJZZoIfjBJp4/ZznUoYuIaiJWGc
+ fOvctBIuGWE1lBefHRERTANTSvxexIWVZD2bWwup8B8ihqBunUTslAJVxve6JA==
+Authentication-Results: outgoing_mbo_mout; dkim=none;
+ spf=pass (outgoing_mbo_mout: domain of juri@linkov.net designates
+ 2001:67c:2050:b231:465::202 as permitted sender)
+ smtp.mailfrom=juri@linkov.net
+From: Juri Linkov <juri@linkov.net>
+To: Madhu <enometh@meer.net>
+Cc: martin rudalics <rudalics@gmx.at>,  emacs-devel@gnu.org
+Subject: Re: display buffer in tab without selecting the frame
+In-Reply-To: <m31p7tad3y.fsf@pison.robolove.meer.net>
+Organization: LINKOV.NET
+References: <m31p7tad3y.fsf@pison.robolove.meer.net>
+Date: Mon, 07 Dec 2026 18:14:42 +0200
+Message-ID: <871p7ti255.fsf@mail.linkov.net>
+User-Agent: Gnus/5.13 (Gnus v5.13) Emacs/32.0.50 (x86_64-pc-linux-gnu)
+MIME-Version: 1.0
+Content-Type: text/plain
+X-Rspamd-Queue-Id: 4jjnQ50HMPz8tZn
+Received-SPF: pass client-ip=80.241.56.151; envelope-from=juri@linkov.net;
+ helo=mout-p-101.mailbox.org
+X-Spam_score_int: -27
+X-Spam_score: -2.8
+X-Spam_bar: --
+X-Spam_report: (-2.8 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_LOW=-0.7, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 16:20:38 -0000
+
+> I'm trying to use the tab-bar facility for the first time, with multiple
+> frames to display-buffers. display-buffer doc says
+>
+>  "Display BUFFER-OR-NAME in some window, without
+> selecting it."
+>
+> However it does not seem to be possible to display buffer in a tab
+> without selecting the tab and setting the input focus on that frame.
+>
+> Is this inherent because of how tab-bar.el is implemented?
+> Any potential workaround?
+
+Windows and frames are implemented as internal objects,
+so there is a tighter integration between windows and frames.
+OTOH, tabs are just bookmarks of window configurations.  However,
+we can emulate any complex interaction for window management.
+For example, you can already deselect the tab and frame with:
+
+  (progn
+    (display-buffer (get-buffer-create "test-tab")
+                    '(display-buffer-in-tab
+                      (tab-name . "G"))
+                    t)
+    (tab-bar-switch-to-recent-tab)
+    (select-frame-set-input-focus (old-selected-frame)))
+
+If Martin could explain what alist entry specifies
+whether to focus the frame with the displayed buffer or not,
+we could implement the same alist entry for tabs as well,
+e.g. '(select-old-frame . t)' and '(select-old-tab . t)'.
+
+
+From MAILER-DAEMON Mon Dec 07 11:42:29 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xabnI-0008C7-SL
+	for mharc-emacs-devel@gnu.org; Mon, 07 Dec 2026 11:42:28 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rudalics@gmx.at>) id 1xabnG-0008By-Rq
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 11:42:26 -0500
+Received: from mout.gmx.net ([212.227.17.21])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rudalics@gmx.at>) id 1xabnF-0003rQ-4E
+ for emacs-devel@gnu.org; Mon, 07 Dec 2026 11:42:26 -0500
+DKIM2-Signature: i=1; m=1; t=1796661743; mf=PHJ1ZGFsaWNzQGdteC5hdD4=;
+ rt=PGVtYWNzLWRldmVsQGdudS5vcmc+; d=gmx.at;
+ s=s31663417:rsa-sha256:aoqeWP/YO4xG5pzc3N/6igh+Hx5H
+ ZugOoVjCTTKSCeSdHDA3TpDx64slc9FqG2FG1D4XyyG6nJ/O0UCiSlWJfs8UfJdijCxxekB4rIt
+ ebKqOwjT0a+IJGYQw4Qh4FJpPVhEXndFVxbkvSdjVU62L9NVKmcaguwQMnaAWzlZMm55w5c0hi6
+ 1IsTU6ANsHKBGo1swx5bGL7DQuBqfouwl7j6Jn1iwSHdYoXa3/Ff61IsSCa76Nk2TPs6s1qXr50
+ bnqOumAG3eip/Ww6Y3qUGXCcLaQC7Wqj+OkW1OMDqZTvAxPLC2jJI1isKl1FtEp7r3boOY3T6IS
+ F6Af3YCBJLb84g==;
+Message-Instance: m=1; h=sha256: YSrNyZyWCMCU9dhYfx/vLn4/eWKlo+VAWmx3/HGXxA8=:
+ dbyWMG0MOrY+LCx5ePVcWW19fFcT90eAVYb/mfrUGns=, sha512:
+ sPdJU4lu4LDaVOx6MOqLrapyBnZhxRwd9VFZTVs8KoRA4kwmbqIOk3Dv+yWZoR/tH2sN3yaCtNXC1VMh+YLK9w==:
+ XrvusO0TrI24Ccyj8gPqb/XaFP0lYbPZPILb3Eow3xMOEpB9KEFIZN/4HqHxlt40mieYS2sS08hjXtcTVJlbyw==;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=gmx.at;
+ s=s31663417; t=1796661734; x=1797266534; i=rudalics@gmx.at;
+ bh=dbyWMG0MOrY+LCx5ePVcWW19fFcT90eAVYb/mfrUGns=;
+ h=X-UI-Sender-Class:Message-ID:Date:MIME-Version:Subject:To:Cc:
+ References:From:In-Reply-To:Content-Type:
+ Content-Transfer-Encoding:cc:content-transfer-encoding:
+ content-type:date:from:message-id:mime-version:reply-to:subject:
+ to;
+ b=mbrDZDNITVXEwvqsX0D6nmm4+EMQ14Ie59uUwP9u/lKSVYKRv89I3kqWnp7RYnlQ
+ S95654hYN9zZ/EFUxF9UfL2svbNMweM9qAitNX6C1ieRRnKzfvz8NygHRnroo/yVl
+ cqiytgN9So3OVgcRv/pXWaJ28Clgx5wvGDwQUjLp1MeVXTn7zc7gPBl81+JePBsRc
+ IW9NLm7I1FVwgx91UrFaYNLq8OY73ww1gZenPrEkX+0slY+69HZJj6m5E0oM7OlKX
+ Y5EM0Pzo0MxYi8beoTiauX9tO0xcMLi4njYjjz6wDyGoCmiycUQviUMafu+vxUbPz
+ 2uzYd5X6IhZ2KRdqBg==
+X-UI-Sender-Class: 724b4f7f-cbec-4199-ad4e-598c01a50d3a
+Received: from client.hidden.invalid by mail.gmx.net (mrgmx105
+ [212.227.17.168]) with ESMTPSA (Nemesis) id 1MJE27-1xu4aL2JT9-00MyNN; Mon, 07
+ Dec 2026 17:42:14 +0100
+Message-ID: <38d2e0f9-43b1-42bd-bedf-2b2e3b6c07a8@gmx.at>
+Date: Mon, 7 Dec 2026 17:42:12 +0100
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: display buffer in tab without selecting the frame
+To: Juri Linkov <juri@linkov.net>, Madhu <enometh@meer.net>
+Cc: emacs-devel@gnu.org
+References: <m31p7tad3y.fsf@pison.robolove.meer.net>
+ <871p7ti255.fsf@mail.linkov.net>
+Content-Language: en-US
+From: martin rudalics <rudalics@gmx.at>
+In-Reply-To: <871p7ti255.fsf@mail.linkov.net>
+Content-Type: text/plain; charset=UTF-8; format=flowed
+Content-Transfer-Encoding: base64
+X-Provags-ID: V03:K1:431wpnJJ+9cPLroPpGkkgqc6oR5qvEpGsLKVgbZAz+RxMuF3UwS
+ 1EEpRWNRIbr0Z8QT88tTqxTFQcoV7FA69jUucImY78xXay1gw6KR9Jrj+qY8oYhJjRTpXeF
+ 0xLfWbklnCQldu+ntd6OF6Dp1Z9nX3OJxkKLnZ2nwxVqAnZwFni9YYrhMkpLuJCBCSLaE6G
+ KYC7Y6gsGAb7pYTrzK1+Q==
+UI-OutboundReport: notjunk:1;M01:P0:mSuUD3IUDdw=;ox0KuSVTANdxNhFbXweZSCJo3nF
+ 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
+ ==
+Received-SPF: pass client-ip=212.227.17.21; envelope-from=rudalics@gmx.at;
+ helo=mout.gmx.net
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_MSPIKE_H2=0.001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 07 Dec 2026 16:42:27 -0000
+
+ID4gSWYgTWFydGluIGNvdWxkIGV4cGxhaW4gd2hhdCBhbGlzdCBlbnRyeSBzcGVjaWZpZXMN
+CiA+IHdoZXRoZXIgdG8gZm9jdXMgdGhlIGZyYW1lIHdpdGggdGhlIGRpc3BsYXllZCBidWZm
+ZXIgb3Igbm90LA0KID4gd2UgY291bGQgaW1wbGVtZW50IHRoZSBzYW1lIGFsaXN0IGVudHJ5
+IGZvciB0YWJzIGFzIHdlbGwsDQogPiBlLmcuICcoc2VsZWN0LW9sZC1mcmFtZSAuIHQpJyBh
+bmQgJyhzZWxlY3Qtb2xkLXRhYiAuIHQpJy4NCg0KVGhlIGVudHJ5IGlzICdpbmhpYml0LXN3
+aXRjaC1mcmFtZScgYnV0IGl0J3MgZG9jLXN0cmluZyBzYXlzDQoNCiAgICAgIElkZWFsbHks
+IOKAmGRpc3BsYXktYnVmZmVyLXBvcC11cC1mcmFtZeKAmSBzaG91bGQgYmUgYWZmZWN0ZWQg
+YXMgd2VsbCwNCiAgICAgIGJ1dCB0aGVyZSBpcyBubyBndWFyYW50ZWUgdGhhdCB0aGUgd2lu
+ZG93IG1hbmFnZXIgd2lsbCBjb21wbHkuDQoNClRoZSBsYXN0IHR3byBsaW5lcyBvZiAnZGlz
+cGxheS1idWZmZXItcG9wLXVwLWZyYW1lJyBhcmUNCg0KCSh1bmxlc3MgKGNkciAoYXNzcSAn
+aW5oaWJpdC1zd2l0Y2gtZnJhbWUgYWxpc3QpKQ0KCSAgKHdpbmRvdy0tbWF5YmUtcmFpc2Ut
+ZnJhbWUgZnJhbWUpKSkpKSkNCg0KYW5kIGlmIHlvdSB3YW50IHRvIGltcGxlbWVudCBzdWNo
+IHNlbGVjdC1vbGQtLi4uIGVudHJpZXMgeW91IHdvdWxkIGhhdmUNCnRvIGRvIGl0IHRoZXJl
+LiAgWW91IGNvdWxkIGFsc28gdHJ5IGluY2x1ZGluZyAnbm8tZm9jdXMtb24tbWFwJyBhbmQv
+b3INCiduby1hY2NlcHQtZm9jdXMnIGluICdwb3AtdXAtZnJhbWUtcGFyYW1ldGVycycgYW5k
+IHJlc2V0IHRoZW0gbGF0ZXIgYnV0DQphZ2FpbiB0aGUgb3V0Y29tZSB3aWxsIGRlcGVuZCBv
+biB0aGUgd2luZG93IG1hbmFnZXIuDQoNCm1hcnRpbg0K
+
+
