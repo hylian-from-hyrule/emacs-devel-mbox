@@ -1,0 +1,184 @@
+#+TITLE: Informe técnico de emacs-devel — 8 de diciembre de 2026
+#+DATE: 2026-12-08
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+
+Periodo: 7 de diciembre, 18:15 → 8 de diciembre, 18:15 (Madrid).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-08.txt][Archivo original]]
+
+Nota: versión Org elaborada a partir del informe presentado anteriormente en el chat, no de una nueva verificación del archivo de correos. Las cifras comunicadas en aquel informe fueron 28 mensajes y ocho hilos.
+
+* Emacs como Agentic Development Environment (ADE)
+Thanos Apollo, Philip Kaludercic, Eli Zaretskii y Gerd Möllmann debaten la arquitectura del editor. Philip propone delegar el trabajo intensivo a procesos externos. Thanos coincide: los harnesses pueden estar supervisados por un proceso externo y comunicarse con Emacs mediante sockets o MCP. Sin embargo, interpretar JSON, actualizar buffers, ejecutar herramientas y representar resultados sigue ocupando el bucle principal.
+
+#+begin_example
+Codex / Claude Code / OpenCode
+            |
+     Supervisor externo
+            | Socket / MCP
+          Emacs
+   Sesiones, buffers, diffs, herramientas
+#+end_example
+
+** Limitaciones de Comint
+Incluso un buffer de logs puede bloquear la interfaz con grandes volúmenes de texto. Un ADE necesita además información estructurada: sesiones concurrentes, bloques de herramientas, diffs, aprobaciones, worktrees y acceso a documentos abiertos. Thanos describe escenarios de cinco a diez agentes generando cientos de tokens por segundo.
+
+** Cambios arquitectónicos propuestos
+- Máquinas virtuales aisladas para tareas de fondo sobre snapshots inmutables de buffers.
+- Motor sintáctico incremental y componible para reducir el bloqueo durante la fontificación.
+- Hilo de rendering independiente, potencialmente acelerado por GPU.
+
+No se presenta un parche ni una especificación formal.
+
+** Snapshots y versionado
+Un worker recibe una representación inmutable de la versión 42 mientras el usuario modifica el buffer hasta la versión 43. Al recibir el resultado, el editor debe validar su versión y descartarlo, recalcularlo o reconciliarlo. Esto introduce costes de creación de snapshots, transferencia de objetos, compatibilidad Elisp y gestión de referencias. Las estructuras persistentes o copy-on-write son posibilidades de implementación, no propuestas concretas del hilo.
+
+** Rendering frente a redisplay
+Redisplay determina qué mostrar y calcula su disposición; rendering dibuja el resultado. Un hilo gráfico podría consumir un display snapshot preparado por el hilo principal, pero no eliminaría por sí solo el coste de layout y fontificación. Es necesario definir qué datos pueden consumirse sin acceder al estado mutable del editor.
+
+* Eli Zaretskii: batching y actualización selectiva
+Eli cuestiona la necesidad de actualizar continuamente buffers que nadie observa. Utiliza como analogía una compilación de GDB con ~make -j32~. Propone redirigir salida a archivos, actualizar bajo demanda o en checkpoints espaciados e interrumpir al usuario cuando un agente necesite una decisión.
+
+Modelo ilustrativo: con A agentes, E eventos por segundo, V sesiones visibles y checkpoints de C segundos, la actualización continua produce A*E actualizaciones potenciales por segundo; la selectiva produce V*E+(A-V)/C. Para ocho agentes, 60 eventos/s, una sesión visible y cinco segundos entre checkpoints, serían 480 frente a 61,4 actualizaciones/s (87,2% menos). No es un benchmark ni contabiliza llamadas MCP en tiempo real.
+
+| Thanos | Eli |
+|--------+-----|
+| Entorno programable compartido | Entorno interactivo de texto |
+| Integración continua | Actualización selectiva |
+| Modernizar runtime | Aprovechar procesos externos |
+| Rendering desacoplado | Reducir trabajo innecesario |
+
+Gerd coincide en las limitaciones y duda de una solución realista a corto plazo. Recomienda [[https://thanosapollo.org/posts/romacs-intro/][Romacs]]. No existe un plan de implementación aceptado.
+
+* Frame widgets, aplicaciones externas y Wayland
+Zhaodaniu plantea cargar bibliotecas mediante módulos dinámicos y obtener identificadores de ventanas nativas.
+#+begin_src c
+SetParent(application_hwnd, emacs_hwnd);
+XReparentWindow(display, application_window, emacs_window, x, y);
+#+end_src
+Eli distingue reparenting de integración inline: una aplicación que ocupa un frame no participa en el flujo de texto ni requiere que redisplay gestione su contenido. Un widget inline sí debe convivir con texto, cursor y layout.
+
+Thomas Koch presenta [[https://github.com/thkoch2001/rau][Rau]], gestor de ventanas Wayland que posiciona superficies externas sobre las regiones de Emacs asociadas. El compositor controla el posicionamiento; un cliente Wayland convencional no dispone de reparenting arbitrario equivalente a X11.
+
+#+begin_src emacs-lisp
+(frame-parameter (selected-frame) 'window-id)
+#+end_src
+#+begin_src powershell
+Get-Process emacs | Format-List MainWindowHandle, MainWindowTitle
+#+end_src
+El identificador corresponde al frame según su backend, no necesariamente a cada window interna. También se menciona Spy++.
+- [[https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setparent][SetParent]]
+- [[https://xorg.freedesktop.org/archive/X11R7.6/doc/man/man3/XReparentWindow.3.xhtml][XReparentWindow]]
+Estado: experimentos externos, sin nueva API de widgets anunciada.
+
+* Tab Bar: control del foco
+Madhu observa llamadas a select-frame y select-frame-set-input-focus en display-buffer-in-tab*. Propone utilizar with-selected-frame y localizar la pestaña reutilizable con tab-bar-get-buffer-tab.
+#+begin_src emacs-lisp
+(tab-bar-get-buffer-tab buffer reusable-frames ignore-current-tab)
+(with-selected-frame frame
+  (when index (tab-bar-select-tab (1+ index)))
+  (when (get-buffer-window buffer frame)
+    (select-window (get-buffer-window buffer frame))))
+#+end_src
+Juri distingue conservar el frame seleccionado de conservar la pestaña activa. Considera equivalentes para tabs de display-buffer-other-frame, display-buffer-use-some-frame y display-buffer-pop-up-frame, pero prefiere extender las action alists.
+#+begin_src emacs-lisp
+(display-buffer
+ (get-buffer-create "test")
+ '(display-buffer-in-tab
+   (inhibit-switch-frame . t)
+   (inhibit-switch-tab . t)
+   (tab-name . "G"))
+ t)
+#+end_src
+Estado: parche anunciado; no se confirma su incorporación ni se dispone del diff en el informe previo.
+
+* IGC: firmas históricas de forwarding
+RMS pregunta por el significado de sigs en [[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=ab0836fef1b823456aa606e96c1e0738c39cffea][ab0836fef1b]]. Gerd explica que significa signature. En marzo de 2024 se utilizaban objetos Lisp deliberadamente inválidos como firmas de estructuras de forwarding.
+#+begin_src c
+static Lisp_Object cons_fwd_sig (void) {
+  return make_lisp_ptr (0, Lisp_Symbol);
+}
+/* Variante posterior: make_lisp_ptr (0, Lisp_Bignum). */
+#+end_src
+Al desplazar un objeto, el recolector necesita reconocer su antigua ubicación y actualizar las referencias. La firma permitía identificar la estructura que indicaba la nueva dirección. Gerd aclara que el mecanismo fue rediseñado y ya no se utiliza. No hay resultados nuevos sobre el pool de handlers de Windows.
+
+* Org-yaap: semántica de la agenda
+Philip sugiere nombres como org-agenda-notifications u org-agenda-notify-mode. Ihor Radchenko cuestiona el uso de org-map-entries frente a org-agenda-get-day-entries y org-agenda-to-appt, porque puede ignorar preferencias de agenda. Amy Pillow responde que su contrato se limita a SCHEDULED y DEADLINE, donde los timestamps inactivos no son válidos.
+| Variable | Comportamiento |
+|----------+----------------|
+| org-yaap-include-scheduled | Tareas programadas |
+| org-yaap-include-deadline | Fechas límite |
+| org-yaap-daily-alert | Aviso a las 09:00 para entradas sin hora |
+| org-yaap-overdue-alerts | Avisos cada 30 minutos por defecto |
+Amy considera poco descriptiva la documentación de org-agenda-get-day-entries y se ofrece a trabajar en una integración con Org. [[https://codeberg.org/strawburster/org-yaap][Repositorio]]. Estado: incorporación en discusión.
+
+* Objed y key-game
+Amy explica que key-game es una dependencia reutilizable de su versión de Objed. Stefan indica que puede cambiarse el upstream de Objed, pero ELPA dejaría de generar nuevos tarballs hasta disponer de key-game en GNU ELPA o NonGNU ELPA. Acepta tanto una biblioteca integrada como un paquete independiente y se ofrece a investigar esta última opción. [[https://codeberg.org/strawburster/key-game][Repositorio]]. Publicación pendiente.
+
+* string-empty-p y símbolos
+Philipp Stephani preferiría rechazar símbolos mediante una comprobación explícita de tipos.
+#+begin_src emacs-lisp
+(defun string-empty-p (string)
+  (cl-check-type string string)
+  (string= string ""))
+#+end_src
+Arash Esbati prefiere conservar el comportamiento actual sin documentarlo como contrato público, como propone Sean Whitton. Rechazar símbolos sería un cambio observable. No hay decisión definitiva.
+
+* Proced: GNU Hurd
+Donjuanplatinum abre un RFC para soportar GNU Hurd en lisp/proced.el. Las funciones relevantes para investigar son:
+#+begin_src emacs-lisp
+(list-system-processes)
+(process-attributes PID)
+#+end_src
+Hurd utiliza Mach y servidores de espacio de usuario. No se presenta código ni estrategia concreta. Estado: RFC inicial.
+
+* Elspell y dependencia de herramientas propietarias
+Stéphane Marks presenta Artcraft y Filmcraft como ejemplos de aplicaciones desarrolladas con agentes. RMS distingue ejecutar software con herramientas libres de mantenerlo sin depender de modelos propietarios; recuerda la [[https://gnu.org/philosophy/java-trap.html][trampa de Java]] como analogía parcial.
+Filmcraft expone comandos tanto mediante GUI como MCP, sobre un estado compartido; el agente no es necesario para utilizar la aplicación. Stéphane afirma que utilizan Claude para código Rust y tests, con licencias MIT o Apache 2.0. RMS solicita estudiar los procedimientos clean-room. No constituye una auditoría independiente. Philip y Thanos reconocen barreras computacionales de modelos locales; Philip insiste en evitar dependencias fuera del control del proyecto. Sin decisión sobre Elspell.
+
+* Balance técnico
+| Componente | Estado |
+|------------+--------|
+| Workers y snapshots | Propuesta conceptual |
+| Rendering independiente | Propuesta conceptual |
+| Agentes y batching | Debate arquitectónico |
+| Rau | Proyecto externo |
+| Frame widgets | Distinción aclarada |
+| inhibit-switch-tab | Parche anunciado |
+| IGC forwarding | Aclaración histórica |
+| org-yaap | En discusión |
+| key-game | Incorporación pendiente |
+| string-empty-p | En discusión |
+| Proced/Hurd | RFC inicial |
+| Elspell | Sin resolución |
+
+* Seguimiento de IGC
+Según el informe anterior: revisión de señales y autorización para avanzar (26 noviembre); sincronización con master (27 noviembre); documentación de estructuras Lisp y pdumper (30 noviembre–2 diciembre); revisión de merges (4 diciembre); simplificación de estructuras (5–7 diciembre); herramientas de diagnóstico (7 diciembre). Pool especializado para handlers sin resultados nuevos hoy. Merge definitivo en master sin confirmación.
+
+* Código recomendado para estudiar
+| Archivo | Responsabilidad |
+|---------+-----------------|
+| src/eval.c | Evaluación Lisp |
+| src/thread.c | Hilos y sincronización |
+| src/process.c | Procesos externos |
+| src/keyboard.c | Eventos y bucle de comandos |
+| src/xdisp.c | Cálculo de redisplay |
+| src/dispnew.c | Actualización de representación |
+| src/buffer.c | Buffers |
+| src/igc.c | Recolección incremental |
+| lisp/tab-bar.el | Pestañas |
+| lisp/proced.el | Procesos del sistema |
+#+begin_src emacs-lisp
+(find-function 'display-buffer-in-tab)
+(find-function 'tab-bar-get-buffer-tab)
+(find-function 'tab-bar-select-tab)
+(find-function 'display-buffer)
+(find-function 'make-process)
+(find-function 'set-process-filter)
+(find-function 'accept-process-output)
+#+end_src
+
+* Conclusiones
+Las estrategias de Thanos y Eli pueden ser complementarias: batching y actualización selectiva son aplicables actualmente, mientras que separar evaluación, análisis sintáctico y rendering requiere cambios más profundos. Rau ofrece una alternativa para integrar aplicaciones gráficas mediante el compositor Wayland. El informe previo no anuncia la integración definitiva de IGC en master.
+
+Los esquemas interactivos del chat se han convertido en explicaciones estáticas. No se han ejecutado benchmarks ni compilado parches, ni se ha vuelto a verificar la fuente original en esta conversión.
