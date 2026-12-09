@@ -1,0 +1,114 @@
+#+TITLE: Informe técnico emacs-devel — 9 de diciembre de 2026
+#+DATE: 2026-12-09
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+
+Periodo: 8 diciembre 18:15 — 9 diciembre 18:15 (Madrid).
+25 mensajes, 9 hilos, agrupados por cabeceras de respuesta y referencias.
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-09.txt][Archivo original]] (SHA 42a597f75bc1d8a7cac6bce5c47a446e555e13e6).
+
+* ADE: primeras cifras concretas de rendimiento (4 mensajes)
+Thanos Apollo explica que supervisar agentes no equivale a compilar en batch: utiliza 3–5 sesiones principales en worktrees separados, con subagentes, y necesita detectar desviaciones antes de que terminen. Incluso una sesión visible puede bloquear la edición de otro buffer. Eli Zaretskii pide cifras y propone un intermediario externo que agrupe eventos y priorice solicitudes de intervención, en lugar de actualizar cada carácter. Señala que un filtro de proceso costoso bloquea la interacción mientras se ejecuta.
+
+** Mediciones comunicadas por Thanos
+| Métrica | Valor |
+|---------+-------|
+| Delta textual medio | 4,1 bytes |
+| Línea JSON-RPC media | 296 bytes |
+| Eventos por segundo | 54–215; pico 1580 |
+| Tráfico de texto | 16–64 KB/s; pico 466 KB/s |
+| Salida de comandos | 100–160 KB/s; pico 1,14 MB/s |
+| Registro individual herramienta/diff | 56–724 KB; otros harnesses hasta 1,9 MB |
+| Logs de sesión | 10–300 MB |
+| Buffer renderizado | p95 550 KB; p99 2 MB; máximo 9,7 MB |
+| Sesiones activas por minuto | 6–17+ |
+| Sesiones emitiendo por segundo | 2–6; máximo 15 |
+| Ráfagas agregadas | 1,9 MB/s; ~700 eventos/s |
+
+La relación 296/4,1 es aproximadamente 72:1: el coste de framing y procesamiento por evento importa más que el texto útil. Thanos afirma que parsear JSON externamente y agrupar deltas a 10 Hz reduce notablemente la CPU de filtros, pero en Emacs 30.2 gráfico con -Q y buffers de 750 KB–2 MB sigue observando pausas de 100–250+ ms, con pérdida de frames a 60 Hz en aproximadamente un tercio a dos tercios de las pulsaciones. Atribuye el problema a GC stop-the-world (~100 ms), fontificación Markdown, tablas, redisplay y herramientas MCP que necesitan estado vivo de Emacs. Son mediciones del participante, no benchmarks reproducidos aquí.
+
+#+begin_example
+Agentes -> JSON-RPC -> intermediario externo -> lotes (10 Hz)
+                                              |
+                                              v
+                         Emacs: inserción / fontificación / GC / redisplay
+                                              |
+                                     entrada del usuario
+#+end_example
+
+Eli pregunta qué son exactamente los deltas y cómo se consumen, cuestiona la atención simultánea a tantas sesiones, sugiere probar IGC para las pausas de GC y no mostrar buffers innecesarios. Considera problemática la ejecución de herramientas que tocan estado vivo. Thanos da por concluida su participación; Eli responde después. No hay diseño aceptado ni parche. Análisis adicional: a 60 Hz, 100–250 ms equivalen a 6–15 intervalos de frame; IGC podría reducir pausas de memoria, pero no elimina trabajo síncrono de fontificación o RPC. Sería útil medir latencia de entrada p95/p99 separando cada fase.
+
+* IGC: SAFE_ALLOCA y raíces conservadoras (2 mensajes)
+El commit 4f93409f43eb8277b1f174a569d21f9ed484736c en feature/igc3 sustituye SAFE_ALLOCA por SAFE_ALLOCA_NOPRO en determinados sitios para evitar crear y destruir raíces innecesarias. Robert Pluim pide orientación para futuros cambios. Helmut Eller explica la definición prevista tras el merge:
+#+begin_src c
+#ifdef HAVE_MPS
+# define SAFE_ALLOCA(size) SAFE_ALLOCA_AMBIG (size)
+#else
+# define SAFE_ALLOCA(size) SAFE_ALLOCA_NOPRO (size)
+#endif
+#+end_src
+AMBIG escanea conservadoramente el bloque; NOPRO no lo escanea. SAFE_ALLOCA sigue siendo utilizable si no preocupa el coste adicional. Helmut considera discutible que el GC antiguo no escanee esos bloques.
+Análisis: un bloque temporal de bytes sin referencias Lisp no necesita convertirse en raíz; uno que pueda contener referencias relevantes para el recolector exige revisar su protección y vida útil. El escaneo ambiguo puede retener objetos o impedir su movimiento. No es una autorización general para sustituir todas las llamadas. No se confirma el merge a master ni la documentación solicitada.
+
+* Clang 23 en macOS: dos correcciones (2 mensajes)
+Gerd Möllmann informa de dos warnings en alloc.c: línea 5492, retorno NULL pese a RETURNS_NONNULL (-Wnonnull); línea 281, hash_table_allocated_bytes asignada pero no utilizada (-Wunused-but-set-global). Propone retirar el atributo incorrecto y mostrar el contador en igc-info. Helmut confirma haber incorporado ambas correcciones. No se proporcionan los hashes en el intercambio. El primer cambio corrige un contrato de compilador, no solo ruido diagnóstico; el segundo mejora observabilidad.
+
+* Proced en GNU Hurd (4 mensajes)
+Eli acepta la idea si Emacs compila en Hurd. Donjuanplatinum confirma Emacs 32.0.50 del 28 noviembre en Debian GNU/Hurd forky/sid, x86_64-unknown-gnu0.9, con MODULES PDUMPER THREADS.
+#+begin_src sh
+configure --without-x --with-gnutls=ifavailable
+#+end_src
+Propone añadir gnu a la condición HAVE_PROCFS para list-system-processes y reutilizar gran parte del parser de process-attributes. Hurd tiene procfs parecido al de Linux, pero starttime es absoluto según el autor, mientras Linux requiere sumar boot_time; campos no soportados pueden valer cero o valores por defecto. Eli acepta cambios principalmente en C y recomienda M-x submit-emacs-patch. El autor comunica que ya envió el parche y añadirá la información omitida por no utilizar ese comando. El diff no está en este archivo; no se confirma integración. Conviene verificar unidades y semántica de timestamps y distinguir cero real de dato no disponible.
+
+* Tab Bar: conservar el foco (3 mensajes)
+Madhu aclara que sí desea seleccionar la pestaña del frame destino, pero no elevar ni seleccionar permanentemente dicho frame. Su caso usa dos pestañas con temp y temp1 y una función propia display-buffer-in-existing-tab:
+#+begin_src emacs-lisp
+(display-buffer-in-existing-tab
+ (get-buffer-create "temp1") '((reusable-frames . t)))
+#+end_src
+Propone with-selected-frame alrededor de select-frame. Martin Rudalics pregunta por qué seleccionar el frame en primer lugar. Juri Linkov rechaza cambiar funciones existentes por compatibilidad y propone restaurar el frame mediante una macro (ejemplo del hilo):
+#+begin_src emacs-lisp
+(defmacro save-selected-frame (&rest body)
+  "Execute BODY, then restore the previously selected frame."
+  (declare (indent 0))
+  `(let ((old-frame (selected-frame)))
+     (unwind-protect
+         (progn ,@body)
+       (when (frame-live-p old-frame)
+         (select-frame-set-input-focus old-frame)))))
+#+end_src
+La macro restaura el foco incluso ante salida no local si el frame sigue vivo, pero no garantiza evitar una elevación transitoria. Selección de tab, selección Lisp del frame y foco del sistema de ventanas son conceptos distintos. Sin solución definitiva integrada.
+
+* Org-yaap: reutilizar appt.el (3 mensajes)
+Morgan Willcock señala que appt.el puede emitir notificaciones de escritorio mediante una función personalizada en appt-disp-window-function y appt-delete-window-function igual a #'ignore. Amy Pillow acepta que org-yaap--alert podría adaptarse a esa ruta:
+#+begin_example
+Actual:    Org -> org-yaap -> notifications-notify
+Propuesta: Org -> appt -> función personalizada -> notifications-notify
+#+end_example
+Amy distingue integrar las opciones, propiedades y minor mode de org-yaap dentro de Org de modificar el paquete independiente: este último no puede alterar org-agenda-to-appt sin advice extensivo. No hay integración acordada.
+
+* Mission Control 0.1.0 (4 mensajes)
+Jonathan Craven anuncia [[https://github.com/joncraven/mission-control-el][mission-control-el]], GPL-3+, comando M-x mc-launch. Kanban con columnas, tarjetas, prioridad, metadatos, validación de invariantes y persistencia JSON atómica con autosave idle. Arquitectura: core/ utilidades y condiciones; api/ contratos de backends; kanban/ modelo; persist/ almacenamiento; ui/ tabulated-list y comandos. El autor comunica 42/42 ERT en Emacs 30.2 desde clon limpio; rendering rico todavía stub y otros backends sin conectar. Marcus Harnisch advierte que mc/ pertenece a multiple-cursors; Stéphane Marks añade mailcrypt. Bertieb pregunta si se utilizaron agentes o LLM, dado AgentMail y ausencia de indicación en el único commit 3b0df237248916a1ecfaaf8a795f4faf155425ef. No hay respuesta en el periodo; no es prueba de autoría mediante IA. Proyecto externo, no admisión ELPA anunciada.
+
+* with-delayed-message: mensajes temporales (1 mensaje)
+Commit master c7fa0bc32ee057cff25f6e0beb012c5cdfb18c0c de Philipp Stephani añade TEMP a with-delayed-message en lisp/subr.el y Ffuncall_with_delayed_message en src/eval.c. with_delayed_message_display guarda el mensaje anterior si se solicita; with_delayed_message_cancel lo restaura. Combina el retraso con la semántica temporal de with-temp-message, evitando que un aviso de cálculo persista tras terminar. Sean Whitton solo pide escribir “New TEMP argument” en futuros ChangeLogs. Cambio ya en master según notificación citada.
+
+* Edebug: especificaciones de macros (2 mensajes)
+Commit master 0d5a78d3058 modifica static-when/static-unless de (debug t) a (debug (sexp &rest sexp)). Stefan Monnier cuestiona que esto impida instrumentar condición y cuerpo; Philipp dice que copió static-if y plantea si la evaluación en macroexpansión confunde Edebug, o si las tres deberían usar t.
+Para ignore-error, (debug (sexp body)) sustituye t: condición no evaluada, cuerpo instrumentable; Stefan lo aprueba.
+Para handler-bind cambia ((&rest (sexp form)) body) a ((&rest (sexp form)) def-body). Philipp cita el manual: def-body cuando el cuerpo se envuelve en lambda antes de evaluarlo. La revisión de static-* sigue abierta.
+
+* Balance
+| Área | Estado |
+|------+--------|
+| ADE | Mediciones comunicadas; debate sin diseño acordado |
+| IGC SAFE_ALLOCA | Commit en feature/igc3 |
+| Clang 23 | Dos correcciones confirmadas por Helmut |
+| Proced/Hurd | Parche enviado, no revisado aquí |
+| Tab Bar | Alternativa de restauración del foco |
+| Org-yaap | Posible reutilización de appt |
+| Mission Control | Proyecto externo preliminar |
+| with-delayed-message | TEMP incorporado en master |
+| Edebug | Commit en master bajo revisión |
+
+Se ha leído el archivo completo sin refiltrar. Los ejemplos conceptuales y análisis adicionales están distinguidos de los cambios confirmados. No se han compilado parches ni reproducido mediciones. No hay anuncio de merge definitivo de IGC en el archivo.
