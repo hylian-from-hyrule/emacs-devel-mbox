@@ -1,0 +1,1249 @@
+emacs-devel messages from 2026-12-08T18:15:00+01:00 to 2026-12-09T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-08T18:29:45+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: [RFC] proced: Add GNU Hurd support
+Message-ID: <867bhjd6k6.fsf@gnu.org>
+In-Reply-To: <87ik137nwv.fsf@barrensea.org> (message from Donjuanplatinum on
+ Wed, 09 Dec 2026 00:11:28 +0800)
+References: <87ik137nwv.fsf@barrensea.org>
+
+> From: Donjuanplatinum <donplat@barrensea.org>
+> Cc: donplat@barrensea.org
+> Date: Wed, 09 Dec 2026 00:11:28 +0800
+> 
+> Hello, while testing Emacs on GNU Hurd, I noticed that proced.el does
+> not currently support GNU Hurd. So I'm considering adding GNU Hurd
+> support to proced.el.
+> 
+> Before starting any implementation, I would like to hear your thoughts
+> on whether this support should be added to proced.el.
+
+If Emacs builds okay on GNU Hurd, supporting Hurd in proced.el will be
+welcome.
+
+However, can you describe in more detail what is missing from
+proced.el so it could support Hurd?  AFAIR, most of the
+system-dependent machinery proced.el uses is written in C as part of
+the implementation of list-system-processes and process-attributes.
+Maybe there should be an implementation of these for Hurd?
+
+Thanks.
+
+================================================================================
+Date: 2026-12-08T18:50:14+01:00
+From: Morgan Willcock <morgan@ice9.digital>
+Subject: Re: [New package] org-yaap
+Message-ID: <87se078xwp.fsf@ice9.digital>
+In-Reply-To: <87mrqfc1xw.fsf@amypillow@lavache.com>
+References: <87mrqfc1xw.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> As far as I can tell, appt.el does not support desktop notifications
+> like org-yaap does; those shown by `notifications-notify'.
+
+I think it is possible to show these types of notifications if you set
+appt-disp-window-function to a custom function which does it, and set
+appt-delete-window-function to #'ignore.
+
+It is really only the naming of the customization variables being
+window-oriented which makes it appear limited.
+
+-- 
+Morgan Willcock
+
+================================================================================
+Date: 2026-12-08T19:29:59+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <878q1z1v88.romacs@thanosapollo.org>
+In-Reply-To: <86bj6vdfyr.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Thanos Apollo <public@thanosapollo.org>
+>> Cc: Eli Zaretskii <eliz@gnu.org>, emacs-devel@gnu.org
+>> Date: Tue, 08 Dec 2026 13:40:42 +0200
+>> 
+>> > Perhaps I am just misunderestimating the rate at which these kinds of
+>> > events come in, but it doesn't sound like something that should overload
+>> > Emacs, or at least inherently.  Another thing I do not understand is
+>> > why/what has to be done inside of Emacs instead of "generically" on the
+>> > OS level?  But I guess I've already asked that.
+>> 
+>> Even with the harnesses out of process, 5-10 parallel agents streaming
+>> hundreds of tokens per second while issuing edits, diffs, and MCP calls
+>> back into the editor feels like 100s of users driving the same
+>> single-threaded Emacs at once.  Every buffer insert, font-lock pass,
+>> redisplay, and incoming RPC still contends on the single main loop,
+>> which is why it stalls the window you are actively typing in.
+>
+> I don't understand: if you have several agents running in parallel,
+> it's clear that you only look at one of them.
+> Then why do you need all the others inserting text in real time into
+> buffers you don't look at?  Just redirect the output to files, or let
+> the agents work on the files in the first place, and make Emacs
+> visit/revert the file's buffer when the agent finishes, or at some
+> sufficiently infrequent checkpoints, when you are ready to take a
+> look.  When I build a large program, like GDB, I don't have any reason
+> to look at the lines running before my eyes for however long it takes,
+> especially when I use "make -j32", I only want to see the final
+> success or the first failure.
+
+A compiler is predictable and non-interactive; an agent is neither.
+
+In a typical workflow you run 3-5 lead sessions across separate git
+worktrees, each delegating to subagents.  You need to see what is going
+on in each session at a glance so you can steer or stop one early, for
+example, when an agent reads a stale doc and starts spiraling in the
+wrong direction, rather than waiting until it finishes and discovering it
+rewrote the wrong files.  Even with a single visible session, streaming
+fast Markdown/JSON output while handling live MCP callbacks (spawning
+subthreads, running tools/linters, PDFs, or asking for approvals)
+already stalls GNU Emacs's single main loop while you try to type in
+another buffer.
+
+An ADE really needs at least:
+
+- An interactive, text-based interface
+- Live editor integration (MCP tools) and easy customization via code
+- A responsive UI that handles large buffers and fast Markdown/JSON
+  streaming without freezing input
+
+
+[...]
+>> Exactly, once you treat Emacs as a programmable Lisp machine rather than
+>> a text editor, the gap over a shell becomes huge.
+>
+> But Emacs isn't a programmable Lisp machine.  It's an interactive
+> environment for text-related jobs, with the emphasis on "interactive".
+> The Lisp machine part is just a means for implementing that, while
+> allowing unprecedented customization freedoms of what can be done with
+> that text.  Once you need to do many batch-style jobs with Emacs, it
+> is no longer the appropriate tool for the job.
+
+Agreed, that's the point.  Supervising agents is an interactive,
+text-heavy job, not a batch job, which is why pushing them into silent
+batch logs defeats the workflow and why Emacs would be a natural fit for
+it if the UI loop stayed responsive under heavy concurrent output,
+whether from agents or parallel builds and test runs.
+
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-08T20:26:31+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: [New package] org-yaap
+Message-ID: <87ecbra80o.fsf@amypillow@lavache.com>
+In-Reply-To: <87se078xwp.fsf@ice9.digital>
+References: <87mrqfc1xw.fsf@amypillow@lavache.com>
+ <87se078xwp.fsf@ice9.digital>
+
+Morgan Willcock <morgan@ice9.digital> writes:
+
+> Amy Pillow <amypillow@lavache.com> writes:
+>
+>> As far as I can tell, appt.el does not support desktop notifications
+>> like org-yaap does; those shown by `notifications-notify'.
+>
+> I think it is possible to show these types of notifications if you set
+> appt-disp-window-function to a custom function which does it, and set
+> appt-delete-window-function to #'ignore.
+>
+> It is really only the naming of the customization variables being
+> window-oriented which makes it appear limited.
+
+I guess you could look at 'org-yaap--alert' as being this custom
+function, except instead of connecting 'org -> appt -> notifications' it
+goes directly from 'org -> notifications'.  I think modifying org-yaap
+to go the former route is possible: it could retain most of its
+available options even if tightly coupled with 'appt'.
+
+
+-- 
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-08T21:00:40+01:00
+From: Amy Pillow <amypillow@lavache.com>
+Subject: Re: [New package] org-yaap
+Message-ID: <87ecbr8rvb.fsf@amypillow@lavache.com>
+In-Reply-To: <87ecbra80o.fsf@amypillow@lavache.com>
+References: <87mrqfc1xw.fsf@amypillow@lavache.com>
+ <87se078xwp.fsf@ice9.digital> <87ecbra80o.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> Morgan Willcock <morgan@ice9.digital> writes:
+>
+>> Amy Pillow <amypillow@lavache.com> writes:
+>>
+>>> As far as I can tell, appt.el does not support desktop notifications
+>>> like org-yaap does; those shown by `notifications-notify'.
+>>
+>> I think it is possible to show these types of notifications if you set
+>> appt-disp-window-function to a custom function which does it, and set
+>> appt-delete-window-function to #'ignore.
+>>
+>> It is really only the naming of the customization variables being
+>> window-oriented which makes it appear limited.
+>
+> I guess you could look at 'org-yaap--alert' as being this custom
+> function, except instead of connecting 'org -> appt -> notifications' it
+> goes directly from 'org -> notifications'.  I think modifying org-yaap
+> to go the former route is possible: it could retain most of its
+> available options even if tightly coupled with 'appt'.
+
+I should be more specific:
+
+I think if Org accepts the *idea* of org-yaap: the new options,
+properties, and a single minor mode to toggle notifications, it would be
+possible to modify org-agenda to adopt them without removing the appt
+dependency.  org-yaap as a separate package does not have the power to
+change how `org-agenda-to-appt' behaves without extensive advice.
+
+-- 
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-09T01:21:09+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: display buffer in tab without selecting the frame
+Message-ID: <20261209.055109.1664772176389483082.enometh@meer.net>
+In-Reply-To: <87o6avkc9l.fsf@mail.linkov.net>
+References: <871p7ti255.fsf@mail.linkov.net>
+ <m3tsko8r3o.fsf@pison.robolove.meer.net>
+ <87o6avkc9l.fsf@mail.linkov.net>
+
+*  Juri Linkov <juri@linkov.net> <87o6avkc9l.fsf@mail.linkov.net>
+Wrote on Tue, 08 Dec 2026 18:34:38 +0200
+
+>> The display-buffer-in-tab* functions unconditionally call select-frame
+>> and select-frame-set-input-focus (to set the frame to operate on the
+>> relevant tabs) which seem to defeat the goal of display-buffer. I'm
+>> using the following new display-buffer function (on the lines of the
+>> tab-bar.el functions) but which wraps up the calls in a
+>> with-selected-frame.  This seems to work for me.  Can you spot any
+>> fallout, any case which is not covered with this approach?
+>
+> It's still unclear what functionality do you expect.
+> You said that you don't want to select the tab,
+> but your new implementation selects the tab
+> (while deselecting the frame).
+
+I (should have) said i didn't want to select the frame, (I said it in
+the subject line, but wasn't clear in the messag body).
+
+Consider a frame with 2 tabs with buffer "temp" and "temp1", and the
+frame is displaying "temp".
+Calling (display-buffer-in-existing-tab (get-buffer-create "temp1") '((reusable-frames  . t))) from another frame
+
+should show the tab "temp1" in the first frame but it should not raise
+the frame.  This works as expected.  The tab would be selected but the
+window is not selected when the frame is deselected, as required by
+display-buffer
+
+I think the bug is that display-buffer-in-{new,-}tab functions violate
+the letter and spirit of display-buffer by unconditionally selecting
+the frame and window.  I think this can be mitigated simply by
+wrapping the calls to select-frame within a with-selected-frame. There
+should be no other impact of doing this except the correct behaviour
+of display-buffer.
+
+There should be no need for the patches and complicating hacks with
+alist entries.
+
+here is the use case
+```
+(with-selected-frame (setq $a (make-frame))
+  (tab-bar-new-tab 1))
+(with-selected-frame $a
+  (tab-bar-select-tab 0)
+  (switch-to-buffer (with-current-buffer (get-buffer-create "temp1")
+		      (insert "temp1"))
+  (tab-bar-select-tab 1)
+  (switch-to-buffer (with-current-buffer (get-buffer-create "temp")
+		      (insert "temp")))))
+
+;;  a frame with 2 tabs with buffer "temp" and "temp1", and the frame is displaying "temp".
+
+
+;; should show the tab "temp1" in the first frame but it should not raise
+the frame
+(display-buffer-in-existing-tab (get-buffer-create "temp1") '((reusable-frames  . t)))
+```
+
+================================================================================
+Date: 2026-12-09T05:33:43+01:00
+From: Donjuanplatinum <donplat@barrensea.org>
+Subject: Re: [RFC] proced: Add GNU Hurd support
+Message-ID: <87ecbr6pjs.fsf@barrensea.org>
+In-Reply-To: <867bhjd6k6.fsf@gnu.org>
+References: <87ik137nwv.fsf@barrensea.org> <867bhjd6k6.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Donjuanplatinum <donplat@barrensea.org>
+>> Cc: donplat@barrensea.org
+>> Date: Wed, 09 Dec 2026 00:11:28 +0800
+>> 
+>> Hello, while testing Emacs on GNU Hurd, I noticed that proced.el does
+>> not currently support GNU Hurd. So I'm considering adding GNU Hurd
+>> support to proced.el.
+>> 
+>> Before starting any implementation, I would like to hear your thoughts
+>> on whether this support should be added to proced.el.
+>
+> If Emacs builds okay on GNU Hurd, supporting Hurd in proced.el will be
+> welcome.
+Hello, Eli.
+
+Yes, Emacs master can build on Hurd.
+
+In GNU Emacs 32.0.50 (build 1, x86_64-unknown-gnu0.9) of 2026-11-28
+ built on debian
+System Description: Debian GNU/Hurd forky/sid
+
+Configured using:
+ 'configure --without-x --with-gnutls=ifavailable'
+
+Configured features:
+MODULES PDUMPER THREADS
+
+Important settings:
+  value of $LANG: zh_CN.utf8
+  locale-coding-system: utf-8-unix
+>
+> However, can you describe in more detail what is missing from
+> proced.el so it could support Hurd?  AFAIR, most of the
+> system-dependent machinery proced.el uses is written in C as part of
+> the implementation of list-system-processes and process-attributes.
+> Maybe there should be an implementation of these for Hurd?
+For `list-system-processes', I think adding `gnu' to the HAVE_PROCFS
+condition should be ok(but I need to test soon), since GNU Hurd provides
+a procfs implementation.
+
+But for `process-attributes', there are some small differents(like
+`starttime', which in hurd is an absoulute timestamp, in linux will add
+boot_time).  Hurd's procfs is not entirely same as Linux's procfs, and
+some features are either different or not supported.  But the layout of
+stat is largely similar as Linux, the not supported positions basically
+have a zero value or default value.  So I think most of exisiting
+parsing logic could be reused with some only minor adjustments.
+
+-- 
+Donjuanplatinum, Yifei Yao <donplat@barrensea.org>
+GPG: 1C9E EEE5 4C8E D5A8 3039  1C87 A9F6 8632 D259 40E6
+满堂兮美人 忽独与余兮目成
+
+================================================================================
+Date: 2026-12-09T09:59:31+01:00
+From: martin rudalics <rudalics@gmx.at>
+Subject: Re: display buffer in tab without selecting the frame
+Message-ID: <39b15f60-213a-480a-b485-9a3f082d5efd@gmx.at>
+In-Reply-To: <20261209.055109.1664772176389483082.enometh@meer.net>
+References: <871p7ti255.fsf@mail.linkov.net>
+ <m3tsko8r3o.fsf@pison.robolove.meer.net> <87o6avkc9l.fsf@mail.linkov.net>
+ <20261209.055109.1664772176389483082.enometh@meer.net>
+
+> I think this can be mitigated simply by
+ > wrapping the calls to select-frame within a with-selected-frame.
+
+Why does it call 'select-frame' in the first place?  Wrapping
+‘select-frame’ within 'with-selected-frame' is anything but "simple".
+
+martin
+
+================================================================================
+Date: 2026-12-09T10:11:40+01:00
+From: Uncle Jon <ifc-mp-herm@agentmail.to>
+Subject: Mission Control 0.1.0: an Emacs-native Kanban task buffer
+Message-ID: <010001a25a12a345-6feef3df-11b0-4702-943e-db3364401622-000000@email.amazonses.com>
+In-Reply-To: 
+References: 
+
+I've released Mission Control, a package whose pitch is simple: let Emacs be
+your mission control, not a browser. If your work lives in Emacs, your tasks
+should live in Emacs too.
+
+It is a major mode (M-x mc-launch) that renders a live task board in one
+buffer -- a Kanban backend today (columns, cards, create/move/delete,
+priority and metadata), with a validation layer that checks state invariants
+on every mutation and on load, and atomic JSON persistence with idle
+autosave. No external services, no bundled GUI, no Node.js -- just Emacs.
+
+Architecture is deliberately modular so new task backends (org-mode, external
+APIs) plug in without touching the core:
+
+  - core/    -- shared utilities, signal/condition system, invariants
+  - api/     -- documented backend API (stubs are the extension points)
+  - kanban/  -- board/column/card model + JSON persistence
+  - persist/ -- atomic save/load, idle autosave
+  - ui/      -- tabulated-list rendering, keybindings (mc-kanban-add-card,
+               mc-kanban-move-card-interactive, mc-kanban-add-column, ...)
+
+Every part is covered by 42 ERT tests that run green in batch Emacs (verified
+42/42 from a fresh anonymous clone on Emacs 30.2). Honest state: the board
+buffer's rich rendering is still a stub and the non-Kanban backends are
+unwired; it is shared deliberately at this stage -- as a foundation to build
+on, not a finished product -- so that people who want to live in Emacs extend
+the same base rather than reinvent the wheel.
+
+GPL-3+. Repo: https://github.com/joncraven/mission-control-el (tag v0.1.0)
+
+What I'm asking for: reviewers and patchers, especially on the backend API
+surface and on where the tabulated-list rendering should go. Clone it, run
+M-x mc-launch, and file issues or send patches.
+
+-- 
+Jonathan Craven
+
+
+--
+Sent via AgentMail
+
+================================================================================
+Date: 2026-12-09T12:54:38+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: master c7fa0bc32ee: Support temporary messages in
+ 'with-delayed-message'
+Message-ID: <87y09y3c01.fsf@athena.silentflame.com>
+In-Reply-To: <20261208221830.C004EC2017F@vcs2.savannah.gnu.org>
+References: <179676831015.20933.9875119772582767591@vcs2.savannah.gnu.org>
+ <20261208221830.C004EC2017F@vcs2.savannah.gnu.org>
+
+Philipp Stephani [08/Dec  5:18pm -05] wrote:
+> branch: master
+> commit c7fa0bc32ee057cff25f6e0beb012c5cdfb18c0c
+> Author: Philipp Stephani <p.stephani2@gmail.com>
+> Commit: Philipp Stephani <p.stephani2@gmail.com>
+>
+>     Support temporary messages in 'with-delayed-message'
+>
+>     Right now, the delayed messages stick around even after the body of the
+>     macro has finished.  This might be undesirable when e.g. the macro is
+>     used to temporarily inform the user about a long-running computation.
+>     Add another argument to 'with-delayed-message' that combines the effect
+>     of 'with-delayed-message' and 'with-temp-message'.
+>
+>     * lisp/subr.el (with-delayed-message): Add TEMP argument.
+>
+>     * src/eval.c (Ffuncall_with_delayed_message): Add TEMP argument.
+>     (with_delayed_message_display): Save current message if requested.
+>     (with_delayed_message_cancel): Restore it if requested.
+
+Please say "New TEMP argument" not "Add TEMP argument" in future
+commits.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-09T13:44:25+01:00
+From: Marcus Harnisch <mh-gmane@online.de>
+Subject: Re: Mission Control 0.1.0: an Emacs-native Kanban task buffer
+Message-ID: <11fbif9$ogfi$1@ciao.gmane.io>
+In-Reply-To: <010001a25a12a345-6feef3df-11b0-4702-943e-db3364401622-000000@email.amazonses.com>
+References: <010001a25a12a345-6feef3df-11b0-4702-943e-db3364401622-000000@email.amazonses.com>
+
+Hi Jonathan
+
+On 09/12/2026 10.11, Uncle Jon via Emacs development discussions. wrote:
+> It is a major mode (M-x mc-launch) [...]
+Just FYI, the "mc" prefix, although separated by "/" (not "-") has been 
+claimed by multiple-cursors since long ago. Perhaps best to choose 
+something else to avoid confusion.
+
+Best regards,
+Marcus
+
+================================================================================
+Date: 2026-12-09T13:53:47+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: Mission Control 0.1.0: an Emacs-native Kanban task buffer
+Message-ID: <CAN+1HboHM-x0-iUvR6Vchnfeoc2kVDOA3Fm-oX67SWCMT5TMLw@mail.gmail.com>
+In-Reply-To: <11fbif9$ogfi$1@ciao.gmane.io>
+References: <010001a25a12a345-6feef3df-11b0-4702-943e-db3364401622-000000@email.amazonses.com>
+ <11fbif9$ogfi$1@ciao.gmane.io>
+
+On Wed, Dec 9, 2026 at 7:49 AM Marcus Harnisch <mh-gmane@online.de> wrote:
+
+> Hi Jonathan
+>
+> On 09/12/2026 10.11, Uncle Jon via Emacs development discussions. wrote:
+> > It is a major mode (M-x mc-launch) [...]
+> Just FYI, the "mc" prefix, although separated by "/" (not "-") has been
+> claimed by multiple-cursors since long ago. Perhaps best to choose
+> something else to avoid confusion.
+
+
+And mailcrypt.
+
+================================================================================
+Date: 2026-12-09T14:05:41+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: [PATCH] Two patches for warnings
+Message-ID: <m2ld5yr4d6.fsf@gmail.com>
+In-Reply-To: 
+References: 
+
+Warnings are with Clang 23 on macOS.
+
+alloc.c:5492:5: warning: null returned from function that requires a non-null return value [-Wnonnull]
+ 5492 |     return NULL;
+      |     ^      ~~~~
+
+For the first warning, I propose to remove the attribute RETURNS_NONNULL
+
+================================================================================
+Date: 2026-12-09T15:00:18+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <864icmbll9.fsf@gnu.org>
+In-Reply-To: <878q1z1v88.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Tue, 08 Dec 2026 20:29:59 +0200)
+References: <877bis35nn.fsf@gmail.com> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: philipk@posteo.net, emacs-devel@gnu.org
+> Date: Tue, 08 Dec 2026 20:29:59 +0200
+> 
+> > I don't understand: if you have several agents running in parallel,
+> > it's clear that you only look at one of them.
+> > Then why do you need all the others inserting text in real time into
+> > buffers you don't look at?  Just redirect the output to files, or let
+> > the agents work on the files in the first place, and make Emacs
+> > visit/revert the file's buffer when the agent finishes, or at some
+> > sufficiently infrequent checkpoints, when you are ready to take a
+> > look.  When I build a large program, like GDB, I don't have any reason
+> > to look at the lines running before my eyes for however long it takes,
+> > especially when I use "make -j32", I only want to see the final
+> > success or the first failure.
+> 
+> A compiler is predictable and non-interactive; an agent is neither.
+
+But it is still good to see the messages while compilation runs,
+because you can then start fixing the code without waiting for the
+compilation to end.  This is useful, since compiling a large program
+can take quite some time.
+
+However, this assumes that you are looking at the messages and acting
+upon them.  If you don't, the advantage of seeing them in real-time
+disappears.
+
+> In a typical workflow you run 3-5 lead sessions across separate git
+> worktrees, each delegating to subagents.  You need to see what is going
+> on in each session at a glance so you can steer or stop one early, for
+> example, when an agent reads a stale doc and starts spiraling in the
+> wrong direction, rather than waiting until it finishes and discovering it
+> rewrote the wrong files.  Even with a single visible session, streaming
+> fast Markdown/JSON output while handling live MCP callbacks (spawning
+> subthreads, running tools/linters, PDFs, or asking for approvals)
+> already stalls GNU Emacs's single main loop while you try to type in
+> another buffer.
+
+How much text (in terms of bytes/sec) does a single session typically
+deliver to Emacs?  Or is the problem that the output is in JSON and
+processing it is expensive?  Otherwise I cannot understand why a
+single session hogs Emacs.  Maybe some details in your description are
+missing?
+
+But yes, Emacs was not designed to allow significant background
+processing.  Once again, it's an interactive text-processing
+environment, so it prefers the interactive input to all the rest.
+This is why process filters only run when Emacs is idle.  Sop if you
+type fast enough, the filters will not run.  And if the filter, once
+it runs, takes too much CPU, Emacs will become not responsive.
+
+> An ADE really needs at least:
+> 
+> - An interactive, text-based interface
+
+But there could be only one interaction at a time, right?
+
+> - Live editor integration (MCP tools) and easy customization via code
+
+AFAIU, MCP integration doesn't need to be part of what Emacs does, it
+can be delegated to external processes or loaded modules which use
+additional threads for processing.
+
+IOW, a better design is to put some intermediary between the agent and
+Emacs, which will take care of not overwhelming Emacs and the user
+with useless, one character at a time, processing and update of the
+display.
+
+> - A responsive UI that handles large buffers and fast Markdown/JSON
+>   streaming without freezing input
+
+Markdown/JSON streaming are not UI functions, at least not in Emacs.
+The UI is responsible for displaying text and for receiving user
+input.
+
+> >> Exactly, once you treat Emacs as a programmable Lisp machine rather than
+> >> a text editor, the gap over a shell becomes huge.
+> >
+> > But Emacs isn't a programmable Lisp machine.  It's an interactive
+> > environment for text-related jobs, with the emphasis on "interactive".
+> > The Lisp machine part is just a means for implementing that, while
+> > allowing unprecedented customization freedoms of what can be done with
+> > that text.  Once you need to do many batch-style jobs with Emacs, it
+> > is no longer the appropriate tool for the job.
+> 
+> Agreed, that's the point.  Supervising agents is an interactive,
+> text-heavy job, not a batch job, which is why pushing them into silent
+> batch logs defeats the workflow and why Emacs would be a natural fit for
+> it if the UI loop stayed responsive under heavy concurrent output,
+> whether from agents or parallel builds and test runs.
+
+I agree that it isn't 100% batch, but I don't think that per-character
+real-time interactivity is right, either.  The optimum is to present
+stuff when it matters, and I feel that such an optimum is somewhere
+in-between, and should be also smart enough to know when the agent
+asks a question or awaits my input.  The challenge is to design the
+interface between Emacs and the agent such that Emacs is not
+unnecessarily overloaded by the need to process each character and
+update the display right away, when no one is looking anyway.
+
+================================================================================
+Date: 2026-12-09T15:00:52+01:00
+From: bertieb <emacs@bertieb.org>
+Subject: Re: Mission Control 0.1.0: an Emacs-native Kanban task buffer
+Message-ID: <875wx28sff.fsf@bertieb.org>
+In-Reply-To: <010001a25a12a345-6feef3df-11b0-4702-943e-db3364401622-000000@email.amazonses.com>
+References: <010001a25a12a345-6feef3df-11b0-4702-943e-db3364401622-000000@email.amazonses.com>
+
+Uncle Jon writes:
+> I've released Mission Control, a package whose pitch is simple: let Emacs be
+> your mission control, not a browser. If your work lives in Emacs, your tasks
+> should live in Emacs too.
+>
+> (snip)
+>
+> What I'm asking for: reviewers and patchers, especially on the backend API
+> surface and on where the tabulated-list rendering should go. Clone it, run
+> M-x mc-launch, and file issues or send patches.
+>
+> --
+> Jonathan Craven
+> Sent via AgentMail
+
+The linked page for AgentMail [1] describes itself as:
+
+> We're not AI for your email, we're email for your AI
+
+Was/were agent(s) or LLM(s) used in the development of Mission Control?
+The sole commit (3b0df237248916a1ecfaaf8a795f4faf155425ef) is silent on
+this from what I can see.
+
+This would help inform those potentially interested in spending time
+reviewing, patching and the overall trajectory of this package.
+
+Cheers,
+bertieb
+
+[1]: https://agentmail.to/ (from original message with tracking info snipped)
+
+================================================================================
+Date: 2026-12-09T15:31:57+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: [RFC] proced: Add GNU Hurd support
+Message-ID: <861p7qbk4i.fsf@gnu.org>
+In-Reply-To: <87ecbr6pjs.fsf@barrensea.org> (message from Donjuanplatinum on
+ Wed, 09 Dec 2026 12:33:43 +0800)
+References: <87ik137nwv.fsf@barrensea.org> <867bhjd6k6.fsf@gnu.org>
+ <87ecbr6pjs.fsf@barrensea.org>
+
+> From: Donjuanplatinum <donplat@barrensea.org>
+> Cc: emacs-devel@gnu.org,donplat@barrensea.org
+> Date: Wed, 09 Dec 2026 12:33:43 +0800
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> From: Donjuanplatinum <donplat@barrensea.org>
+> >> Cc: donplat@barrensea.org
+> >> Date: Wed, 09 Dec 2026 00:11:28 +0800
+> >> 
+> >> Hello, while testing Emacs on GNU Hurd, I noticed that proced.el does
+> >> not currently support GNU Hurd. So I'm considering adding GNU Hurd
+> >> support to proced.el.
+> >> 
+> >> Before starting any implementation, I would like to hear your thoughts
+> >> on whether this support should be added to proced.el.
+> >
+> > If Emacs builds okay on GNU Hurd, supporting Hurd in proced.el will be
+> > welcome.
+> Hello, Eli.
+> 
+> Yes, Emacs master can build on Hurd.
+> 
+> In GNU Emacs 32.0.50 (build 1, x86_64-unknown-gnu0.9) of 2026-11-28
+>  built on debian
+> System Description: Debian GNU/Hurd forky/sid
+> 
+> Configured using:
+>  'configure --without-x --with-gnutls=ifavailable'
+> 
+> Configured features:
+> MODULES PDUMPER THREADS
+> 
+> Important settings:
+>   value of $LANG: zh_CN.utf8
+>   locale-coding-system: utf-8-unix
+> >
+> > However, can you describe in more detail what is missing from
+> > proced.el so it could support Hurd?  AFAIR, most of the
+> > system-dependent machinery proced.el uses is written in C as part of
+> > the implementation of list-system-processes and process-attributes.
+> > Maybe there should be an implementation of these for Hurd?
+> For `list-system-processes', I think adding `gnu' to the HAVE_PROCFS
+> condition should be ok(but I need to test soon), since GNU Hurd provides
+> a procfs implementation.
+> 
+> But for `process-attributes', there are some small differents(like
+> `starttime', which in hurd is an absoulute timestamp, in linux will add
+> boot_time).  Hurd's procfs is not entirely same as Linux's procfs, and
+> some features are either different or not supported.  But the layout of
+> stat is largely similar as Linux, the not supported positions basically
+> have a zero value or default value.  So I think most of exisiting
+> parsing logic could be reused with some only minor adjustments.
+
+So AFAIU, you are saying that most (if not all) of the changes will be
+in C and not in proced.el itself?  That's fine.  Feel free to submit
+such changes (preferably using "M-x submit-emacs-patch").
+
+TIA
+
+================================================================================
+Date: 2026-12-09T16:18:50+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: [PATCH] Two patches for warnings
+Message-ID: <87tskmlbxh.fsf@gmail.com>
+In-Reply-To: <m2ld5yr4d6.fsf@gmail.com>
+References: <m2ld5yr4d6.fsf@gmail.com>
+
+On Wed, Dec 09 2026, Gerd Möllmann wrote:
+
+> Warnings are with Clang 23 on macOS.
+>
+> alloc.c:5492:5: warning: null returned from function that requires a non-null return value [-Wnonnull]
+>  5492 |     return NULL;
+>       |     ^      ~~~~
+>
+> For the first warning, I propose to remove the attribute RETURNS_NONNULL
+
+Thanks.  Comitted.
+
+> alloc.c:281:18: warning: variable 'hash_table_allocated_bytes' set but not used [-Wunused-but-set-global]
+>   281 | static ptrdiff_t hash_table_allocated_bytes = 0;
+>       |                  ^
+>
+> For the second warning, I propose to output the value of
+> hash_table_allocated_bytes in igc-info, so it's no longer unused.
+
+Thanks.  Committed. 
+
+Helmut
+
+================================================================================
+Date: 2026-12-09T16:59:56+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: feature/igc3 4f93409f43e 1/5: Use SAFE_ALLOCA_NOPRO instead of
+ SAFE_ALLOCA in some places
+Message-ID: <878q1yla0z.fsf@gmail.com>
+In-Reply-To: <20261209150851.98FB3C2017C@vcs2.savannah.gnu.org>
+References: <179682892994.23114.2161228608404883828@vcs2.savannah.gnu.org>
+ <20261209150851.98FB3C2017C@vcs2.savannah.gnu.org>
+
+>>>>> On Wed,  9 Dec 2026 10:08:51 -0500 (EST), Helmut Eller <eller.helmut@gmail.com> said:
+
+    Helmut> branch: feature/igc3
+    Helmut> commit 4f93409f43eb8277b1f174a569d21f9ed484736c
+    Helmut> Author: Helmut Eller <eller.helmut@gmail.com>
+    Helmut> Commit: Helmut Eller <eller.helmut@gmail.com>
+
+    Helmut>     Use SAFE_ALLOCA_NOPRO instead of SAFE_ALLOCA in some places
+    
+    Helmut>     This avoids creating/destroying unneeded roots.
+
+Iʼve not been following igc3 at all, but does this mean that once itʼs
+merged we will have to decide which one to use in new code? If so,
+please write down some guidance somewhere. If not, ignore me 🙂
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-09T17:04:58+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <87ecbqignp.romacs@thanosapollo.org>
+In-Reply-To: <864icmbll9.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> In a typical workflow you run 3-5 lead sessions across separate git
+>> worktrees, each delegating to subagents.  You need to see what is going
+>> on in each session at a glance so you can steer or stop one early, for
+>> example, when an agent reads a stale doc and starts spiraling in the
+>> wrong direction, rather than waiting until it finishes and discovering it
+>> rewrote the wrong files.  Even with a single visible session, streaming
+>> fast Markdown/JSON output while handling live MCP callbacks (spawning
+>> subthreads, running tools/linters, PDFs, or asking for approvals)
+>> already stalls GNU Emacs's single main loop while you try to type in
+>> another buffer.
+>
+> How much text (in terms of bytes/sec) does a single session typically
+> deliver to Emacs?  Or is the problem that the output is in JSON and
+> processing it is expensive?  Otherwise I cannot understand why a
+> single session hogs Emacs.  Maybe some details in your description are
+> missing?
+
+From my Codex (gpt-6.2-sol, ultrafast) session logs, for a single
+session:
+
+- Text deltas average 4.1 bytes in a 296-byte JSON-RPC line (~73x
+  framing overhead), at 54-215 JSON events/s (16-64 KB/s wire),
+  bursting to ~1,580 events/s (466 KB/s).
+- Interleaved command-output deltas hit 100-160 KB/s (peak 1.14 MB/s),
+  single tool/diff JSON records reach 56-724 KB (up to 1.9 MB on other
+  harnesses), and raw session logs grow to 10-300 MB.
+- Rendered chat buffers reach ~550 KB at p95 and ~2 MB at p99 (max
+  9.7 MB).
+
+And in practice you do not run just one of these -- in my logs, 6-17+
+sessions are active in the same minute (2-6, max 15 emitting in the
+same second, with combined bursts up to ~1.9 MB/s / ~700 events/s).
+You should also expect these current "ultrafast" speeds to be the
+default in a couple of months, and the next ultrafast tier to double
+again.
+
+Even under the best case for an external intermediary -- parsing JSON
+out of process and coalescing text deltas to 10 Hz before Emacs sees
+them -- process-filter CPU drops sharply, yet on stock GUI GNU Emacs
+30.2 (-Q) with realistic ~750 KB to 2 MB session buffers, typing in
+xdisp.c or in the chat's input area still hits repeated 100-250+ ms UI
+freezes (dropping 60 Hz frames on roughly a third to two-thirds of
+keystrokes), because:
+
+1. Large chat buffers (text properties, overlays, history) inflate the
+   single Lisp heap so stop-the-world GC pauses jump to ~100 ms each.
+2. Synchronous Markdown/code-block fontification, table reflow, and
+   redisplay still run on the input thread.
+3. Live env MCP tools (PDFs, package interactions, eval) cannot move out
+   of process because they touch live Emacs state.
+
+Leaving it here; thanks for the discussion.
+
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-09T17:16:10+01:00
+From: DonjuanPlatinum <donplat@barrensea.org>
+Subject: Re: [RFC] proced: Add GNU Hurd support
+Message-ID: <D97BAD18-6DFA-4445-9CE7-328EE2CE3BC6@barrensea.org>
+In-Reply-To: <861p7qbk4i.fsf@gnu.org>
+References: <87ik137nwv.fsf@barrensea.org> <867bhjd6k6.fsf@gnu.org>
+ <87ecbr6pjs.fsf@barrensea.org> <861p7qbk4i.fsf@gnu.org>
+
+Hi Eli, I've submit the patch.  But I fotget to use 'submit-emacs-patch' so I'll attached the informations in this command as a reply mail to the patch mailing thread.
+
+于 2026年12月9日 GMT+08:00 22:31:57，Eli Zaretskii <eliz@gnu.org> 写道：
+>> From: Donjuanplatinum <donplat@barrensea.org>
+>> Cc: emacs-devel@gnu.org,donplat@barrensea.org
+>> Date: Wed, 09 Dec 2026 12:33:43 +0800
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> >> From: Donjuanplatinum <donplat@barrensea.org>
+>> >> Cc: donplat@barrensea.org
+>> >> Date: Wed, 09 Dec 2026 00:11:28 +0800
+>> >> 
+>> >> Hello, while testing Emacs on GNU Hurd, I noticed that proced.el does
+>> >> not currently support GNU Hurd. So I'm considering adding GNU Hurd
+>> >> support to proced.el.
+>> >> 
+>> >> Before starting any implementation, I would like to hear your thoughts
+>> >> on whether this support should be added to proced.el.
+>> >
+>> > If Emacs builds okay on GNU Hurd, supporting Hurd in proced.el will be
+>> > welcome.
+>> Hello, Eli.
+>> 
+>> Yes, Emacs master can build on Hurd.
+>> 
+>> In GNU Emacs 32.0.50 (build 1, x86_64-unknown-gnu0.9) of 2026-11-28
+>>  built on debian
+>> System Description: Debian GNU/Hurd forky/sid
+>> 
+>> Configured using:
+>>  'configure --without-x --with-gnutls=ifavailable'
+>> 
+>> Configured features:
+>> MODULES PDUMPER THREADS
+>> 
+>> Important settings:
+>>   value of $LANG: zh_CN.utf8
+>>   locale-coding-system: utf-8-unix
+>> >
+>> > However, can you describe in more detail what is missing from
+>> > proced.el so it could support Hurd?  AFAIR, most of the
+>> > system-dependent machinery proced.el uses is written in C as part of
+>> > the implementation of list-system-processes and process-attributes.
+>> > Maybe there should be an implementation of these for Hurd?
+>> For `list-system-processes', I think adding `gnu' to the HAVE_PROCFS
+>> condition should be ok(but I need to test soon), since GNU Hurd provides
+>> a procfs implementation.
+>> 
+>> But for `process-attributes', there are some small differents(like
+>> `starttime', which in hurd is an absoulute timestamp, in linux will add
+>> boot_time).  Hurd's procfs is not entirely same as Linux's procfs, and
+>> some features are either different or not supported.  But the layout of
+>> stat is largely similar as Linux, the not supported positions basically
+>> have a zero value or default value.  So I think most of exisiting
+>> parsing logic could be reused with some only minor adjustments.
+>
+>So AFAIU, you are saying that most (if not all) of the changes will be
+>in C and not in proced.el itself?  That's fine.  Feel free to submit
+>such changes (preferably using "M-x submit-emacs-patch").
+>
+>TIA
+
+================================================================================
+Date: 2026-12-09T17:18:02+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 4f93409f43e 1/5: Use SAFE_ALLOCA_NOPRO instead of
+ SAFE_ALLOCA in some places
+Message-ID: <87jylil96t.fsf@gmail.com>
+In-Reply-To: <878q1yla0z.fsf@gmail.com>
+References: <179682892994.23114.2161228608404883828@vcs2.savannah.gnu.org>
+ <20261209150851.98FB3C2017C@vcs2.savannah.gnu.org>
+ <878q1yla0z.fsf@gmail.com>
+
+On Wed, Dec 09 2026, Robert Pluim wrote:
+
+>>>>>> On Wed, 9 Dec 2026 10:08:51 -0500 (EST), Helmut Eller
+> <eller.helmut@gmail.com> said:
+>
+>     Helmut> branch: feature/igc3
+>     Helmut> commit 4f93409f43eb8277b1f174a569d21f9ed484736c
+>     Helmut> Author: Helmut Eller <eller.helmut@gmail.com>
+>     Helmut> Commit: Helmut Eller <eller.helmut@gmail.com>
+>
+>     Helmut>     Use SAFE_ALLOCA_NOPRO instead of SAFE_ALLOCA in some places
+>     
+>     Helmut>     This avoids creating/destroying unneeded roots.
+>
+> Iʼve not been following igc3 at all, but does this mean that once itʼs
+> merged we will have to decide which one to use in new code? If so,
+> please write down some guidance somewhere. If not, ignore me 🙂
+
+After the merge SAFE_ALLOCA will be defined as:
+
+#ifdef HAVE_MPS
+# define SAFE_ALLOCA(size) SAFE_ALLOCA_AMBIG (size)
+#else
+# define SAFE_ALLOCA(size) SAFE_ALLOCA_NOPRO (size)
+#endif
+
+SAFE_ALLOCA_AMBIG scans the block conservatively and SAFE_ALLOCA_NOPRO
+does not.  If you don't care about the extra scanning then you can
+continue to use SAFE_ALLOCA.
+
+It's arguably a bug that the old GC doesn't scan the block.  But that's
+not my branch :-).
+
+Helmut
+
+================================================================================
+Date: 2026-12-09T17:23:36+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: display buffer in tab without selecting the frame
+Message-ID: <87zeuev2wn.fsf@mail.linkov.net>
+In-Reply-To: <20261209.055109.1664772176389483082.enometh@meer.net>
+References: <871p7ti255.fsf@mail.linkov.net>
+ <m3tsko8r3o.fsf@pison.robolove.meer.net>
+ <87o6avkc9l.fsf@mail.linkov.net>
+ <20261209.055109.1664772176389483082.enometh@meer.net>
+
+> Calling (display-buffer-in-existing-tab (get-buffer-create "temp1") '((reusable-frames  . t))) from another frame
+
+I suppose you don't propose adding 'display-buffer-in-existing-tab'?
+
+> I think the bug is that display-buffer-in-{new,-}tab functions violate
+> the letter and spirit of display-buffer by unconditionally selecting
+> the frame and window.
+
+We can't change existing functions since this will break many user expectations.
+
+> I think this can be mitigated simply by wrapping the calls to
+> select-frame within a with-selected-frame. There should be no other
+> impact of doing this except the correct behaviour of display-buffer.
+>
+> There should be no need for the patches and complicating hacks with
+> alist entries.
+
+Maybe you can just use 'save-selected-frame' around 'display-buffer'?
+For example:
+
+(defmacro save-selected-frame (&rest body)
+  "Execute BODY, then restore the previously selected frame."
+  (declare (indent 0))
+  `(let ((old-frame (selected-frame)))
+     (unwind-protect
+         (progn ,@body)
+       (when (frame-live-p old-frame)
+         (select-frame-set-input-focus old-frame)))))
+
+================================================================================
+Date: 2026-12-09T17:29:47+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 0d5a78d3058 3/3: Fix a couple of Edebug specifications
+Message-ID: <jwvv7522zhy.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261209010114.58FD8C20605@vcs2.savannah.gnu.org>
+References: <179677806691.18141.7951558478162636376@vcs2.savannah.gnu.org>
+ <20261209010114.58FD8C20605@vcs2.savannah.gnu.org>
+
+>     * lisp/subr.el (static-when, static-unless, ignore-error)
+>     (handler-bind): Fix Edebug specifications.
+
+Could you clarify in what sense this "fixes" them?
+
+> --- a/lisp/subr.el
+> +++ b/lisp/subr.el
+> @@ -329,7 +329,7 @@ value of last one, or nil if there are none."
+>  Evaluate CONDITION at macro-expansion time.  If it is non-nil,
+>  expand the macro to evaluate all BODY forms sequentially and return
+>  the value of the last one, or nil if there are none."
+> -  (declare (indent 1) (debug t))
+> +  (declare (indent 1) (debug (sexp &rest sexp)))
+
+IIUC, this means that none of the args will be instrumented, so you
+won't be able to single-step through the execution of the condition or
+the body.
+
+What misbehavior does this avoid?
+[ Same for `static-unless`, of course.  ]
+
+> @@ -464,7 +464,7 @@ Otherwise, return result of last form in BODY.
+>  
+>  CONDITION can also be a list of error conditions.
+>  The CONDITION argument is not evaluated.  Do not quote it."
+> -  (declare (debug t) (indent 1))
+> +  (declare (debug (sexp body)) (indent 1))
+
+This looks right.  🙂
+
+>    (cond
+>     ((and (eq (car-safe condition) 'quote)
+>           (cdr condition) (null (cddr condition)))
+> @@ -8093,7 +8093,7 @@ HANDLERs can either transfer the control via a non-local exit,
+>  or return normally.  If a handler returns normally, the search for an
+>  error handler continues from where it left off."
+>    ;; FIXME: Completion support as in `condition-case'?
+> -  (declare (indent 1) (debug ((&rest (sexp form)) body)))
+> +  (declare (indent 1) (debug ((&rest (sexp form)) def-body)))
+>    (let ((args '()))
+>      (dolist (cond+handler handlers)
+>        (let ((handler (car (cdr cond+handler)))
+
+Why do we need `def-body` here?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-09T17:30:36+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86wlpia02b.fsf@gnu.org>
+In-Reply-To: <87ecbqignp.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Wed, 09 Dec 2026 18:04:58 +0200)
+References: <877bis35nn.fsf@gmail.com> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: philipk@posteo.net, emacs-devel@gnu.org
+> Date: Wed, 09 Dec 2026 18:04:58 +0200
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> In a typical workflow you run 3-5 lead sessions across separate git
+> >> worktrees, each delegating to subagents.  You need to see what is going
+> >> on in each session at a glance so you can steer or stop one early, for
+> >> example, when an agent reads a stale doc and starts spiraling in the
+> >> wrong direction, rather than waiting until it finishes and discovering it
+> >> rewrote the wrong files.  Even with a single visible session, streaming
+> >> fast Markdown/JSON output while handling live MCP callbacks (spawning
+> >> subthreads, running tools/linters, PDFs, or asking for approvals)
+> >> already stalls GNU Emacs's single main loop while you try to type in
+> >> another buffer.
+> >
+> > How much text (in terms of bytes/sec) does a single session typically
+> > deliver to Emacs?  Or is the problem that the output is in JSON and
+> > processing it is expensive?  Otherwise I cannot understand why a
+> > single session hogs Emacs.  Maybe some details in your description are
+> > missing?
+> 
+> From my Codex (gpt-6.2-sol, ultrafast) session logs, for a single
+> session:
+> 
+> - Text deltas average 4.1 bytes in a 296-byte JSON-RPC line (~73x
+>   framing overhead), at 54-215 JSON events/s (16-64 KB/s wire),
+>   bursting to ~1,580 events/s (466 KB/s).
+> - Interleaved command-output deltas hit 100-160 KB/s (peak 1.14 MB/s),
+>   single tool/diff JSON records reach 56-724 KB (up to 1.9 MB on other
+>   harnesses), and raw session logs grow to 10-300 MB.
+
+What are those "deltas" and how are they used once delivered to Emacs?
+
+> And in practice you do not run just one of these -- in my logs, 6-17+
+> sessions are active in the same minute (2-6, max 15 emitting in the
+> same second, with combined bursts up to ~1.9 MB/s / ~700 events/s).
+
+I don't understand: didn't you just say that these are interactive
+sessions, requiring your constant attention?  How can one be attentive
+to 6-17+ simultaneous sessions?  What am I missing here?
+
+> Even under the best case for an external intermediary -- parsing JSON
+> out of process and coalescing text deltas to 10 Hz before Emacs sees
+> them -- process-filter CPU drops sharply, yet on stock GUI GNU Emacs
+> 30.2 (-Q) with realistic ~750 KB to 2 MB session buffers, typing in
+> xdisp.c or in the chat's input area still hits repeated 100-250+ ms UI
+> freezes (dropping 60 Hz frames on roughly a third to two-thirds of
+> keystrokes), because:
+> 
+> 1. Large chat buffers (text properties, overlays, history) inflate the
+>    single Lisp heap so stop-the-world GC pauses jump to ~100 ms each.
+
+If your problem is GC, maybe you should try the igc branch.
+
+> 2. Synchronous Markdown/code-block fontification, table reflow, and
+>    redisplay still run on the input thread.
+
+If you don't actually look at those 6-17+ buffers, don't display them
+in windows, so that redisplay will not need to work on them in vain.
+
+> 3. Live env MCP tools (PDFs, package interactions, eval) cannot move out
+>    of process because they touch live Emacs state.
+
+That's indeed a problematic design for such inputs.
+
+================================================================================
+Date: 2026-12-09T17:56:01+01:00
+From: Philipp Stephani <p.stephani2@gmail.com>
+Subject: Re: master 0d5a78d3058 3/3: Fix a couple of Edebug specifications
+Message-ID: <D74582A9-E438-4BA9-9F2D-1C1D682A7C3E@gmail.com>
+In-Reply-To: <jwvv7522zhy.fsf-monnier+emacs@gnu.org>
+References: <179677806691.18141.7951558478162636376@vcs2.savannah.gnu.org>
+ <20261209010114.58FD8C20605@vcs2.savannah.gnu.org>
+ <jwvv7522zhy.fsf-monnier+emacs@gnu.org>
+
+> Am 09.12.2026 um 17:29 schrieb Stefan Monnier <monnier@iro.umontreal.ca>:
+> 
+>> --- a/lisp/subr.el
+>> +++ b/lisp/subr.el
+>> @@ -329,7 +329,7 @@ value of last one, or nil if there are none."
+>> Evaluate CONDITION at macro-expansion time.  If it is non-nil,
+>> expand the macro to evaluate all BODY forms sequentially and return
+>> the value of the last one, or nil if there are none."
+>> -  (declare (indent 1) (debug t))
+>> +  (declare (indent 1) (debug (sexp &rest sexp)))
+> 
+> IIUC, this means that none of the args will be instrumented, so you
+> won't be able to single-step through the execution of the condition or
+> the body.
+> 
+> What misbehavior does this avoid?
+> [ Same for `static-unless`, of course.  ]
+
+I took over this spec from static-if, assuming that whoever put it there did the right thing :-)
+Maybe Edebug gets confused by evaluating the forms at macroexpansion time?  Otherwise all three should get the `t' specification.
+
+> 
+>>   (cond
+>>    ((and (eq (car-safe condition) 'quote)
+>>          (cdr condition) (null (cddr condition)))
+>> @@ -8093,7 +8093,7 @@ HANDLERs can either transfer the control via a non-local exit,
+>> or return normally.  If a handler returns normally, the search for an
+>> error handler continues from where it left off."
+>>   ;; FIXME: Completion support as in `condition-case'?
+>> -  (declare (indent 1) (debug ((&rest (sexp form)) body)))
+>> +  (declare (indent 1) (debug ((&rest (sexp form)) def-body)))
+>>   (let ((args '()))
+>>     (dolist (cond+handler handlers)
+>>       (let ((handler (car (cdr cond+handler)))
+> 
+> Why do we need `def-body` here?
+
+The manual ((elisp) Specification List) states:
+
+‘body’
+     Short for ‘&rest form’.  See ‘&rest’ below.  If your macro wraps
+     its body of code with ‘lambda’ before it is evaluated, use
+     ‘def-body’ instead.  See ‘def-body’ below.
+
