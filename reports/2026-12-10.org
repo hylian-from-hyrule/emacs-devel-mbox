@@ -1,0 +1,101 @@
+#+TITLE: Emacs-devel — 10 de diciembre de 2026
+#+DATE: 2026-12-10
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+
+Periodo: 9 de diciembre 18:15 — 10 de diciembre 18:15 (Madrid).
+24 mensajes, 9 hilos, agrupados por referencias y asunto.
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-10.txt][Archivo original]]
+SHA de la fuente: 611f2617b9f653aac921d7bc8348348802c436af.
+
+* IGC: revisión de la asignación de menús TTY (5 mensajes)
+Helmut Eller detecta que el diff de term.c elimina una llamada a xrealloc sobre menu->text. El código mantiene dos arrays que pueden contener punteros a datos de cadenas Lisp:
+#+begin_src c
+#ifdef HAVE_MPS
+menu->text = igc_xpalloc_ambig (menu->text, &allocated, 1, -1,
+                               sizeof *menu->text, "menu-text");
+menu->help_text = igc_realloc_ambig (menu->help_text,
+                                    allocated * sizeof *menu->help_text);
+#else
+menu->text = xpalloc (menu->text, &allocated, 1, -1,
+                      sizeof *menu->text);
+menu->help_text = xrealloc (menu->help_text,
+                            allocated * sizeof *menu->help_text);
+#endif
+#+end_src
+Eli inicialmente interpreta la llamada eliminada como una reducción de capacidad tras una posible sobreasignación de xpalloc. Helmut señala que xpalloc actualiza allocated y que xrealloc recibe exactamente esa misma capacidad, por lo que no reduce el tamaño solicitado. Gerd Möllmann rastrea el origen al commit 3b158d1150cbbffc77afef323008623ac5c3e169 de Paul Eggert (8 de octubre de 2013). Antes, tty_menu_make_room reservaba diez elementos y crecía de diez en diez; xpalloc sustituye ese crecimiento lineal por uno amortizado. Gerd considera redundante el segundo realloc. Eli ha incluido a Paul en la conversación, pero no hay respuesta suya en el periodo.
+Análisis: con crecimiento geométrico, el número de ampliaciones es aproximadamente logarítmico y el coste acumulado de copiar elementos es lineal en el tamaño final, frente al coste cuadrático potencial de incrementar por una constante. Los arrays asociados deben compartir capacidad. El registro ambiguo de punteros es relevante para un GC móvil, porque pueden apuntar al interior de cadenas Lisp. No se ha comprobado el código mediante compilación.
+Estado: revisión del diff, sin nuevo commit confirmado.
+
+* IGC: SAFE_ALLOCA y raíces en el heap (2 mensajes)
+Stefan Monnier pregunta por qué sería un fallo que el recolector antiguo no escanee SAFE_ALLOCA si la pila ya se escanea conservadoramente. Gerd confirma que el problema aparece cuando la macro recurre a malloc: el GC tradicional no escanea ese bloque automáticamente, mientras que IGC puede registrarlo como raíz ambigua o exacta. Si la única referencia a un objeto está en ese bloque y se ejecuta GC, el recolector antiguo puede perderla.
+#+begin_src c
+#ifdef HAVE_MPS
+# define SAFE_ALLOCA(size) SAFE_ALLOCA_AMBIG (size)
+#else
+# define SAFE_ALLOCA(size) SAFE_ALLOCA_NOPRO (size)
+#endif
+#+end_src
+| Ubicación | GC tradicional | IGC |
+|-----------+----------------+-----|
+| Pila | Escaneo conservador | Escaneo de raíces |
+| malloc sin registro | No escaneado automáticamente | No asumir escaneo |
+| malloc registrado | No es el mecanismo descrito | Raíz ambigua o exacta |
+Análisis: una raíz ambigua puede mantener un objeto vivo e impedir su movimiento; una raíz exacta permite identificar y, cuando corresponda, actualizar referencias. NOPRO solo es apropiado si no se necesita protección adicional. No se anuncia un fallo reproducido ni un nuevo parche hoy; es una aclaración del commit 4f93409f43e. No se anuncia el merge de IGC en master.
+
+* Edebug: instrumentar static-if (2 mensajes)
+Stefan reconoce que la especificación t no funciona (bug#65620). Propone cambiar static-if en lisp/subr.el:
+#+begin_src emacs-lisp
+(declare (indent 2)
+         (debug (def-form form body)))
+#+end_src
+La anterior era (debug (sexp sexp &rest sexp)). La condición se evalúa durante la expansión de la macro y las ramas se ejecutan según la expansión resultante. La propuesta distingue ambos momentos y permite instrumentar las ramas, en vez de tratarlas como expresiones opacas.
+Stefan aclara además que def-body es necesario cuando el cuerpo se ejecuta en otro momento; envolverlo en lambda es solo una aproximación a ese criterio. En handler-bind no sería necesario en este caso concreto. Eli pregunta si conviene mejorar el manual.
+Estado: propuesta de corrección y documentación; no se confirma su integración.
+[[https://debbugs.gnu.org/65620][Bug 65620]]
+
+* Tab Bar: dependencia del frame seleccionado (3 mensajes)
+Martin Rudalics pregunta por qué seleccionar un frame si precisamente se pretende no conservarlo seleccionado. Juri Linkov explica que la mayoría de funciones de pestañas trabajan sobre el frame seleccionado y que añadir un argumento FRAME a todas ellas complicaría mucho la API.
+Análisis: hay dos estrategias, selección temporal con restauración del contexto o parametrización explícita de las operaciones. La primera reduce cambios de API, pero debe distinguir selección Lisp, foco nativo y elevación de ventanas. La segunda reduce dependencia del estado implícito, a costa de una refactorización más amplia. No se anuncia una solución definitiva ni un parche nuevo.
+
+* Agentes y Elspell: arquitectura y autonomía (8 mensajes)
+Richard Stallman considera que un sistema de agentes libre debería ser un programa separado, sin utilizar Emacs como motor de ejecución altamente paralelo. Stéphane Marks discrepa: considera que aceptar las limitaciones actuales desincentiva a los usuarios y propone desarrollar un plan para adaptar Emacs a flujos contemporáneos. David pregunta por qué Romacs o los objetivos de Thanos constituirían una derrota; Stéphane aclara que critica aceptar las limitaciones, no el proyecto externo.
+#+begin_example
+Agentes -> supervisor externo -> eventos -> Emacs
+                                      -> buffers / herramientas
+#+end_example
+Análisis: separar el motor de agentes no excluye mejorar la capacidad de Emacs para consumir eventos, fontificar y actualizar buffers. El desacuerdo es sobre el alcance de esas mejoras, no un diseño concreto acordado.
+En la rama sobre software libre, RMS distingue SaaSS (servicio como sustituto de software) por lo que un usuario podría hacer en principio mediante un programa, aunque no exista una alternativa viable hoy. Eli objeta que ignorar la viabilidad práctica vuelve poco útil el criterio y puede alejar usuarios de GNU. RMS coincide con Philip en evitar dependencias de servicios fuera del control del proyecto; también expresa preocupación por métodos que reduzcan el control humano sobre el desarrollo. Ante las afirmaciones de Thanos sobre superioridad y coste de inferencia comercial, RMS insiste en que la valoración ética no cambia por el coste. No hay nuevas mediciones ni comparación reproducible en estos mensajes.
+Estado: debate abierto; no se anuncia política nueva ni admisión de Elspell.
+
+* Frame widgets: prioridad de plataformas (1 mensaje)
+RMS responde a la propuesta de reparenting mediante SetParent en Windows o XReparentWindow en X11. Considera contrario a los objetivos de GNU implementar primero esta funcionalidad para Windows. Pregunta si es viable y merece la pena en GNU, sin pronunciarse sobre ambas cuestiones. No es una conclusión técnica sobre Wayland ni una prohibición general de widgets. No hay parche ni decisión de implementación.
+
+* Proced: confirmación de la separación por capas (1 mensaje)
+Roland Winkler, autor original de proced.el, confirma que su Elisp es independiente del sistema operativo. Si se portan list-system-processes y process-attributes a GNU Hurd, Proced debería funcionar sin cambios específicos en el frontend.
+#+begin_example
+proced.el
+  -> list-system-processes / process-attributes
+     -> implementación C dependiente del SO
+#+end_example
+Estado: confirmación arquitectónica, sin integración de parche anunciada hoy.
+
+* ELPA: versiones mínimas de Emacs (1 mensaje)
+Tushar pregunta si package.el y ELPA permiten a usuarios de versiones antiguas instalar la última versión compatible de un paquete. La próxima versión mayor de emureader requerirá soporte canvas y espera mantener 0.4.1 (aún por publicar) disponible para esos usuarios. No hay respuesta en el periodo. Análisis: declarar la dependencia mínima permite rechazar una versión incompatible, pero no garantiza que el archivo de paquetes conserve y ofrezca versiones históricas; son cuestiones distintas.
+
+* Mission Control: colisión de prefijos (1 mensaje)
+Stefan añade el antiguo paquete mc.el a los ejemplos de prefijos ya utilizados, además de Multiple Cursors y Mailcrypt mencionados previamente. [[https://github.com/emacsattic/mc/blob/master/mc.el][mc.el histórico]]. No se anuncia cambio de nombre.
+
+* Balance
+| Tema | Mensajes | Estado |
+|------+----------+--------|
+| IGC menús | 5 | Revisión |
+| SAFE_ALLOCA | 2 | Aclaración |
+| Edebug | 2 | Corrección propuesta |
+| Tab Bar | 3 | Debate API |
+| Elspell / agentes | 8 | Debate |
+| Frame widgets | 1 | Prioridad GNU |
+| Proced | 1 | Confirmación |
+| ELPA versiones | 1 | Pregunta abierta |
+| Mission Control | 1 | Colisión de nombres |
+Los dos hilos IGC son independientes; el total es nueve hilos, 24 mensajes (ocho áreas si se agrupa IGC). La principal novedad técnica es la distinción entre memoria temporal en pila y heap y sus consecuencias para las raíces del GC. No se han ejecutado tests ni verificado commits de Emacs fuera del archivo diario. Los esquemas y análisis adicionales son explicativos.
