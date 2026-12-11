@@ -1,0 +1,184 @@
+#+TITLE: Emacs-devel Daily Report — 11 de diciembre de 2026
+#+DATE: 2026-12-11
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+
+Periodo del archivo: 10 de diciembre 18:15 — 11 de diciembre 18:15 (Madrid).
+32 mensajes, 9 hilos agrupados por cabeceras de respuesta y referencias.
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-11.txt][Correos originales]]
+
+* Resumen
+Gerd Möllmann explica una arquitectura concreta de redisplay concurrente basada en estructuras persistentes, utilizada en Romacs. Eli pide propuestas compatibles con el Elisp existente. En IGC se elimina código redundante de gestión de buffers muertos y Paul Eggert corrige en master una reasignación innecesaria de 2013. ELPA confirma una limitación importante para versiones antiguas de Emacs.
+
+| Hilo | Mensajes |
+|-
+| vibe-spell / arquitectura y libertad | 13 |
+| feature/igc3 status | 9 |
+| Edebug | 3 |
+| Aidermacs | 1 |
+| Tab Bar | 1 |
+| Proced | 1 |
+| ELPA versiones | 1 |
+| Denote-data | 1 |
+| markdown-ts-appear | 1 |
+
+
+
+* Redisplay concurrente y agentes
+Arne Babenhauserheide pregunta qué compromisos de rendimiento o funcionalidad de edición se aceptarían para convertir Emacs en un intermediario de mensajes observable. Stéphane Marks insiste en no descartar mejoras por restricciones históricas. Eli Zaretskii afirma que existe apertura a mejoras, pero exige diseños implementables. Tomás recuerda la compilación nativa y el trabajo de IGC como ejemplos de cambios profundos.
+
+Gerd aporta un ejemplo concreto de Romacs: redisplay en un hilo propio, con buffers y otras estructuras persistentes que conservan versiones. El hilo de presentación puede leer una versión mientras el resto del editor continúa trabajando. Gerd ya había planteado la idea hacia 2023 a Eli y Stefan, pero abandonó el intento por su magnitud, que estimó al menos un orden de magnitud superior a lo que podía abordar. Eli responde que el requisito es no romper el código Lisp existente.
+
+#+begin_example
+Hilo editor:    versión N -> edición -> versión N+1
+                    |
+                    v
+Hilo redisplay: lee versión N -> representa -> siguiente versión
+#+end_example
+
+Análisis: persistente aquí significa conservar versiones, no guardar en disco. Una implementación podría compartir estructura entre versiones y publicar snapshots coherentes. Esto exige gestionar su vida útil, propiedades de texto, ventanas, fuentes y posibles callbacks Lisp; son cuestiones de diseño, no soluciones acordadas. La separación puede reducir contención entre edición y representación, pero no garantiza eliminar pausas de GC ni trabajo síncrono de Elisp. No se presentan benchmarks nuevos ni parche para GNU Emacs.
+
+En la rama ética del hilo, Arne compara los servicios SaaSS con software privativo sin alternativa libre: distingue informar sobre restricciones y aceptar decisiones individuales por necesidad, y rechazar cambios que empujen a depender de esos servicios. Eli había advertido sobre el riesgo de alejar usuarios si no existe alternativa. Tomás expresa preocupación por la libertad del software. No se anuncia una política nueva ni resolución sobre vibe-spell.
+
+* IGC: reasignación redundante de menús TTY
+Paul Eggert confirma que la segunda llamada a xrealloc en tty_menu_make_room era un error de rendimiento introducido en el commit 3b158d1150 de 2013. Había cambiado otras líneas y olvidó eliminar esa llamada. Ha instalado un parche en master para igualar el comportamiento de feature/igc3.
+
+#+begin_src c
+/* Esquema de la operación redundante anterior. */
+menu->text = xpalloc (menu->text, &allocated, 1, -1,
+                     sizeof *menu->text);
+menu->text = xrealloc (menu->text,
+                      allocated * sizeof *menu->text);
+#+end_src
+
+xpalloc actualiza allocated, por lo que la segunda llamada solicita la misma capacidad. No implica necesariamente una copia real, pero es innecesaria. Estado: corregido en master según Paul; el archivo no incluye el parche adjunto ni su nuevo hash.
+
+* IGC: eliminación de tratamiento especial de buffers muertos
+Helmut Eller observa que Fwindow_next_buffers en window.c llama a igc_discard_killed_buffers, aunque mark_discard_killed_buffers desapareció de alloc.c en el commit de Martin Rudalics del 1 de agosto de 2024:
+[[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=27381d71c65bd0ba93ed61f57011dbc66bd5bfab][27381d71c65bd0ba93ed61f57011dbc66bd5bfab]].
+
+Gerd muestra que la versión IGC recorre una lista de conses y elimina entradas que contienen buffers muertos, sin realizar el marcado que hacía la función antigua.
+
+#+begin_src c
+Lisp_Object
+igc_discard_killed_buffers (Lisp_Object list)
+{
+  Lisp_Object *prev = &list;
+  for (Lisp_Object tail = list; CONSP (tail); tail = XCDR (tail))
+    {
+      Lisp_Object buf = XCAR (tail);
+      if (CONSP (buf))
+        buf = XCAR (buf);
+      if (BUFFERP (buf) && !BUFFER_LIVE_P (XBUFFER (buf)))
+        *prev = XCDR (tail);
+      else
+        prev = xcdr_addr (tail);
+    }
+  return list;
+}
+#+end_src
+
+Martin confirma que el cambio de 2024 elimina inmediatamente los buffers cerrados de las listas de buffers anteriores y siguientes de las ventanas; para ventanas muertas utiliza una tabla hash débil consultada por kill-buffer. Ya no es necesario el tratamiento especial por el GC.
+
+#+begin_example
+Antes: GC / acceso a lista -> descartar buffers muertos
+Ahora: kill-buffer -> limpiar historiales de ventanas
+                   -> tabla débil para ventanas muertas
+#+end_example
+
+Gerd envía un parche y Helmut confirma su commit a las 15:37. Gerd señala después que olvidó igc.changelog. Estado: incorporado en feature/igc3 según Helmut; hash y diff adjunto no disponibles en el archivo. No se confirma merge en master.
+
+* IGC: recorrido de tablas hash en print.c
+Helmut propone unificar el código de print_preprocess con y sin HAVE_MPS, pues pp_stack_push_values tiene firmas diferentes. También cuestiona el cambio de recorrido:
+
+#+begin_src c
+/* Antes */
+pp_stack_push_values (h->key_and_value, 2 * h->table_size);
+/* Variante revisada */
+DOHASH (h, k, v)
+  {
+    pp_stack_push_value (k);
+    pp_stack_push_value (v);
+  }
+#+end_src
+
+La versión antigua podía incluir HASH_UNUSED_ENTRY_KEY; DOHASH recorre las entradas. Para n entradas ocupadas, apilar ambas referencias requiere hasta 2n posiciones adicionales de la pila de trabajo. Helmut propone guardar un iterador de tabla hash en vez de todos los pares; Gerd considera aceptable la idea.
+
+Análisis: un iterador podría reducir el espacio auxiliar de ese recorrido a O(1), sin contar el resto del algoritmo, pero debe preservar el orden y la validez de referencias ante GC y cambios de tabla. No se trata necesariamente de la pila C. Estado: propuesta sin commit confirmado.
+
+* ELPA: versiones compatibles
+Philip Kaludercic responde a la pregunta de emureader: el protocolo ELPA solo expone un tarball por paquete y no selecciona automáticamente una versión anterior compatible. Ha pensado revisar el protocolo, pero todavía no lo ha hecho.
+
+Para la futura versión que requiere canvas, las opciones son descargar manualmente el tarball antiguo (0.4.1 cuando se publique) e instalarlo con M-x package-install-file, o mantener ambos frontends y detectar capacidades en tiempo de ejecución, en vez de depender solo de la versión de Emacs. No se anuncia una revisión del protocolo.
+
+* Denote-data: solicitud de incorporación a GNU ELPA
+Protesilaos presenta una extensión opcional de Denote que permite consultar una tabla hash en lugar del sistema de archivos. Busca acelerar operaciones y proporcionar una biblioteca para otros paquetes, por ejemplo una vista de grafo y posibles completion-at-point-functions.
+
+#+begin_example
+Denote / extensiones -> denote-data -> tabla hash
+Denote convencional  -> sistema de archivos
+#+end_example
+
+Análisis: una caché de metadatos puede reducir lecturas repetidas, pero su actualización e invalidación son aspectos a comprobar; el mensaje no especifica su implementación. Prot indica que quedan algunos problemas por corregir y que etiquetará una versión tras la incorporación a ELPA. Estado: solicitud, no aceptación confirmada.
+
+* Edebug: form frente a def-form
+Stefan Monnier admite que la documentación actual no describe con precisión cuándo se necesita def-form en vez de form. La explicación basada en envolver el cuerpo en lambda o ejecutarlo en otro momento es insuficiente. Philipp Stephani propone investigar si Edebug podría inferir la distinción automáticamente; Stefan no conoce suficientemente el código para evaluar el esfuerzo.
+
+Contexto mínimo: revisión del commit 0d5a78d3058 y de las especificaciones de macros como static-if y handler-bind. El problema es distinguir el contexto de instrumentación de expresiones y su evaluación. Estado: pregunta abierta, sin implementación ni nueva redacción acordada.
+
+* Tab Bar: set-window-buffer frente a switch-to-buffer
+Stefan recomienda utilizar set-window-buffer en el ejemplo de Madhu, en lugar de switch-to-buffer, comando de nivel superior que suele implicar cambio de foco.
+
+#+begin_src elisp
+;; Ejemplo ilustrativo, no parche del hilo.
+(set-window-buffer target-window (get-buffer-create "temp1"))
+#+end_src
+
+Esto modifica el buffer mostrado por una ventana concreta sin solicitar por sí mismo el cambio de foco propio de un comando interactivo. No resuelve necesariamente la selección de una pestaña inactiva ni todos los efectos de select-frame. Estado: recomendación, no parche confirmado.
+
+* Aidermacs: archivos de solo lectura
+En la revisión de 68f55244b2, Stefan propone fusionar mapcar y mapconcat para evitar una lista intermedia al eliminar el sufijo de solo lectura y escapar argumentos del shell. También recomienda el ancla de fin absoluto de cadena en vez de fin de línea.
+
+#+begin_src elisp
+;; Reconstrucción ilustrativa de la sugerencia.
+(mapconcat
+ (lambda (file)
+   (shell-quote-argument
+    (replace-regexp-in-string " (read-only)\\'" "" file)))
+ files " ")
+#+end_src
+
+En regexp de Emacs, $ puede coincidir al final de una línea; el ancla de fin absoluto evita eliminar una coincidencia interna seguida de salto de línea. Estado: revisión del commit, no incorporación de la sugerencia confirmada.
+
+* markdown-ts-appear: carga diferida
+El commit 9864135c7d mueve require de lisp-mnt al punto donde se consulta lm-package-version, evitando cargar la biblioteca al inicio. Stefan recomienda situar declare-function inmediatamente después del require para dejar claro cuándo estará disponible.
+
+#+begin_src elisp
+;; Esquema de la recomendación.
+(require 'lisp-mnt)
+(declare-function lm-package-version "lisp-mnt" (&optional file))
+#+end_src
+
+El código citado lee hasta 4096 bytes del archivo fuente para consultar la versión. Estado: recomendación de claridad, no nuevo commit confirmado.
+
+* Proced / GNU Hurd
+Donjuanplatinum agradece la explicación de Roland Winkler sobre la independencia de proced.el del sistema operativo y sus dependencias list-system-processes y process-attributes. No hay novedades del parche en este periodo.
+
+* Balance
+| Componente | Estado |
+|-
+| Redisplay concurrente | Diseño de Romacs descrito; propuesta para Emacs abierta |
+| TTY xrealloc | Corregido en master según autor |
+| IGC buffers muertos | Commit confirmado en feature/igc3 |
+| IGC impresión hash | Iterador propuesto |
+| ELPA versiones | Limitación confirmada |
+| Denote-data | Solicitud de inclusión |
+| Edebug | Investigación abierta |
+| Tab Bar | Recomendación de API |
+| Aidermacs y markdown-ts-appear | Revisión de código |
+| Proced | Sin cambio técnico nuevo |
+
+La dirección más interesante es separar el trabajo de representación del hilo editor mediante versiones coherentes de datos. En paralelo, IGC sigue reduciendo divergencias con master y eliminando responsabilidades históricas del recolector. No hay confirmación de integración definitiva de IGC.
+
+* Alcance
+Archivo diario completo leído mediante GitHub, sin refiltrar. Se han agrupado mensajes por sus cabeceras; los subtemas de IGC se presentan por separado. Los diagramas y ejemplos identificados como ilustrativos son análisis, no parches. No se han compilado cambios ni reproducido benchmarks. Los adjuntos de los parches mencionados no aparecen en el archivo.
