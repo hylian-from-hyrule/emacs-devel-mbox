@@ -1,0 +1,788 @@
+emacs-devel messages from 2026-12-11T18:15:00+01:00 to 2026-12-12T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-11T21:54:32+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <871p7nk06v.fsf@gmail.com>
+In-Reply-To: <m2jylfkgrh.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87se04jhat.fsf@gmail.com> <m25wx0kugd.fsf@gmail.com>
+ <ababbd9e-81e0-4d2f-b11a-1d5c86a493d6@gmx.at>
+ <m2se04jdtj.fsf@gmail.com> <m2o6asjcz5.fsf@gmail.com>
+ <878q1vkhmt.fsf@gmail.com> <m2jylfkgrh.fsf@gmail.com>
+
+On Fri, Dec 11 2026, Gerd Möllmann wrote:
+
+> Forgot igc.changelog, sorry
+
+Thanks.  Committed.
+
+================================================================================
+Date: 2026-12-11T22:05:11+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87ik0zil4o.fsf@gmail.com>
+In-Reply-To: <m2zeucjfij.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com>
+
+On Fri, Dec 11 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> In the changelog for print.c you wrote this:
+>>
+>>         (print_preprocess) [HAVE_MPS]: Handle pp_stack_push_values
+>>         differently because that functon has a different signature with
+>>         and without HAVE_MPS. !! Can one change that?
+>>
+>> Do you mean that we should use the same code with and without MPS?  That
+>> should be possible.
+>>
+>>
+>> Also in print.c, we have this hunk:
+>>
+>>  		    if (HASH_TABLE_P (obj))
+>>  		      {
+>>  			struct Lisp_Hash_Table *h = XHASH_TABLE (obj);
+>> -			/* The values pushed here may include
+>> -			   HASH_UNUSED_ENTRY_KEY; see top of this function.  */
+>> -			pp_stack_push_values (h->key_and_value,
+>> -					      2 * h->table_size);
+>> +			DOHASH (h, k, v)
+>> +			  {
+>> +			    pp_stack_push_value (k);
+>> +			    pp_stack_push_value (v);
+>> +			  }
+>>  		      }
+>>
+>>
+>> This can put many values on the stack.  
+>
+> Yes, that looks nicer to me. Only personal taste, o course. 
+>
+>> Maybe we should create some kind of hash table iterator and put that
+>> on the stack instead?
+>
+> Hm, or that, yes.
+
+I tried my idea but it required a new pp_stack_entry union member that
+increased the size of the struct to 6 words (from 2).  It would be
+useful to have a stack where not all entries need to have the same size.
+It seems that MPS's SNC pool would be natural fit for that.
+
+For now I didn't change anything.  Maybe I will look at this again after
+the merge.
+
+Helmut
+
+================================================================================
+Date: 2026-12-12T02:53:34+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2fqw31cyp.fsf@gmail.com>
+In-Reply-To: <87ik0zil4o.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2wlppu0gh.fsf@gmail.com>
+ <m2se0dtzt0.fsf@gmail.com> <87jylposaz.fsf@gmail.com>
+ <m2o6b03obx.fsf@gmail.com> <87a4mkpxo3.fsf@gmail.com>
+ <m27bho2wg0.fsf@gmail.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Fri, Dec 11 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> In the changelog for print.c you wrote this:
+>>>
+>>>         (print_preprocess) [HAVE_MPS]: Handle pp_stack_push_values
+>>>         differently because that functon has a different signature with
+>>>         and without HAVE_MPS. !! Can one change that?
+>>>
+>>> Do you mean that we should use the same code with and without MPS?  That
+>>> should be possible.
+>>>
+>>>
+>>> Also in print.c, we have this hunk:
+>>>
+>>>  		    if (HASH_TABLE_P (obj))
+>>>  		      {
+>>>  			struct Lisp_Hash_Table *h = XHASH_TABLE (obj);
+>>> -			/* The values pushed here may include
+>>> -			   HASH_UNUSED_ENTRY_KEY; see top of this function.  */
+>>> -			pp_stack_push_values (h->key_and_value,
+>>> -					      2 * h->table_size);
+>>> +			DOHASH (h, k, v)
+>>> +			  {
+>>> +			    pp_stack_push_value (k);
+>>> +			    pp_stack_push_value (v);
+>>> +			  }
+>>>  		      }
+>>>
+>>>
+>>> This can put many values on the stack.  
+>>
+>> Yes, that looks nicer to me. Only personal taste, o course. 
+>>
+>>> Maybe we should create some kind of hash table iterator and put that
+>>> on the stack instead?
+>>
+>> Hm, or that, yes.
+>
+> I tried my idea but it required a new pp_stack_entry union member that
+> increased the size of the struct to 6 words (from 2).  It would be
+> useful to have a stack where not all entries need to have the same size.
+> It seems that MPS's SNC pool would be natural fit for that.
+>
+> For now I didn't change anything.  Maybe I will look at this again after
+> the merge.
+>
+> Helmut
+
+Thanks for looking into it!
+
+================================================================================
+Date: 2026-12-12T07:53:15+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <86qzfnuh0k.fsf@gnu.org>
+In-Reply-To: <87ik0zil4o.fsf@gmail.com> (message from Helmut Eller on Fri, 11
+ Dec 2026 22:05:11 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m27bhqv6vb.fsf@gmail.com>
+ <m2wlppu0gh.fsf@gmail.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+
+> From: Helmut Eller <eller.helmut@gmail.com>
+> Cc: Eli Zaretskii <eliz@gnu.org>,  Paul Eggert <eggert@cs.ucla.edu>,
+>   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+> Date: Fri, 11 Dec 2026 22:05:11 +0100
+> 
+> On Fri, Dec 11 2026, Gerd Möllmann wrote:
+> 
+> > Helmut Eller <eller.helmut@gmail.com> writes:
+> >
+> >> In the changelog for print.c you wrote this:
+> >>
+> >>         (print_preprocess) [HAVE_MPS]: Handle pp_stack_push_values
+> >>         differently because that functon has a different signature with
+> >>         and without HAVE_MPS. !! Can one change that?
+> >>
+> >> Do you mean that we should use the same code with and without MPS?  That
+> >> should be possible.
+> >>
+> >>
+> >> Also in print.c, we have this hunk:
+> >>
+> >>  		    if (HASH_TABLE_P (obj))
+> >>  		      {
+> >>  			struct Lisp_Hash_Table *h = XHASH_TABLE (obj);
+> >> -			/* The values pushed here may include
+> >> -			   HASH_UNUSED_ENTRY_KEY; see top of this function.  */
+> >> -			pp_stack_push_values (h->key_and_value,
+> >> -					      2 * h->table_size);
+> >> +			DOHASH (h, k, v)
+> >> +			  {
+> >> +			    pp_stack_push_value (k);
+> >> +			    pp_stack_push_value (v);
+> >> +			  }
+> >>  		      }
+> >>
+> >>
+> >> This can put many values on the stack.  
+> >
+> > Yes, that looks nicer to me. Only personal taste, o course. 
+> >
+> >> Maybe we should create some kind of hash table iterator and put that
+> >> on the stack instead?
+> >
+> > Hm, or that, yes.
+> 
+> I tried my idea but it required a new pp_stack_entry union member that
+> increased the size of the struct to 6 words (from 2).  It would be
+> useful to have a stack where not all entries need to have the same size.
+> It seems that MPS's SNC pool would be natural fit for that.
+> 
+> For now I didn't change anything.  Maybe I will look at this again after
+> the merge.
+
+To tell the truth, when I see such basic changes still being discussed
+while preparing the logs for the merge(!), I have a weird feeling that
+the branch is not yet mature enough for landing it.  I thought these
+fundamental design issues were behind us long ago.  One problem with
+such changes at this late stage is that all the experience we gained
+by people using the branch for the past year will be of questionable
+value.
+
+How serious or significant are all those issues raised lately?  Are
+they just questions left unanswered, as in any complex project, or are
+they potentially important to figure out before we go to production?
+
+================================================================================
+Date: 2026-12-12T10:30:19+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Compilation warning on igc branch
+Message-ID: <86cxr6vob8.fsf@gnu.org>
+In-Reply-To: 
+References: 
+
+With today's igc branch, I get this warning while compiling:
+
+  igc.c: In function 'igc_xpalloc_specpdl':
+  igc.c:4228:17: warning: null pointer dereference [-Wnull-dereference]
+   4228 |   if (!r && r->d.ambig)
+	|             ~~~~^~~~~~
+
+Shouldn't the condition be
+
+  if (r && r->d.ambig)
+
+instead?
+
+================================================================================
+Date: 2026-12-12T10:43:01+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <8733s2j0m2.fsf@gmail.com>
+In-Reply-To: <86qzfnuh0k.fsf@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org>
+
+On Sat, Dec 12 2026, Eli Zaretskii wrote:
+
+>> From: Helmut Eller <eller.helmut@gmail.com>
+>> Cc: Eli Zaretskii <eliz@gnu.org>,  Paul Eggert <eggert@cs.ucla.edu>,
+>>   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+>> Date: Fri, 11 Dec 2026 22:05:11 +0100
+>> 
+>> On Fri, Dec 11 2026, Gerd Möllmann wrote:
+>> 
+>> > Helmut Eller <eller.helmut@gmail.com> writes:
+>> >
+>> >> In the changelog for print.c you wrote this:
+>> >>
+>> >>         (print_preprocess) [HAVE_MPS]: Handle pp_stack_push_values
+>> >>         differently because that functon has a different signature with
+>> >>         and without HAVE_MPS. !! Can one change that?
+>> >>
+>> >> Do you mean that we should use the same code with and without MPS?  That
+>> >> should be possible.
+>> >>
+>> >>
+>> >> Also in print.c, we have this hunk:
+>> >>
+>> >>  		    if (HASH_TABLE_P (obj))
+>> >>  		      {
+>> >>  			struct Lisp_Hash_Table *h = XHASH_TABLE (obj);
+>> >> -			/* The values pushed here may include
+>> >> -			   HASH_UNUSED_ENTRY_KEY; see top of this function.  */
+>> >> -			pp_stack_push_values (h->key_and_value,
+>> >> -					      2 * h->table_size);
+>> >> +			DOHASH (h, k, v)
+>> >> +			  {
+>> >> +			    pp_stack_push_value (k);
+>> >> +			    pp_stack_push_value (v);
+>> >> +			  }
+>> >>  		      }
+>> >>
+>> >>
+>> >> This can put many values on the stack.  
+>> >
+>> > Yes, that looks nicer to me. Only personal taste, o course. 
+>> >
+>> >> Maybe we should create some kind of hash table iterator and put that
+>> >> on the stack instead?
+>> >
+>> > Hm, or that, yes.
+>> 
+>> I tried my idea but it required a new pp_stack_entry union member that
+>> increased the size of the struct to 6 words (from 2).  It would be
+>> useful to have a stack where not all entries need to have the same size.
+>> It seems that MPS's SNC pool would be natural fit for that.
+>> 
+>> For now I didn't change anything.  Maybe I will look at this again after
+>> the merge.
+>
+> To tell the truth, when I see such basic changes still being discussed
+> while preparing the logs for the merge(!), I have a weird feeling that
+> the branch is not yet mature enough for landing it.  I thought these
+> fundamental design issues were behind us long ago.  One problem with
+> such changes at this late stage is that all the experience we gained
+> by people using the branch for the past year will be of questionable
+> value.
+
+That's a problem for all changes, regadless of the stage.
+
+> How serious or significant are all those issues raised lately?
+
+The issues are not serious in the "Emacs will crash" sense.
+
+The issue quoted above is about reducing the number of #ifdefs by coming
+up with a common API that would work for both GCs.  So far no good
+solution was found.
+
+> Are
+> they just questions left unanswered, as in any complex project, or are
+> they potentially important to figure out before we go to production?
+
+As igc will not be enabled by default, we aren't going to production.
+Are we?
+
+================================================================================
+Date: 2026-12-12T10:44:01+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: Compilation warning on igc branch
+Message-ID: <87wlpehlzy.fsf@gmail.com>
+In-Reply-To: <86cxr6vob8.fsf@gnu.org>
+References: <86cxr6vob8.fsf@gnu.org>
+
+On Sat, Dec 12 2026, Eli Zaretskii wrote:
+
+> With today's igc branch, I get this warning while compiling:
+>
+>   igc.c: In function 'igc_xpalloc_specpdl':
+>   igc.c:4228:17: warning: null pointer dereference [-Wnull-dereference]
+>    4228 |   if (!r && r->d.ambig)
+> 	|             ~~~~^~~~~~
+>
+> Shouldn't the condition be
+>
+>   if (r && r->d.ambig)
+>
+> instead?
+
+Yes, right.  That's a bug.
+
+================================================================================
+Date: 2026-12-12T11:55:13+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <86o6aqu5ta.fsf@gnu.org>
+In-Reply-To: <8733s2j0m2.fsf@gmail.com> (message from Helmut Eller on Sat, 12
+ Dec 2026 10:43:01 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2se0dtzt0.fsf@gmail.com>
+ <87jylposaz.fsf@gmail.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+
+> From: Helmut Eller <eller.helmut@gmail.com>
+> Cc: gerd.moellmann@gmail.com,  eggert@cs.ucla.edu,
+>   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+> Date: Sat, 12 Dec 2026 10:43:01 +0100
+> 
+> On Sat, Dec 12 2026, Eli Zaretskii wrote:
+> 
+> > To tell the truth, when I see such basic changes still being discussed
+> > while preparing the logs for the merge(!), I have a weird feeling that
+> > the branch is not yet mature enough for landing it.  I thought these
+> > fundamental design issues were behind us long ago.  One problem with
+> > such changes at this late stage is that all the experience we gained
+> > by people using the branch for the past year will be of questionable
+> > value.
+> 
+> That's a problem for all changes, regadless of the stage.
+> 
+> > How serious or significant are all those issues raised lately?
+> 
+> The issues are not serious in the "Emacs will crash" sense.
+
+Are they serious enough to prevent releasing Emacs without making the
+corresponding changes?
+
+> The issue quoted above is about reducing the number of #ifdefs by coming
+> up with a common API that would work for both GCs.  So far no good
+> solution was found.
+
+Reducing the number of #ifdef's, if it is the only purpose of this, is
+not important enough to justify such deep changes, IMO.
+
+> > Are
+> > they just questions left unanswered, as in any complex project, or are
+> > they potentially important to figure out before we go to production?
+> 
+> As igc will not be enabled by default, we aren't going to production.
+> Are we?
+
+>From where I stand, we are, because I expect many people to build with
+that enabled.
+
+================================================================================
+Date: 2026-12-12T11:57:23+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Compilation warning on igc branch
+Message-ID: <86mrqau5po.fsf@gnu.org>
+In-Reply-To: <87wlpehlzy.fsf@gmail.com> (message from Helmut Eller on Sat, 12
+ Dec 2026 10:44:01 +0100)
+References: <86cxr6vob8.fsf@gnu.org> <87wlpehlzy.fsf@gmail.com>
+
+> From: Helmut Eller <eller.helmut@gmail.com>
+> Cc: emacs-devel@gnu.org
+> Date: Sat, 12 Dec 2026 10:44:01 +0100
+> 
+> On Sat, Dec 12 2026, Eli Zaretskii wrote:
+> 
+> > With today's igc branch, I get this warning while compiling:
+> >
+> >   igc.c: In function 'igc_xpalloc_specpdl':
+> >   igc.c:4228:17: warning: null pointer dereference [-Wnull-dereference]
+> >    4228 |   if (!r && r->d.ambig)
+> > 	|             ~~~~^~~~~~
+> >
+> > Shouldn't the condition be
+> >
+> >   if (r && r->d.ambig)
+> >
+> > instead?
+> 
+> Yes, right.  That's a bug.
+
+Thanks, installed.
+
+================================================================================
+Date: 2026-12-12T13:33:06+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: alloc.c in merge commit changelog
+Message-ID: <m2ld5ufzlp.fsf@gmail.com>
+In-Reply-To: 
+References: 
+
+* src/alloc.c: Put everyting not needed for igc in #ifndef
+	HAVE_MPS or similar. Call functions from igc.c to allocate objects,
+	if HAVE_MPS.
+
+Is this sufficient for the merge commit? I am asking because it's a lot
+of work to list the details.
+
+================================================================================
+Date: 2026-12-12T14:47:38+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: alloc.c in merge commit changelog
+Message-ID: <86jyletxtx.fsf@gnu.org>
+In-Reply-To: <m2ld5ufzlp.fsf@gmail.com> (message from Gerd
+ =?iso-8859-1?Q?M=F6llmann?= on Sat, 12 Dec 2026 13:33:06 +0100)
+References: <m2ld5ufzlp.fsf@gmail.com>
+
+> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+> Cc: Helmut Eller <eller.helmut@gmail.com>, Emacs Devel <emacs-devel@gnu.org>
+> Date: Sat, 12 Dec 2026 13:33:06 +0100
+> 
+> 	* src/alloc.c: Put everyting not needed for igc in #ifndef
+> 	HAVE_MPS or similar. Call functions from igc.c to allocate objects,
+> 	if HAVE_MPS.
+> 
+> Is this sufficient for the merge commit? I am asking because it's a lot
+> of work to list the details.
+
+The first sentence is enough to describe changes of that kind, because
+the addition of #ifdef and #else speaks for itself.
+
+The second sentence could benefit from a list of functions where such
+changes were made, if that's feasible.
+
+Thanks.
+
+================================================================================
+Date: 2026-12-12T15:40:54+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: alloc.c in merge commit changelog
+Message-ID: <m2h5giftop.fsf@gmail.com>
+In-Reply-To: <86jyletxtx.fsf@gnu.org>
+References: <m2ld5ufzlp.fsf@gmail.com> <86jyletxtx.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+>> Cc: Helmut Eller <eller.helmut@gmail.com>, Emacs Devel <emacs-devel@gnu.org>
+>> Date: Sat, 12 Dec 2026 13:33:06 +0100
+>> 
+>> 	* src/alloc.c: Put everyting not needed for igc in #ifndef
+>> 	HAVE_MPS or similar. Call functions from igc.c to allocate objects,
+>> 	if HAVE_MPS.
+>> 
+>> Is this sufficient for the merge commit? I am asking because it's a lot
+>> of work to list the details.
+>
+> The first sentence is enough to describe changes of that kind, because
+> the addition of #ifdef and #else speaks for itself.
+>
+> The second sentence could benefit from a list of functions where such
+> changes were made, if that's feasible.
+>
+> Thanks.
+
+Thanks.
+
+Here is what I have. In some cases there was some other stuff than just
+delegating to igc.
+
+	* src/alloc.c Put everyting not needed for igc in #ifndef
+	HAVE_MPS or similar.
+	(xmalloc, xzalloc, xrealloc): Call register_xmalloc_allocation,
+	see lisp.h, normally does nothing, except with AHVE_MPS &&
+	IGC_DEBUG_ALLOC.
+	(xfree): Call unregister_xmalloc_allocation, see above.
+	(xfree) [HAVE_MPS && ENaBLE_CHECKING]: Call igc_check_freeable.
+	(xpalloc_nbytes): New function, extracted from xpalloc.
+	(xpalloc): Use the extracted xpalloc_nbytes.
+	(init_strings) [HAVE_MPS]: Init empty_multibyte_strings and
+	empty_unibyte_string with igc_make_string and staticpro them.
+	(make_clear_multibyte_string) [HAVE_MPS]: Delegate to
+	igc_make_string.
+	(make_float) [HAVE_MPS]: Delegate to igc_make_float.
+	(Fcons) [HAVE_MPS]: Delegate to igc_make_cons.
+	(init_vectors) [HAVE_MPS]: Use igc_amke_vector for zero_vector.
+	(cleanup_vector): New case for PVEC_MODULE_GLOBAL_REFERENCE.
+	(cleanup_vector) [!HAVE_MPS]: Use hash_table_kv_free, comüute size
+	differently.
+	(sweep_vectors) [!HAVE_MPS]: eassert_not_mos.
+	(allocate_vectorlike) [HAVE_MPS]: eassert.
+	(allocate_clear_vector) [HAVE_MPS]: Delegate to igc_make_vector.
+	(allocate_pseudovector) [HAVE_MPS]: Delegate to
+	igc_make_pseudovector.
+	(allocate_record) [HAVE_MPS]: Delegate to igc_make_record.
+	(Fmake_closure) [HAVE_MPS]: Use igc_make_vector.
+	(Fmake_symbol) [HAVE_MPS]: Delegate to igc_make_symbol.
+	(build_overlay) [HAVE_MPS]: Use igc_make_itree_node.
+	(Fmake_marker) [HAVE_MPS]: Init undo_id.
+	(build_marker) [HAVE_MPS]: Ditto.
+	(make_user_ptr) [HAVE_MPS]: Check arg with
+	igc_assert_not_an_mps_object.
+	(unchain_finalizer) [!HAVE_MPS]: Make externally visible.
+	(run_finalizer_function): Make externally visible.
+	(Fmake_finalizer) [HAVE_MPS]: Don't finalizer_insert.
+	(vectorlike_marked_p, set_vectorlike_marked): vectorlike_header is
+	now a struct.
+	(cons_marked_p, symbol_marked_p, mem_find, mem_insert, mem_delete):
+	eassert_not_mps.
+	(valid_lisp_object_p) [HAVE_MPS]: Use igc_valud_lisp_object_p.
+	(hash_table_alloc_bytes) [HAVE_MPS]: Use igc_make_bytes.
+	(hash_table_free_bytes) [HAVE_MPS]: Don't xfree, let it be
+	collected.
+	(hash_table_alloc_kv): New function.
+	(hash_table_free_kv): Ditto.
+	(maybe_garbage_collect) [HAVE_MPS]: Do nothing.
+	(garbage_collect): Adapt to HAVE_MPS case.
+	(garbage_collect) [HAVE_MPS]: Don't inhibit GC.
+	(mark_vectorlike): vectorlike_header is now a struct.
+	(mark_char_table): !! There is a block #ifdef HAVE_MPS inside, but
+	the whole function isn't defined for igc?
+	(mark_object, and other functions): eassert_not_mps. !! Remove? I
+	think all these assertions can go. The fuctions aren't defined if
+	HAVE_MPS.
+	(init_alloc_once_for_pdumper): Adapt to HAVE_MPS.
+	(syms_of_alloc) [!HAVE_MPS]: Adapt Swatch_gc_cons_threshold and
+	Swatch_gc_cons_percentage to the use of GC_HEADER.
+	(enum defined_HAVE_MPS) New, for GDB.
+
+================================================================================
+Date: 2026-12-12T16:48:18+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <87a4mah54u.fsf@posteo.net>
+In-Reply-To: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+
+Protesilaos <prot@protesilaos.com> writes:
+
+> Hello Philip, Stefan, everyone,
+>
+> 'denote-data' is an optional extension for 'denote'. With it users can
+> make Denote functions read from a hash-table instead of the filesystem.
+> The idea is to (i) speed up certain operations and (ii) provide a
+> library for other packages to depend on (e.g. for a graph view and for a
+> possible completion-at-point-functions).
+>
+> There still are a couple of issues I plan to fix, though the first
+> version of the package is practically done. I intend to tag a version as
+> soon as the package is added to GNU ELPA.
+>
+> Please let me know if there is anything I need to do before adding this
+> to elpa.git.
+
+It looks good, I think you can push it, here are just a few comments
+from skimming over the code:
+
+Regarding your `hash-table-size' comment, see the docstring:
+
+  Return the current allocation size of TABLE.
+
+  This is probably not the function that you are looking for.  To get the
+  number of entries in a table, use ‘hash-table-count’ instead.
+
+In `denote-data-write-all' it seems like you can use
+`dotimes-with-progress-reporter'.
+
+You also use an instance of (progn ... (prog1 ... ...)) that you could
+"simplify" to (prog2 ... ... ...).
+
+In `denote-data--get-user-configuration' I'd just call
+`prin1-to-string'.
+
+In `denote-data-get-files', if you like this sort if stuff you could
+also write
+
+  (cl-loop for v being the hash-values of denote-data
+	   when (denote-data-entry-path value) collect it)
+
+In `denote-data-sequence-get-path' could also just due `alist-get'
+instead of the when-let* block, right?
+
+>
+> All the best,
+> Protesilaos (or simply "Prot")
+>
+> -- 
+> Protesilaos
+> https://protesilaos.com
+>
+> From d20df5cc0da9b4cab482dd8db880d9325ad1d180 Mon Sep 17 00:00:00 2001
+> Message-ID: <d20df5cc0da9b4cab482dd8db880d9325ad1d180.1796986356.git.info@protesilaos.com>
+> From: Protesilaos <info@protesilaos.com>
+> Date: Fri, 11 Dec 2026 12:52:23 +0200
+> Subject: [PATCH] * elpa-packages (denote-data): New package
+>
+> ---
+>  elpa-packages | 2 ++
+>  1 file changed, 2 insertions(+)
+>
+> diff --git a/elpa-packages b/elpa-packages
+> index a42aa25..6b02855 100644
+> --- a/elpa-packages
+> +++ b/elpa-packages
+> @@ -228,6 +228,8 @@
+>    :doc "README.org"
+>    :news "CHANGELOG.org"
+>    :ignored-files ("COPYING" "doclicense.texi"))
+> + (denote-data		:url "https://github.com/protesilaos/denote-data"
+> +  :readme "README.md")
+>   (denote-journal		:url "https://github.com/protesilaos/denote-journal"
+>    :doc "README.org")
+>   (denote-markdown		:url "https://github.com/protesilaos/denote-markdown"
+
+================================================================================
+Date: 2026-12-12T17:51:32+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87se02fnmz.fsf@gmail.com>
+In-Reply-To: <86o6aqu5ta.fsf@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org>
+
+On Sat, Dec 12 2026, Eli Zaretskii wrote:
+
+>> From: Helmut Eller <eller.helmut@gmail.com>
+>> Cc: gerd.moellmann@gmail.com,  eggert@cs.ucla.edu,
+>>   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+>> Date: Sat, 12 Dec 2026 10:43:01 +0100
+>> 
+>> On Sat, Dec 12 2026, Eli Zaretskii wrote:
+>> 
+>> > To tell the truth, when I see such basic changes still being discussed
+>> > while preparing the logs for the merge(!), I have a weird feeling that
+>> > the branch is not yet mature enough for landing it.  I thought these
+>> > fundamental design issues were behind us long ago.  One problem with
+>> > such changes at this late stage is that all the experience we gained
+>> > by people using the branch for the past year will be of questionable
+>> > value.
+>> 
+>> That's a problem for all changes, regadless of the stage.
+>> 
+>> > How serious or significant are all those issues raised lately?
+>> 
+>> The issues are not serious in the "Emacs will crash" sense.
+>
+> Are they serious enough to prevent releasing Emacs without making the
+> corresponding changes?
+
+If you mean the pp_stack issue in print.c, then the answer is no because
+nothing there was changed recently.  The main issue there, despite the
+#ifdefs, is that more objects are copied from hash-tables to the pp_stack
+than on the master branch.  The copying requires more memory, but it's
+obviously correct.
+
+If you mean the changes that turned some roots from ambiguous to exact,
+then answer is no, i.e those didn't solve any serious issue.  But none
+of the changes should prevent releasing Emacs because igc is not enabled
+by default.
+
+If you mean the changes that replaced some pointers with gc-handles,
+then the answer no, i.e. those changes where unnecessary for
+correctness.  They "only" made the code clearer, even for the non-MPS
+configuration.
+
+If you mean something else, then I don't know which change you mean.
+
+>> The issue quoted above is about reducing the number of #ifdefs by coming
+>> up with a common API that would work for both GCs.  So far no good
+>> solution was found.
+>
+> Reducing the number of #ifdef's, if it is the only purpose of this, is
+> not important enough to justify such deep changes, IMO.
+>
+>> > Are
+>> > they just questions left unanswered, as in any complex project, or are
+>> > they potentially important to figure out before we go to production?
+>> 
+>> As igc will not be enabled by default, we aren't going to production.
+>> Are we?
+>
+> From where I stand, we are, because I expect many people to build with
+> that enabled.
+
+Does this mean that we can't change anything after the merge?
+
