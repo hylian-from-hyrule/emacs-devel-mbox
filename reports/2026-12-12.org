@@ -1,0 +1,100 @@
+#+TITLE: Emacs-devel Daily Report — 12 de diciembre de 2026
+#+LANGUAGE: es
+#+OPTIONS: toc:2
+Periodo: 11 de diciembre, 18:15 → 12 de diciembre, 18:15 (Madrid).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-12.txt][Correos originales]]
+
+* Resumen
+14 mensajes, 4 hilos agrupados por Message-ID, In-Reply-To y References. Trece mensajes se refieren a IGC. Eli Zaretskii cuestiona la madurez de la rama ante cambios tardíos; Helmut Eller distingue optimizaciones de problemas de corrección. Se confirma la reparación de una desreferencia nula y Philip Kaludercic da luz verde a denote-data.
+* 1. IGC: madurez y alcance del merge (7 mensajes)
+Helmut probó sustituir el apilado de claves y valores de tablas hash en print.c por un iterador. El nuevo miembro de la unión pp_stack_entry aumenta el tamaño de cada entrada de 2 a 6 palabras. En una máquina de palabras de 64 bits serían 16 frente a 48 bytes por entrada, como ejemplo teórico. La unión debe alojar su miembro mayor; el coste afecta también a las entradas ordinarias. Una pila de entradas de tamaño variable podría evitarlo; Helmut señala el pool SNC (stack, no copying) de MPS como posible solución. No modifica el código y deja la investigación para después del merge. Gerd agradece la investigación.
+#+begin_src c
+DOHASH (h, k, v)
+  {
+    pp_stack_push_value (k);
+    pp_stack_push_value (v);
+  }
+#+end_src
+La alternativa anterior usaba pp_stack_push_values sobre h->key_and_value y 2 * h->table_size. Helmut afirma que la rama copia más objetos a pp_stack que master, con mayor consumo de memoria, pero correctamente. La unificación de la API con y sin HAVE_MPS sigue sin solución satisfactoria.
+
+| Diseño | Tamaño por entrada | Consecuencia |
+|-
+| Actual | 2 palabras | Apila claves y valores |
+| Iterador experimental | 6 palabras | Triplica el tamaño de cada entrada |
+| Pila variable | Por determinar | Posible mejora futura |
+
+Eli teme que cambios fundamentales a última hora reduzcan el valor de un año de pruebas de usuarios. Pregunta si son bloqueantes para publicar Emacs. Helmut explica que el problema de pp_stack no es reciente ni bloqueante, que convertir raíces ambiguas en exactas no solucionaba problemas graves y que sustituir punteros por gc-handles mejoraba claridad incluso sin MPS, no la corrección. Una raíz exacta permite identificar referencias y actualizarlas; una ambigua exige tratamiento conservador. Eli considera que reducir #ifdef no justifica por sí solo cambios profundos.
+
+Helmut señala que IGC no estará habilitado por defecto; Eli considera que aun así es producción porque espera que muchos usuarios compilen con él. Helmut pregunta si eso implica que no se podrá cambiar nada después del merge. No hay respuesta en el periodo ni anuncio de integración definitiva. También se confirma el commit de la actualización de igc.changelog omitida ayer.
+* 2. Error de puntero nulo en igc_xpalloc_specpdl (3 mensajes)
+Eli detecta en igc.c:4228 el warning -Wnull-dereference. Helmut confirma el error y Eli confirma haber instalado la corrección.
+#+begin_src c
+/* Antes */
+if (!r && r->d.ambig)
+/* Después */
+if (r && r->d.ambig)
+#+end_src
+| r | Antes | Después |
+|-
+| NULL | Desreferencia nula | Cortocircuito seguro |
+| No nulo | Falso sin consultar ambig | Evalúa ambig |
+El operador && evalúa el segundo operando solo si el primero es verdadero. No se aporta hash ni prueba de ejecución.
+* 3. alloc.c: inventario de cambios para el merge (3 mensajes)
+Gerd pregunta si basta describir genéricamente los bloques condicionales y la delegación a igc.c. Eli acepta la descripción general de los #ifdef, pero solicita enumerar las funciones modificadas si es viable. Gerd aporta el inventario siguiente; es un borrador de changelog, no un nuevo commit confirmado.
+
+| Área | Funciones y cambios |
+|-
+| Asignación C | xmalloc, xzalloc, xrealloc registran asignaciones con HAVE_MPS e IGC_DEBUG_ALLOC; xfree las desregistra y comprueba igc_check_freeable con ENABLE_CHECKING |
+| Crecimiento | xpalloc_nbytes se extrae de xpalloc |
+| Cadenas | init_strings crea cadenas vacías con igc_make_string y staticpro; make_clear_multibyte_string delega |
+| Objetos | make_float, Fcons, Fmake_symbol delegan en igc_make_float, igc_make_cons, igc_make_symbol |
+| Vectores | init_vectors, allocate_clear_vector y Fmake_closure usan igc_make_vector; allocate_pseudovector y allocate_record delegan; allocate_vectorlike añade aserción |
+| Limpieza | cleanup_vector incorpora PVEC_MODULE_GLOBAL_REFERENCE y adapta hash_table_kv_free sin MPS; sweep_vectors añade aserción |
+| Overlays y marcadores | build_overlay usa igc_make_itree_node; Fmake_marker y build_marker inicializan undo_id |
+| Punteros externos | make_user_ptr comprueba igc_assert_not_an_mps_object |
+| Finalizadores | unchain_finalizer sin MPS y run_finalizer_function se hacen visibles externamente; Fmake_finalizer no llama a finalizer_insert con MPS |
+| Marcado | vectorlike_marked_p, set_vectorlike_marked y mark_vectorlike adaptan vectorlike_header, ahora struct; cons_marked_p, symbol_marked_p y mem_find/insert/delete añaden aserciones |
+| Validación | valid_lisp_object_p delega en la validación IGC |
+| Hash tables | hash_table_alloc_bytes usa igc_make_bytes; hash_table_free_bytes deja la memoria al GC; nuevas hash_table_alloc_kv y hash_table_free_kv |
+| Recolección | maybe_garbage_collect no hace nada con MPS; garbage_collect se adapta y no inhibe GC con MPS |
+| Inicialización | init_alloc_once_for_pdumper se adapta; syms_of_alloc adapta watchers de gc-cons-threshold y gc-cons-percentage a GC_HEADER sin MPS |
+| Depuración | enum defined_HAVE_MPS para GDB |
+
+Esquema conceptual:
+#+begin_example
+Constructores Lisp / alloc.c
+          |
+      HAVE_MPS?
+       /     \
+     no       sí
+     |         |
+ GC clásico   igc.c / MPS
+#+end_example
+Gerd deja dos preguntas abiertas: un bloque HAVE_MPS dentro de mark_char_table aparentemente excluida de esa configuración, y si sobran las aserciones eassert_not_mps en mark_object y otras funciones no compiladas con MPS. No hay respuesta todavía.
+* 4. GNU ELPA: denote-data recibe aprobación (1 mensaje)
+Philip considera que Prot puede subir el paquete. Denote-data es una extensión opcional que permite consultar metadatos de notas mediante una tabla hash en vez del sistema de archivos, con posibles usos en grafos y completion-at-point-functions. El parche citado añade el repositorio y README.md a elpa-packages. [[https://github.com/protesilaos/denote-data][Repositorio]].
+Sugerencias de revisión:
+- hash-table-size devuelve capacidad asignada; hash-table-count devuelve número de entradas.
+- denote-data-write-all: usar dotimes-with-progress-reporter.
+- Simplificar progn con prog1 mediante prog2 cuando sea equivalente.
+- denote-data--get-user-configuration: usar prin1-to-string.
+- denote-data-get-files: recorrer valores con cl-loop.
+- denote-data-sequence-get-path: considerar alist-get en lugar de when-let*.
+Ejemplo ilustrativo corregido para usar consistentemente la variable v (el correo mezcla nombres):
+#+begin_src emacs-lisp
+(cl-loop for v being the hash-values of denote-data
+         when (denote-data-entry-path v)
+         collect it)
+#+end_src
+Estado: autorización para subirlo, no confirmación de publicación ni de versión etiquetada.
+* Balance
+| Tema | Estado |
+|-
+| IGC: iterador de impresión | Experimento aplazado |
+| IGC: madurez | Debate abierto |
+| IGC: puntero nulo | Corrección confirmada |
+| IGC: changelog omitido | Commit confirmado |
+| IGC: alloc.c | Inventario presentado, dudas abiertas |
+| denote-data | Aprobado para subir a ELPA |
+
+La prioridad es distinguir corrección, rendimiento y mantenibilidad antes de integrar IGC. Que sea opcional no elimina el impacto sobre usuarios que lo habiliten. No se anuncia merge definitivo. No se han compilado parches ni reproducido pruebas; los estados se atribuyen a los correos. Los cálculos y diagramas son explicaciones propias.
