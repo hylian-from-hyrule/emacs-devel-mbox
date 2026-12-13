@@ -1,0 +1,1839 @@
+emacs-devel messages from 2026-12-12T18:15:00+01:00 to 2026-12-13T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-12T18:37:32+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: alloc.c in merge commit changelog
+Message-ID: <86ik0ytn6r.fsf@gnu.org>
+In-Reply-To: <m2h5giftop.fsf@gmail.com> (message from Gerd =?utf-8?Q?M?=
+ =?utf-8?Q?=C3=B6llmann?= on Sat, 12 Dec 2026 15:40:54 +0100)
+References: <m2ld5ufzlp.fsf@gmail.com> <86jyletxtx.fsf@gnu.org>
+ <m2h5giftop.fsf@gmail.com>
+
+> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+> Cc: eller.helmut@gmail.com,  emacs-devel@gnu.org
+> Date: Sat, 12 Dec 2026 15:40:54 +0100
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+> >> Cc: Helmut Eller <eller.helmut@gmail.com>, Emacs Devel <emacs-devel@gnu.org>
+> >> Date: Sat, 12 Dec 2026 13:33:06 +0100
+> >> 
+> >> 	* src/alloc.c: Put everyting not needed for igc in #ifndef
+> >> 	HAVE_MPS or similar. Call functions from igc.c to allocate objects,
+> >> 	if HAVE_MPS.
+> >> 
+> >> Is this sufficient for the merge commit? I am asking because it's a lot
+> >> of work to list the details.
+> >
+> > The first sentence is enough to describe changes of that kind, because
+> > the addition of #ifdef and #else speaks for itself.
+> >
+> > The second sentence could benefit from a list of functions where such
+> > changes were made, if that's feasible.
+> >
+> > Thanks.
+> 
+> Thanks.
+> 
+> Here is what I have. In some cases there was some other stuff than just
+> delegating to igc.
+
+This is fine, thank you.
+
+> 	* src/alloc.c Put everyting not needed for igc in #ifndef
+> 	HAVE_MPS or similar.
+> 	(xmalloc, xzalloc, xrealloc): Call register_xmalloc_allocation,
+> 	see lisp.h, normally does nothing, except with AHVE_MPS &&
+> 	IGC_DEBUG_ALLOC.
+> 	(xfree): Call unregister_xmalloc_allocation, see above.
+> 	(xfree) [HAVE_MPS && ENaBLE_CHECKING]: Call igc_check_freeable.
+> 	(xpalloc_nbytes): New function, extracted from xpalloc.
+> 	(xpalloc): Use the extracted xpalloc_nbytes.
+> 	(init_strings) [HAVE_MPS]: Init empty_multibyte_strings and
+> 	empty_unibyte_string with igc_make_string and staticpro them.
+> 	(make_clear_multibyte_string) [HAVE_MPS]: Delegate to
+> 	igc_make_string.
+> 	(make_float) [HAVE_MPS]: Delegate to igc_make_float.
+> 	(Fcons) [HAVE_MPS]: Delegate to igc_make_cons.
+> 	(init_vectors) [HAVE_MPS]: Use igc_amke_vector for zero_vector.
+> 	(cleanup_vector): New case for PVEC_MODULE_GLOBAL_REFERENCE.
+> 	(cleanup_vector) [!HAVE_MPS]: Use hash_table_kv_free, comüute size
+> 	differently.
+> 	(sweep_vectors) [!HAVE_MPS]: eassert_not_mos.
+> 	(allocate_vectorlike) [HAVE_MPS]: eassert.
+> 	(allocate_clear_vector) [HAVE_MPS]: Delegate to igc_make_vector.
+> 	(allocate_pseudovector) [HAVE_MPS]: Delegate to
+> 	igc_make_pseudovector.
+> 	(allocate_record) [HAVE_MPS]: Delegate to igc_make_record.
+> 	(Fmake_closure) [HAVE_MPS]: Use igc_make_vector.
+> 	(Fmake_symbol) [HAVE_MPS]: Delegate to igc_make_symbol.
+> 	(build_overlay) [HAVE_MPS]: Use igc_make_itree_node.
+> 	(Fmake_marker) [HAVE_MPS]: Init undo_id.
+> 	(build_marker) [HAVE_MPS]: Ditto.
+> 	(make_user_ptr) [HAVE_MPS]: Check arg with
+> 	igc_assert_not_an_mps_object.
+> 	(unchain_finalizer) [!HAVE_MPS]: Make externally visible.
+> 	(run_finalizer_function): Make externally visible.
+> 	(Fmake_finalizer) [HAVE_MPS]: Don't finalizer_insert.
+> 	(vectorlike_marked_p, set_vectorlike_marked): vectorlike_header is
+> 	now a struct.
+> 	(cons_marked_p, symbol_marked_p, mem_find, mem_insert, mem_delete):
+> 	eassert_not_mps.
+> 	(valid_lisp_object_p) [HAVE_MPS]: Use igc_valud_lisp_object_p.
+> 	(hash_table_alloc_bytes) [HAVE_MPS]: Use igc_make_bytes.
+> 	(hash_table_free_bytes) [HAVE_MPS]: Don't xfree, let it be
+> 	collected.
+> 	(hash_table_alloc_kv): New function.
+> 	(hash_table_free_kv): Ditto.
+> 	(maybe_garbage_collect) [HAVE_MPS]: Do nothing.
+> 	(garbage_collect): Adapt to HAVE_MPS case.
+> 	(garbage_collect) [HAVE_MPS]: Don't inhibit GC.
+> 	(mark_vectorlike): vectorlike_header is now a struct.
+> 	(mark_char_table): !! There is a block #ifdef HAVE_MPS inside, but
+> 	the whole function isn't defined for igc?
+> 	(mark_object, and other functions): eassert_not_mps. !! Remove? I
+> 	think all these assertions can go. The fuctions aren't defined if
+> 	HAVE_MPS.
+> 	(init_alloc_once_for_pdumper): Adapt to HAVE_MPS.
+> 	(syms_of_alloc) [!HAVE_MPS]: Adapt Swatch_gc_cons_threshold and
+> 	Swatch_gc_cons_percentage to the use of GC_HEADER.
+> 	(enum defined_HAVE_MPS) New, for GDB.
+> 
+>
+
+================================================================================
+Date: 2026-12-12T18:55:31+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <86cxr6tmcs.fsf@gnu.org>
+In-Reply-To: <87se02fnmz.fsf@gmail.com> (message from Helmut Eller on Sat, 12
+ Dec 2026 17:51:32 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+
+> From: Helmut Eller <eller.helmut@gmail.com>
+> Cc: gerd.moellmann@gmail.com,  eggert@cs.ucla.edu,
+>   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+> Date: Sat, 12 Dec 2026 17:51:32 +0100
+> 
+> On Sat, Dec 12 2026, Eli Zaretskii wrote:
+> 
+> >> From: Helmut Eller <eller.helmut@gmail.com>
+> >> Cc: gerd.moellmann@gmail.com,  eggert@cs.ucla.edu,
+> >>   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+> >> Date: Sat, 12 Dec 2026 10:43:01 +0100
+> >> 
+> >> On Sat, Dec 12 2026, Eli Zaretskii wrote:
+> >> 
+> >> > To tell the truth, when I see such basic changes still being discussed
+> >> > while preparing the logs for the merge(!), I have a weird feeling that
+> >> > the branch is not yet mature enough for landing it.  I thought these
+> >> > fundamental design issues were behind us long ago.  One problem with
+> >> > such changes at this late stage is that all the experience we gained
+> >> > by people using the branch for the past year will be of questionable
+> >> > value.
+> >> 
+> >> That's a problem for all changes, regadless of the stage.
+> >> 
+> >> > How serious or significant are all those issues raised lately?
+> >> 
+> >> The issues are not serious in the "Emacs will crash" sense.
+> >
+> > Are they serious enough to prevent releasing Emacs without making the
+> > corresponding changes?
+> 
+> If you mean the pp_stack issue in print.c, then the answer is no because
+> nothing there was changed recently.  The main issue there, despite the
+> #ifdefs, is that more objects are copied from hash-tables to the pp_stack
+> than on the master branch.  The copying requires more memory, but it's
+> obviously correct.
+> 
+> If you mean the changes that turned some roots from ambiguous to exact,
+> then answer is no, i.e those didn't solve any serious issue.  But none
+> of the changes should prevent releasing Emacs because igc is not enabled
+> by default.
+> 
+> If you mean the changes that replaced some pointers with gc-handles,
+> then the answer no, i.e. those changes where unnecessary for
+> correctness.  They "only" made the code clearer, even for the non-MPS
+> configuration.
+
+OK, so I guess we are in good enough shape.  But then maybe we should
+refrain from such unnecessary changes at least for a while, unless
+some more serious reasons to make them emerge.
+
+> If you mean something else, then I don't know which change you mean.
+
+No, I meant those you mentioned.  I became worried that several issues
+emerge as part of preparing the branch for merging that sounded like
+they are some pretty basic design issues.  If they are just
+optimizations, I guess we are fine.
+
+> >> The issue quoted above is about reducing the number of #ifdefs by coming
+> >> up with a common API that would work for both GCs.  So far no good
+> >> solution was found.
+> >
+> > Reducing the number of #ifdef's, if it is the only purpose of this, is
+> > not important enough to justify such deep changes, IMO.
+> >
+> >> > Are
+> >> > they just questions left unanswered, as in any complex project, or are
+> >> > they potentially important to figure out before we go to production?
+> >> 
+> >> As igc will not be enabled by default, we aren't going to production.
+> >> Are we?
+> >
+> > From where I stand, we are, because I expect many people to build with
+> > that enabled.
+> 
+> Does this mean that we can't change anything after the merge?
+
+Of course it doesn't mean that.  Real problems and bugs should be
+fixed.  But optimizations and cleanups should be carefully considered
+and discussed to make sure we don't risk unnecessary regressions, so
+that the release of Emacs 32 is not unduly delayed.
+
+================================================================================
+Date: 2026-12-12T19:20:29+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/emacs-lisp-intro-nl 19b684b653 3/3: Bumped the
+ version
+Message-ID: <jwvwlpel5v2.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261212180513.EFF14C2060F@vcs2.savannah.gnu.org>
+References: <179709871302.21131.15301821055746937956@vcs2.savannah.gnu.org>
+ <20261212180513.EFF14C2060F@vcs2.savannah.gnu.org>
+
+> diff --git a/NEWS b/NEWS
+> index 13eca799dd..bf7f7566e0 100644
+> --- a/NEWS
+> +++ b/NEWS
+> @@ -1,9 +1,14 @@
+>  ;;; -*- mode: auto-fill; mode: org; -*-
+>  
+> +* Version 1.1
+> +- Better naming of the menuentry
+> +- Cleaned up README.org
+> +
+>  * Version 1.0
+>  - Start NEWS file
+>  - `emacs-lisp-intro-nl' is based on this revision of the
+>    original English document:
+
+The `elpa.gnu.org` script doesn't know about Emacs' `-*-` cookies, so it
+treats the above file as `plain/text`.  IOW, if you rename it to `NEWS.org`,
+it will render it more prettily.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-12T19:59:32+01:00
+From: Protesilaos <prot@protesilaos.com>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+In-Reply-To: <87a4mah54u.fsf@posteo.net>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+
+> Date: Sat, 12 Dec 2026 15:48:18 +0000
+
+> [... 15 lines elided]
+
+>> Please let me know if there is anything I need to do before adding this
+>> to elpa.git.
+>
+> It looks good, I think you can push it, here are just a few comments
+> from skimming over the code:
+
+Thank you, Philip! I will push it now. Then will work on your comments.
+
+> Regarding your `hash-table-size' comment, see the docstring:
+>
+>   Return the current allocation size of TABLE.
+>
+>   This is probably not the function that you are looking for.  To get the
+>   number of entries in a table, use ‘hash-table-count’ instead.
+
+Good to know!
+
+> In `denote-data-write-all' it seems like you can use
+> `dotimes-with-progress-reporter'.
+>
+> You also use an instance of (progn ... (prog1 ... ...)) that you could
+> "simplify" to (prog2 ... ... ...).
+
+Oh, I did not know prog2. Nice!
+
+> In `denote-data--get-user-configuration' I'd just call
+> `prin1-to-string'.
+
+Fine. I did not like what I got there. It "works" but looks strange.
+
+> In `denote-data-get-files', if you like this sort if stuff you could
+> also write
+>
+>   (cl-loop for v being the hash-values of denote-data
+> 	   when (denote-data-entry-path value) collect it)
+
+I still need to learn cl-loop. In the meantime, I try to avoid it until
+I understand it well enough. Reading this makes sense, though I still
+cannot intuit about it.
+
+> In `denote-data-sequence-get-path' could also just due `alist-get'
+> instead of the when-let* block, right?
+
+It is so obvious that I missed it! Thank you!
+
+-- 
+Protesilaos
+https://protesilaos.com
+
+================================================================================
+Date: 2026-12-12T21:06:32+01:00
+From: Protesilaos <prot@protesilaos.com>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <CAAcn-+FAojU_ZjmPyy_OVRz7xG-4QY--CYoTXTcB5i2eM-yDhg@mail.gmail.com>
+In-Reply-To: <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+ <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+
+> Date: Sat, 12 Dec 2026 13:59:32 -0500
+>
+>> Date: Sat, 12 Dec 2026 15:48:18 +0000
+>
+>> [... 15 lines elided]
+>
+>>> Please let me know if there is anything I need to do before adding this
+>>> to elpa.git.
+>>
+>> It looks good, I think you can push it, here are just a few comments
+>> from skimming over the code:
+>
+> Thank you, Philip! I will push it now. Then will work on your comments.
+
+I have not been able to push. Maybe the service is down now. Will retry
+tomorrow.
+
+Made some of the changes, by the way. Will review the remaining ones
+tomorrow.
+
+Thank you!
+
+-- 
+Protesilaos
+https://protesilaos.com
+
+================================================================================
+Date: 2026-12-12T21:18:50+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <875wwygslx.fsf@posteo.net>
+In-Reply-To: <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+ <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+
+Protesilaos <prot@protesilaos.com> writes:
+
+
+[...]
+
+>> In `denote-data--get-user-configuration' I'd just call
+>> `prin1-to-string'.
+>
+> Fine. I did not like what I got there. It "works" but looks strange.
+
+Concretely I'd suggest just doing something along the lines of
+
+  (prin1-to-string
+   `(setq ,@(mapcan
+             (lambda (sym) (list sym (macroexp-quote (symbol-value sym))))
+             all-variables)))
+
+>> In `denote-data-get-files', if you like this sort if stuff you could
+>> also write
+>>
+>>   (cl-loop for v being the hash-values of denote-data
+>> 	   when (denote-data-entry-path value) collect it)
+>
+> I still need to learn cl-loop. In the meantime, I try to avoid it until
+> I understand it well enough. Reading this makes sense, though I still
+> cannot intuit about it.
+
+There are really just two tricks here:
+
+- for takes an iteration mechanism, here "being the hash-values of"
+  meaning that v will iterate over all the keys of the hash-map
+  denote-data.
+
+- "when ..." guards the "collect it" to only run if
+  (denote-data-entry-path) return a non-nil value and binds it to the
+  symbol "it".  The "collect" statement aggregates all the expressions
+  of every time the block is executed as the return values of the entire
+  cl-loop expression.
+
+The introduction from practical common lisp gives a good overview, if
+you are interested in learning more about this kind of macro is to be
+used https://gigamonkeys.com/book/loop-for-black-belts.html (of course
+there are differences in the implementation, but if you grok the general
+idea you can understand specific extensions like this a lot easier)
+
+>> In `denote-data-sequence-get-path' could also just due `alist-get'
+>> instead of the when-let* block, right?
+>
+> It is so obvious that I missed it! Thank you!
+
+1+
+
+================================================================================
+Date: 2026-12-12T21:37:32+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <87y09ufd6c.fsf@posteo.net>
+In-Reply-To: <CAAcn-+FAojU_ZjmPyy_OVRz7xG-4QY--CYoTXTcB5i2eM-yDhg@mail.gmail.com>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+ <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+ <CAAcn-+FAojU_ZjmPyy_OVRz7xG-4QY--CYoTXTcB5i2eM-yDhg@mail.gmail.com>
+
+Protesilaos <prot@protesilaos.com> writes:
+
+>> Date: Sat, 12 Dec 2026 13:59:32 -0500
+>>
+>>> Date: Sat, 12 Dec 2026 15:48:18 +0000
+>>
+>>> [... 15 lines elided]
+>>
+>>>> Please let me know if there is anything I need to do before adding this
+>>>> to elpa.git.
+>>>
+>>> It looks good, I think you can push it, here are just a few comments
+>>> from skimming over the code:
+>>
+>> Thank you, Philip! I will push it now. Then will work on your comments.
+>
+> I have not been able to push. Maybe the service is down now. Will retry
+> tomorrow.
+
+I've pushed it for you, don't worry.  Are you sure you have access to
+the new ELPA repository [username]@git.savannah.gnu.org:/srv/git/elpa/gnu.git?
+
+> Made some of the changes, by the way. Will review the remaining ones
+> tomorrow.
+
+Great, no hurry though, these are really just small changes that don't
+affect the overall quality of the package.
+
+> Thank you!
+
+================================================================================
+Date: 2026-12-12T22:32:42+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: alloc.c in merge commit changelog
+Message-ID: <87mrqafamd.fsf@gmail.com>
+In-Reply-To: <m2h5giftop.fsf@gmail.com>
+References: <m2ld5ufzlp.fsf@gmail.com> <86jyletxtx.fsf@gnu.org>
+ <m2h5giftop.fsf@gmail.com>
+
+On Sat, Dec 12 2026, Gerd Möllmann wrote:
+
+> Eli Zaretskii <eliz@gnu.org> writes:
+>
+>>> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+>>> Cc: Helmut Eller <eller.helmut@gmail.com>, Emacs Devel <emacs-devel@gnu.org>
+>>> Date: Sat, 12 Dec 2026 13:33:06 +0100
+>>> 
+>>> 	* src/alloc.c: Put everyting not needed for igc in #ifndef
+>>> 	HAVE_MPS or similar. Call functions from igc.c to allocate objects,
+>>> 	if HAVE_MPS.
+>>> 
+>>> Is this sufficient for the merge commit? I am asking because it's a lot
+>>> of work to list the details.
+>>
+>> The first sentence is enough to describe changes of that kind, because
+>> the addition of #ifdef and #else speaks for itself.
+>>
+>> The second sentence could benefit from a list of functions where such
+>> changes were made, if that's feasible.
+>>
+>> Thanks.
+>
+> Thanks.
+>
+> Here is what I have. In some cases there was some other stuff than just
+> delegating to igc.
+
+Thanks.  Committed.
+
+================================================================================
+Date: 2026-12-12T22:51:56+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+In-Reply-To: <86cxr6tmcs.fsf@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2o6b03obx.fsf@gmail.com>
+ <87a4mkpxo3.fsf@gmail.com> <m27bho2wg0.fsf@gmail.com>
+ <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+
+On Sat, Dec 12, 2026 at 12:56 PM Eli Zaretskii <eliz@gnu.org> wrote:
+
+> > From: Helmut Eller <eller.helmut@gmail.com>
+> > Cc: gerd.moellmann@gmail.com,  eggert@cs.ucla.edu,
+> >   spwhitton@spwhitton.name,  pipcet@protonmail.com,  emacs-devel@gnu.org
+> > Date: Sat, 12 Dec 2026 17:51:32 +0100
+> >
+> > On Sat, Dec 12 2026, Eli Zaretskii wrote:
+> >
+> > >> From: Helmut Eller <eller.helmut@gmail.com>
+> > >> Cc: gerd.moellmann@gmail.com,  eggert@cs.ucla.edu,
+> > >>   spwhitton@spwhitton.name,  pipcet@protonmail.com,
+> emacs-devel@gnu.org
+> > >> Date: Sat, 12 Dec 2026 10:43:01 +0100
+> > >>
+> > >> On Sat, Dec 12 2026, Eli Zaretskii wrote:
+> > >>
+> > >> > To tell the truth, when I see such basic changes still being
+> discussed
+> > >> > while preparing the logs for the merge(!), I have a weird feeling
+> that
+> > >> > the branch is not yet mature enough for landing it.  I thought these
+> > >> > fundamental design issues were behind us long ago.  One problem with
+> > >> > such changes at this late stage is that all the experience we gained
+> > >> > by people using the branch for the past year will be of questionable
+> > >> > value.
+> > >>
+> > >> That's a problem for all changes, regadless of the stage.
+> > >>
+> > >> > How serious or significant are all those issues raised lately?
+> > >>
+> > >> The issues are not serious in the "Emacs will crash" sense.
+> > >
+> > > Are they serious enough to prevent releasing Emacs without making the
+> > > corresponding changes?
+> >
+> > If you mean the pp_stack issue in print.c, then the answer is no because
+> > nothing there was changed recently.  The main issue there, despite the
+> > #ifdefs, is that more objects are copied from hash-tables to the pp_stack
+> > than on the master branch.  The copying requires more memory, but it's
+> > obviously correct.
+> >
+> > If you mean the changes that turned some roots from ambiguous to exact,
+> > then answer is no, i.e those didn't solve any serious issue.  But none
+> > of the changes should prevent releasing Emacs because igc is not enabled
+> > by default.
+> >
+> > If you mean the changes that replaced some pointers with gc-handles,
+> > then the answer no, i.e. those changes where unnecessary for
+> > correctness.  They "only" made the code clearer, even for the non-MPS
+> > configuration.
+>
+> OK, so I guess we are in good enough shape.  But then maybe we should
+> refrain from such unnecessary changes at least for a while, unless
+> some more serious reasons to make them emerge.
+>
+> > If you mean something else, then I don't know which change you mean.
+>
+> No, I meant those you mentioned.  I became worried that several issues
+> emerge as part of preparing the branch for merging that sounded like
+> they are some pretty basic design issues.  If they are just
+> optimizations, I guess we are fine.
+>
+> > >> The issue quoted above is about reducing the number of #ifdefs by
+> coming
+> > >> up with a common API that would work for both GCs.  So far no good
+> > >> solution was found.
+> > >
+> > > Reducing the number of #ifdef's, if it is the only purpose of this, is
+> > > not important enough to justify such deep changes, IMO.
+> > >
+> > >> > Are
+> > >> > they just questions left unanswered, as in any complex project, or
+> are
+> > >> > they potentially important to figure out before we go to production?
+> > >>
+> > >> As igc will not be enabled by default, we aren't going to production.
+> > >> Are we?
+> > >
+> > > From where I stand, we are, because I expect many people to build with
+> > > that enabled.
+> >
+> > Does this mean that we can't change anything after the merge?
+>
+> Of course it doesn't mean that.  Real problems and bugs should be
+> fixed.  But optimizations and cleanups should be carefully considered
+> and discussed to make sure we don't risk unnecessary regressions, so
+> that the release of Emacs 32 is not unduly delayed.
+
+
+It seems the function igc-info is not defined.  I was trying to use the
+command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+completely fresh on macOS/clang (not that I think the platform matters for
+this issue).
+
+================================================================================
+Date: 2026-12-13T05:46:12+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87h5ghg54b.fsf@gmail.com>
+In-Reply-To: <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+
+On Sat, Dec 12 2026, Stéphane Marks wrote:
+
+> It seems the function igc-info is not defined.  I was trying to use the
+> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+> completely fresh on macOS/clang (not that I think the platform matters for
+> this issue).
+
+You probably haven't configured --with-mps.  You can test if mps was
+enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+You can also look at the value of system-configuration-options.
+
+Helmut
+
+================================================================================
+Date: 2026-12-13T06:47:52+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xccR6-007SMH-BC@fencepost.gnu.org>
+In-Reply-To: <CAN+1HbpBZ76BJSa8CutP0UXsR5PQ6_0VCvTPJ68L-BwLx+LH6w@mail.gmail.com>
+ (message from =?iso-8859-1?Q?St=C3=A9phane?= Marks on Tue, 8 Dec 2026
+ 10:03:05 -0500)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <E1xWo7k-004Fla-St@fencepost.gnu.org> <878q2e3gm3.fsf@web.de>
+ <87a4mn7k75.fsf@web.de> <E1xZZa4-009dAh-Ve@fencepost.gnu.org>
+ <CAN+1Hbry_=Sm9L7-tmMg_mO+E90Ubponma+Nb+VPoF=P8tE-BQ@mail.gmail.com>
+ <E1xaoMa-00FxA5-Vp@fencepost.gnu.org>
+ <CAN+1HbpBZ76BJSa8CutP0UXsR5PQ6_0VCvTPJ68L-BwLx+LH6w@mail.gmail.com>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > An important question is precisely how they went about this; did they
+  > > properly take the precautions that the term "clean-room" implies?
+  > >
+
+  > They claim so, yes.  The protagonist is American in Atlanta, Georgia and
+  > surely isn't naive enough to think that Adobe and Microsoft won't leverage
+  > intellectual property law as they can.  If he were, say, North Korean,
+  > perhaps clean room could be messy room.
+
+That argument is plausible -- but before evaluating whether those
+programs are reasonable to use, I would want a lawyer to look at the
+facts and give us a conclusion we can be confident about.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-13T07:17:02+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <m2cxr5g0wx.fsf@gmail.com>
+In-Reply-To: <jwvfqw2mqsd.fsf-monnier+emacs@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+ <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <E1xbUhV-0065o0-8I@fencepost.gnu.org>
+ <CAN+1HbpcUDgnk+haN6b8L-Li7tXGxFOpDDpj_BZZ3yhmU6-Fcw@mail.gmail.com>
+ <87qzfpt4n2.fsf@web.de>
+ <CAN+1Hbpi6QV0iTgUguN1N6bQ5TLg0-q2AK4kmnWC+JQhJiW1uA@mail.gmail.com>
+ <87ld5xt324.fsf@web.de>
+ <CAN+1HbqrZogRRG9JO50imJuLL6f4wkWoU8QoMaBQaVCG3JuvhA@mail.gmail.com>
+ <86y09w9ar0.fsf@gnu.org>
+ <CAN+1HbqQyqujQFBCw=s1q5nEyjSYxcvWJHMLQGFX5Bg+Fxx5Dg@mail.gmail.com>
+ <86v75099pt.fsf@gnu.org> <m2bj6skx03.fsf@gmail.com>
+ <jwvfqw2mqsd.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier via "Emacs development discussions."
+<emacs-devel@gnu.org> writes:
+
+>> I approached you and Stefan with this mad idea in 2023, I think, alas
+>> with the result that I gave up early because this turned out to be at
+>> least 1 order of magnitude too big for me.
+>
+> I think concurrency is one of the main architectural problems in Emacs,
+> indeed.  AFAICT we'll have to break some non-trivial amount of Lisp code
+> to solve that one.
+
+Thamos mentions in Romacs' README.md:
+
+  * Isolated worker VMs. Message-passing isolates run parses, searches,
+    syncs, and background loads over frozen snapshots off the main VM.
+  
+That gives a vague idea what he might be doing.
+
+Too bad it doesn't run on macOS ;-).
+
+================================================================================
+Date: 2026-12-13T07:44:27+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m28q1tfzn8.fsf@gmail.com>
+In-Reply-To: <87h5ghg54b.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87ld63nxtg.fsf@gmail.com>
+ <m2cxre3osy.fsf@gmail.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>
+>> It seems the function igc-info is not defined.  I was trying to use the
+>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>> completely fresh on macOS/clang (not that I think the platform matters for
+>> this issue).
+>
+> You probably haven't configured --with-mps.  You can test if mps was
+> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+> You can also look at the value of system-configuration-options.
+>
+> Helmut
+
+I guess we should check that:
+
+================================================================================
+Date: 2026-12-13T09:46:58+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <878q1tftz1.fsf@gmail.com>
+In-Reply-To: <m28q1tfzn8.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+
+On Sun, Dec 13 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>
+>>> It seems the function igc-info is not defined.  I was trying to use the
+>>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>>> completely fresh on macOS/clang (not that I think the platform matters for
+>>> this issue).
+>>
+>> You probably haven't configured --with-mps.  You can test if mps was
+>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>> You can also look at the value of system-configuration-options.
+>>
+>> Helmut
+>
+> I guess we should check that:
+
+Maybe we should autoload the commands only if MPS compiled in?  Like
+this:
+
+================================================================================
+Date: 2026-12-13T09:51:47+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m24ichftr0.fsf@gmail.com>
+In-Reply-To: <878q1tftz1.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sun, Dec 13 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>>
+>>>> It seems the function igc-info is not defined.  I was trying to use the
+>>>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>>>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>>>> completely fresh on macOS/clang (not that I think the platform matters for
+>>>> this issue).
+>>>
+>>> You probably haven't configured --with-mps.  You can test if mps was
+>>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>>> You can also look at the value of system-configuration-options.
+>>>
+>>> Helmut
+>>
+>> I guess we should check that:
+>
+> Maybe we should autoload the commands only if MPS compiled in?  Like
+> this:
+
+Yes, LGTM
+
+================================================================================
+Date: 2026-12-13T09:59:43+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <8733s1ftds.fsf@gmail.com>
+In-Reply-To: <m24ichftr0.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+
+On Sun, Dec 13 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Sun, Dec 13 2026, Gerd Möllmann wrote:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>>>
+>>>>> It seems the function igc-info is not defined.  I was trying to use the
+>>>>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>>>>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>>>>> completely fresh on macOS/clang (not that I think the platform matters for
+>>>>> this issue).
+>>>>
+>>>> You probably haven't configured --with-mps.  You can test if mps was
+>>>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>>>> You can also look at the value of system-configuration-options.
+>>>>
+>>>> Helmut
+>>>
+>>> I guess we should check that:
+>>
+>> Maybe we should autoload the commands only if MPS compiled in?  Like
+>> this:
+>
+> Yes, LGTM
+
+Committed.
+
+================================================================================
+Date: 2026-12-13T10:08:35+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2zeu9eeek.fsf@gmail.com>
+In-Reply-To: <8733s1ftds.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <8733s1ftds.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Sun, Dec 13 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Sun, Dec 13 2026, Gerd Möllmann wrote:
+>>>
+>>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>>
+>>>>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>>>>
+>>>>>> It seems the function igc-info is not defined.  I was trying to use the
+>>>>>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>>>>>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>>>>>> completely fresh on macOS/clang (not that I think the platform matters for
+>>>>>> this issue).
+>>>>>
+>>>>> You probably haven't configured --with-mps.  You can test if mps was
+>>>>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>>>>> You can also look at the value of system-configuration-options.
+>>>>>
+>>>>> Helmut
+>>>>
+>>>> I guess we should check that:
+>>>
+>>> Maybe we should autoload the commands only if MPS compiled in?  Like
+>>> this:
+>>
+>> Yes, LGTM
+>
+> Committed.
+
+👍
+
+BTW, the ugly missing PSEUDOVECTOR_FLAG for Lisp_Subr and thread_state,
+in the non-HAVE_MPS code, that Pip addressed in
+
+  f330b6876ae482bc2780bb5d024ad6864a13d61c
+  Author:     Pip Cet <pipcet@protonmail.com>
+  AuthorDate: Mon Jul 22 14:47:47 2024 +0000
+
+  Correct for some incorrect pseudoheader sizes in igc.c
+
+  Arguably, these are bugs that should be fixed in lisp.h (along with the
+  comment describing the pvec header for subrs) and thread.c, by
+  initializing pseudovector headers so they actually describe the
+  pseudovectors in static memory, but the traditional GC doesn't care.
+
+  * src/alloc.c (make_pure_bignum): Call 'igc_init_header' after setting
+  the pvec header, not before.
+  * src/igc.c (gc_init_header): Catch PVEC_SUBR and PVEC_THREAD, which
+  sometimes have incorrect headers
+  * src/lisp.h (DEFUN) [HAVE_MPS]: Set pseudovector flag for subrs.
+
+is something for someone after the merge, I guess? Not sure.
+
+================================================================================
+Date: 2026-12-13T11:43:23+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <861p7ltq9g.fsf@gnu.org>
+In-Reply-To: <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ (message from arthur miller on Sat, 28 Nov 2026 18:06:29 +0000)
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org> 
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+
+> From: arthur miller <arthur.miller@live.com>
+> CC: "emacs-devel@gnu.org" <emacs-devel@gnu.org>, "monnier@iro.umontreal.ca"
+> 	<monnier@iro.umontreal.ca>
+> Date: Sat, 28 Nov 2026 18:06:29 +0000
+> 
+> Patch 1 is about text properties, in Fprevious_char_property_change; if
+> LIMIT < point-min (for example after narrowing), the function will
+> signal error.
+> 
+> LIMIT could be 1, and point-min 3, the search would see that 3 > 1 try
+> to read position 2 and signal (args-out-of-range 2).
+> 
+> Also, there is no check for LIMIT, so the user can pass a negative
+> number too.
+> 
+> The loop reads it with XFIXNAT, which assumes a nonnegative integer:
+> 
+>   if (XFIXNAT (position) <= XFIXNAT (limit))
+>     {
+>       position = limit;
+>       break;
+>     }
+> 
+> With negative number for LIMIT, the behaviour becomes different whether
+> it is an optimized or debug build. Negative LIMIT is garbage so you get
+> a garbage result: (error "Odd length text property list") or something
+> else since compiler can do whatever it wants with UB. In debug build it
+> is better, it gives the right result when change is found,
+> args-out-of-range otherwise. Easiest solution is to just set LIMIT to
+> point-min, earliest as possible.
+> 
+> Fix is to set LIMIT to point-min, i.e. this:
+> 
+> 
+>       if (NILP (limit))
+> 	XSETFASTINT (limit, BEGV);
+>       else
+> 	CHECK_FIXNUM_COERCE_MARKER (limit);
+> 
+> has to become:
+> 
+>       if (NILP (limit))
+> 	XSETFASTINT (limit, BEGV);
+>       else
+> 	{
+> 	  CHECK_FIXNUM_COERCE_MARKER (limit);
+> 	  /* Ensure LIMIT is capped at point-min.  */
+> 	  if (XFIXNUM (limit) < BEGV)
+> 	    XSETFASTINT (limit, BEGV);
+> 	}
+> 
+> Once you have that, than in the block below this becomes dead code:
+> 
+> 	  if (XFIXNUM (position) < BEGV)
+> 	    XSETFASTINT (position, BEGV);
+> 
+> and can just be removed.
+
+I changed the validation to use CHECK_FIXNAT, so that negative values
+of LIMIT are rejected with a clear error message.  Other than that, I
+don't see a new for any changes, because if LIMIT is outside of the
+accessible portion of the buffer, this function already signals an
+error.  If you have a recipe where that doesn't happen, please show it
+(preferably not generated by LLM).
+
+> Patch 4 is about transpose-intervals in editfns.c. It segfaults Emacs:
+> 
+> (with-temp-buffer
+>   (insert "abcdef")
+>   (put-text-property 4 6 'some-prop 1)
+>   (transpose-regions 4 5 5 6))   ; swap "d" and "e" => segfault
+> 
+> The problem is in text with properties. transpose-regions saves the root
+> of the interval tree in cur_intv. The first copy_intervals can rebalance
+> the tree so another becomes the root. However, when called again it
+> still uses the old root pointer which is now a node further down and
+> positions computations can become completely wrong with a segfault as
+> result when a wrong position is accessed.
+
+This analysis is incomplete.  In my case, I got assertion violation
+inside the _first_ call to copy_intervals.  So the problem happens
+before the first call, and I found the reason being the treesit
+functions we call after calling buffer_intervals.  So we need to move
+the buffer_intervals call closer to copy_intervals, in all the cases,
+not only the 2nd and the 3rd one.  Which is what I did.
+
+> Patch 5 is also about a crash (sigabrt), also in editfns.c, in
+> replace-region-contents, if SOURCE is a vector with reversed bounds. The
+> corrected bounds were only kept in local variables, but replace_range
+> used old ones from the passed in vector.
+
+It actually used the original vector.  This is now fixed.
+
+I made the change in a way that the function could handle a vector
+with positions specified by markers, but I consider that an
+implementation detail: no documentation says markers are acceptable,
+and replace_range doesn't handle markers.  But since supporting
+markers didn't cost anything extra, I left that be.
+
+> Patch 3 is about INHERIT not actually inheriting and is a continuation
+> on patch 2.  The problem is that the new text does not pick up
+> properties from the around it. I am not sure if you want it to be so, or
+> not TBH:
+> 
+> (with-temp-buffer
+>   (insert (propertize "aaa" 'face 'bold) "bbb")
+>   (replace-region-contents 4 7 "foo" 0 nil t)   ; INHERIT
+>   (buffer-string))
+> 
+> "foo" is not bold, but it should be since it inherits it from "aaa". At
+> least I think it is meant to inherit it.
+
+I don't think I agree with you, and the implementation certainly
+doesn't: the properties are only inherited if you insert the
+replacement text in the middle or at the very end of the text with the
+original properties.  In the above example, you insert _after_ the
+propertized text.  So I did nothing with this case except adding a
+test.
+
+> All this was found by LLM fuzzing my CL implementation and comparing
+> inputs/outputs with GNU Emacs. Perhaps I shouldn't have asked it to
+> generate patches for Emacs, but it was literally a two minutes job for
+> LLM.
+
+It doesn't matter how much time it takes, we cannot use LLM-generated
+code, and AGENTS.md in the repository should have instructed the LLM
+you use not to generate code.  How come this didn't happen?
+
+> Anyway, hope it helps, sorry for the inconvinience. The mail is all
+> written by me.
+
+Thanks.
+
+================================================================================
+Date: 2026-12-13T12:00:59+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <86se01savo.fsf@gnu.org>
+In-Reply-To: <m24ichftr0.fsf@gmail.com> (message from Gerd =?utf-8?Q?M?=
+ =?utf-8?Q?=C3=B6llmann?= on Sun, 13 Dec 2026 09:51:47 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+
+> From: Gerd Möllmann <gerd.moellmann@gmail.com>
+> Cc: Stéphane Marks <shipmints@gmail.com>,  Eli Zaretskii
+>  <eliz@gnu.org>,
+>   eggert@cs.ucla.edu,  spwhitton@spwhitton.name,  pipcet@protonmail.com,
+>   emacs-devel@gnu.org
+> Date: Sun, 13 Dec 2026 09:51:47 +0100
+> 
+> Helmut Eller <eller.helmut@gmail.com> writes:
+> 
+> > On Sun, Dec 13 2026, Gerd Möllmann wrote:
+> >
+> >> Helmut Eller <eller.helmut@gmail.com> writes:
+> >>
+> >>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+> >>>
+> >>>> It seems the function igc-info is not defined.  I was trying to use the
+> >>>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+> >>>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+> >>>> completely fresh on macOS/clang (not that I think the platform matters for
+> >>>> this issue).
+> >>>
+> >>> You probably haven't configured --with-mps.  You can test if mps was
+> >>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+> >>> You can also look at the value of system-configuration-options.
+> >>>
+> >>> Helmut
+> >>
+> >> I guess we should check that:
+> >
+> > Maybe we should autoload the commands only if MPS compiled in?  Like
+> > this:
+> 
+> Yes, LGTM
+
+I don't think we ever do anything like that for other features.
+
+================================================================================
+Date: 2026-12-13T12:14:10+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: feature/igc3 status
+Message-ID: <87y09t301p.fsf@melete.silentflame.com>
+In-Reply-To: <86se01savo.fsf@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <86se01savo.fsf@gnu.org>
+
+Eli Zaretskii [13/Dec  1:00pm +02] wrote:
+> I don't think we ever do anything like that for other features.
+
+Hmm, we don't load xterm.el for GUI-only Emacs, and x-gtk-* aren't
+present in non-GTK builds, so even though the mechanism is different (a
+fancy custom autoload) it seems fitting.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-13T12:22:18+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <86qzfls9w5.fsf@gnu.org>
+In-Reply-To: <87y09t301p.fsf@melete.silentflame.com> (message from Sean
+ Whitton on Sun, 13 Dec 2026 11:14:10 +0000)
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <86se01savo.fsf@gnu.org> <87y09t301p.fsf@melete.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Cc: eller.helmut@gmail.com, shipmints@gmail.com, eggert@cs.ucla.edu,
+>  pipcet@protonmail.com, emacs-devel@gnu.org
+> Date: Sun, 13 Dec 2026 11:14:10 +0000
+> 
+> Eli Zaretskii [13/Dec  1:00pm +02] wrote:
+> > I don't think we ever do anything like that for other features.
+> 
+> Hmm, we don't load xterm.el for GUI-only Emacs, and x-gtk-* aren't
+> present in non-GTK builds, so even though the mechanism is different (a
+> fancy custom autoload) it seems fitting.
+
+The examples I had in mind are treesit.el, dbus.el, comp.el.
+
+And the issue is not whether or not load igc.el, the issue is what to
+do in functions therein.
+
+================================================================================
+Date: 2026-12-13T12:23:57+01:00
+From: tusharhero@sdf.org
+Subject: Re: ELPA: changing package minimum emacs version requirements?
+Message-ID: <864ichpgoi.fsf@sdf.org>
+In-Reply-To: <87pkv8gqgw.fsf@posteo.net>
+References: <86bj6tpjf7.fsf@sdf.org> <87pkv8gqgw.fsf@posteo.net>
+
+Philip Kaludercic <philipk@posteo.net> writes:
+
+> tusharhero--- via "Emacs development discussions." <emacs-devel@gnu.org>
+> writes:
+>
+>> Hello emacs-devel,
+>>
+>> How do package.el and ELPA handle cases where a package minimum Emacs
+>> version requirements are changed?
+>>
+>> - Will older Emacs users still be able to use the last supported package
+>>   version for their Emacs?
+>
+> No, sadly this is not supported right now, since the ELPA protocol can
+> only expose a single tarball per package.  I have been planning to
+> revise the protocol at some point, but that has yet to happen.
+>
+
+That's too bad. Hopefully it can be revised soon.
+
+>> We are going to be doing this for emureader' next major release, because
+>> we will require canvas support. And we hope people on older emacs
+>> versions are still able to use 0.4.1 (soon to be released).
+>
+> The best you can do right now is to tell users to download an old
+> tarball from elpa.gnu.org and install it using M-x package-install-file.
+> Alternatively, you can continue supporting both the canvas and
+> non-canvas frontend (in which case you would then be testing for
+> capabilities to see if you can use canvas or not, instead of just
+> checking the version) to avoid having to bump the minimum version.
+>
+
+I don't think it would be possible to have both of them working at the
+same time. (Not technically impossible but a lot of work and probably a
+lot of bugs.).
+
+So, I think we will have to accept that it will be a little inconvenient
+for older emacs users until ELPA and package.el support this.
+
+-- 
+tusharhero
+
+================================================================================
+Date: 2026-12-13T13:08:27+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2v74xe62s.fsf@gmail.com>
+In-Reply-To: <m2zeu9eeek.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <8733s1ftds.fsf@gmail.com> <m2zeu9eeek.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Sun, Dec 13 2026, Gerd Möllmann wrote:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Sun, Dec 13 2026, Gerd Möllmann wrote:
+>>>>
+>>>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>>>
+>>>>>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>>>>>
+>>>>>>> It seems the function igc-info is not defined.  I was trying to use the
+>>>>>>> command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>>>>>>> calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>>>>>>> completely fresh on macOS/clang (not that I think the platform matters for
+>>>>>>> this issue).
+>>>>>>
+>>>>>> You probably haven't configured --with-mps.  You can test if mps was
+>>>>>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>>>>>> You can also look at the value of system-configuration-options.
+>>>>>>
+>>>>>> Helmut
+>>>>>
+>>>>> I guess we should check that:
+>>>>
+>>>> Maybe we should autoload the commands only if MPS compiled in?  Like
+>>>> this:
+>>>
+>>> Yes, LGTM
+>>
+>> Committed.
+>
+> 👍
+>
+> BTW, the ugly missing PSEUDOVECTOR_FLAG for Lisp_Subr and thread_state,
+> in the non-HAVE_MPS code, that Pip addressed in
+>
+>   f330b6876ae482bc2780bb5d024ad6864a13d61c
+>   Author:     Pip Cet <pipcet@protonmail.com>
+>   AuthorDate: Mon Jul 22 14:47:47 2024 +0000
+>
+>   Correct for some incorrect pseudoheader sizes in igc.c
+>
+>   Arguably, these are bugs that should be fixed in lisp.h (along with the
+>   comment describing the pvec header for subrs) and thread.c, by
+>   initializing pseudovector headers so they actually describe the
+>   pseudovectors in static memory, but the traditional GC doesn't care.
+>
+>   * src/alloc.c (make_pure_bignum): Call 'igc_init_header' after setting
+>   the pvec header, not before.
+>   * src/igc.c (gc_init_header): Catch PVEC_SUBR and PVEC_THREAD, which
+>   sometimes have incorrect headers
+>   * src/lisp.h (DEFUN) [HAVE_MPS]: Set pseudovector flag for subrs.
+>
+> is something for someone after the merge, I guess? Not sure.
+
+I think I take that back. It's not ugly enough ;-)
+
+================================================================================
+Date: 2026-12-13T14:27:40+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+In-Reply-To: <87h5ghg54b.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+
+On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller <eller.helmut@gmail.com>
+wrote:
+
+> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>
+> > It seems the function igc-info is not defined.  I was trying to use the
+> > command igc-stats and when refreshing typing "g" it runs igc-snapshot
+> which
+> > calls the non-existent igc-info.  Perhaps this is vestigial?  The build
+> is
+> > completely fresh on macOS/clang (not that I think the platform matters
+> for
+> > this issue).
+>
+> You probably haven't configured --with-mps.  You can test if mps was
+> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+> You can also look at the value of system-configuration-options.
+
+
+Hmm, right.  I thought I'd automated this for this branch, but alas.
+
+In any case, igc-stats seems not to display anything for me.  And I can
+still cause a process freeze using my daily configuration on macOS 15/clang
+17/x86.  The terminal reports a bus error killable only using SIGKILL.
+When I have more time, I will make a debug build to see what's going on.
+
+================================================================================
+Date: 2026-12-13T15:00:14+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: display buffer in tab without selecting the frame
+Message-ID: <m333s1mgb5.fsf@pison.robolove.meer.net>
+In-Reply-To: 
+References: <871p7ti255.fsf@mail.linkov.net>
+ <m3tsko8r3o.fsf@pison.robolove.meer.net>
+ <87o6avkc9l.fsf@mail.linkov.net>
+ <20261209.055109.1664772176389483082.enometh@meer.net>
+ <87zeuev2wn.fsf@mail.linkov.net>
+
+* Juri Linkov <87zeuev2wn.fsf@mail.linkov.net> :
+Wrote on Wed, 09 Dec 2026 18:23:36 +0200:
+
+>> Calling (display-buffer-in-existing-tab (get-buffer-create "temp1")
+>> '((reusable-frames . t))) from another frame
+>
+> I suppose you don't propose adding 'display-buffer-in-existing-tab'?
+
+It was an just itch to to scratch for my display-buffer-alist
+customization. (e.g. all *shell* buffers each get a tab in a single
+frame, or all inferiorlisp-buffers,.. and these get reused with
+pop-to-buffer-same-window via obey-display-actions)
+
+If you think it makes sense in itself I would be glad if you integrate
+somrthing similar but vetted.  But my grasp on all this is still
+tenuous, i still think if displaying tabs have to be integrated into the
+display-buffer framework then the functions should avoid selecting the
+tabs.
+
+================================================================================
+Date: 2026-12-13T15:04:37+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <jwva4m9l1xc.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <861p7ltq9g.fsf@gnu.org>
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <861p7ltq9g.fsf@gnu.org>
+
+> I don't think I agree with you, and the implementation certainly
+> doesn't: the properties are only inherited if you insert the
+> replacement text in the middle or at the very end of the text with the
+> original properties.
+
+Nitpick: I think properties can also be inherited when inserting at the
+very beginning of the propertized text, depending on their stickiness.
+
+> In the above example, you insert _after_ the propertized text.
+
+AFAICT, the example inserts "at the very end" rather than "after" the
+propertized text.
+
+In my tests `(insert-and-inherit "R")` when point is between the
+propertized "aaa" and the "bbb" puts a bold "R", whereas
+`(replace-region-contents (point) (point) "R" nil nil t)` puts
+a non-bold "R".  🙁
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-13T15:12:01+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: feature/igc3 0ce5e0dbec2: * lisp/emacs-lisp/igc.el: Autoload
+ commands only if MPS is available
+Message-ID: <jwv4ichl19l.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261213085841.1B05DC20607@vcs2.savannah.gnu.org>
+References: <179715232045.14400.9763817651727944268@vcs2.savannah.gnu.org>
+ <20261213085841.1B05DC20607@vcs2.savannah.gnu.org>
+
+>     * lisp/emacs-lisp/igc.el: Autoload commands only if MPS is available
+
+Wouldn't it make more sense to preload `igc.el` when compiled with MPS?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-13T15:19:08+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <86jylds1pf.fsf@gnu.org>
+In-Reply-To: <jwva4m9l1xc.fsf-monnier+emacs@gnu.org> (message from Stefan
+ Monnier on Sun, 13 Dec 2026 09:04:37 -0500)
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <861p7ltq9g.fsf@gnu.org> <jwva4m9l1xc.fsf-monnier+emacs@gnu.org>
+
+> From: Stefan Monnier <monnier@iro.umontreal.ca>
+> Cc: arthur miller <arthur.miller@live.com>,  emacs-devel@gnu.org
+> Date: Sun, 13 Dec 2026 09:04:37 -0500
+> 
+> > I don't think I agree with you, and the implementation certainly
+> > doesn't: the properties are only inherited if you insert the
+> > replacement text in the middle or at the very end of the text with the
+> > original properties.
+> 
+> Nitpick: I think properties can also be inherited when inserting at the
+> very beginning of the propertized text, depending on their stickiness.
+> 
+> > In the above example, you insert _after_ the propertized text.
+> 
+> AFAICT, the example inserts "at the very end" rather than "after" the
+> propertized text.
+> 
+> In my tests `(insert-and-inherit "R")` when point is between the
+> propertized "aaa" and the "bbb" puts a bold "R", whereas
+> `(replace-region-contents (point) (point) "R" nil nil t)` puts
+> a non-bold "R".  🙁
+
+Sure, but we are not talking about insert-and-inherit, we are talking
+about replace-region-contents.
+
+================================================================================
+Date: 2026-12-13T16:11:02+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <jwvy09tjjxy.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <86jylds1pf.fsf@gnu.org>
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <861p7ltq9g.fsf@gnu.org> <jwva4m9l1xc.fsf-monnier+emacs@gnu.org>
+ <86jylds1pf.fsf@gnu.org>
+
+>> In my tests `(insert-and-inherit "R")` when point is between the
+>> propertized "aaa" and the "bbb" puts a bold "R", whereas
+>> `(replace-region-contents (point) (point) "R" nil nil t)` puts
+>> a non-bold "R".  🙁
+>
+> Sure, but we are not talking about insert-and-inherit, we are talking
+> about replace-region-contents.
+
+My understanding of the `inherit` argument of `replace-region-contents`
+is that it wants to do what `insert-and-inherit` does.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-13T16:48:53+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <86h5ghrxju.fsf@gnu.org>
+In-Reply-To: <jwvy09tjjxy.fsf-monnier+emacs@gnu.org> (message from Stefan
+ Monnier on Sun, 13 Dec 2026 10:11:02 -0500)
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <861p7ltq9g.fsf@gnu.org> <jwva4m9l1xc.fsf-monnier+emacs@gnu.org>
+ <86jylds1pf.fsf@gnu.org> <jwvy09tjjxy.fsf-monnier+emacs@gnu.org>
+
+> From: Stefan Monnier <monnier@iro.umontreal.ca>
+> Cc: arthur.miller@live.com,  emacs-devel@gnu.org
+> Date: Sun, 13 Dec 2026 10:11:02 -0500
+> 
+> >> In my tests `(insert-and-inherit "R")` when point is between the
+> >> propertized "aaa" and the "bbb" puts a bold "R", whereas
+> >> `(replace-region-contents (point) (point) "R" nil nil t)` puts
+> >> a non-bold "R".  🙁
+> >
+> > Sure, but we are not talking about insert-and-inherit, we are talking
+> > about replace-region-contents.
+> 
+> My understanding of the `inherit` argument of `replace-region-contents`
+> is that it wants to do what `insert-and-inherit` does.
+
+What is that understanding based on?
+
+================================================================================
+Date: 2026-12-13T17:05:42+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+In-Reply-To: <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+
+On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com> wrote:
+
+> On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller <eller.helmut@gmail.com>
+> wrote:
+>
+>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>
+>> > It seems the function igc-info is not defined.  I was trying to use the
+>> > command igc-stats and when refreshing typing "g" it runs igc-snapshot
+>> which
+>> > calls the non-existent igc-info.  Perhaps this is vestigial?  The build
+>> is
+>> > completely fresh on macOS/clang (not that I think the platform matters
+>> for
+>> > this issue).
+>>
+>> You probably haven't configured --with-mps.  You can test if mps was
+>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>> You can also look at the value of system-configuration-options.
+>
+>
+> Hmm, right.  I thought I'd automated this for this branch, but alas.
+>
+> In any case, igc-stats seems not to display anything for me.  And I can
+> still cause a process freeze using my daily configuration on macOS 15/clang
+> 17/x86.  The terminal reports a bus error killable only using SIGKILL.
+> When I have more time, I will make a debug build to see what's going on.
+>
+
+FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+produces the same bus error with my full configuration.  I have not dug in
+deeper yet.  The x86 was native I thought maybe this was it but it seems
+not.
+
+================================================================================
+Date: 2026-12-13T17:14:57+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+In-Reply-To: <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <8733sbpi71.fsf@gmail.com>
+ <87ld63nxtg.fsf@gmail.com> <m2cxre3osy.fsf@gmail.com>
+ <87wlpmn665.fsf@gmail.com>
+ <m2zeuioj2v.fsf@gmail.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+
+On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com> wrote:
+
+> On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com>
+> wrote:
+>
+>> On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller <eller.helmut@gmail.com>
+>> wrote:
+>>
+>>> On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>>
+>>> > It seems the function igc-info is not defined.  I was trying to use the
+>>> > command igc-stats and when refreshing typing "g" it runs igc-snapshot
+>>> which
+>>> > calls the non-existent igc-info.  Perhaps this is vestigial?  The
+>>> build is
+>>> > completely fresh on macOS/clang (not that I think the platform matters
+>>> for
+>>> > this issue).
+>>>
+>>> You probably haven't configured --with-mps.  You can test if mps was
+>>> enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>>> You can also look at the value of system-configuration-options.
+>>
+>>
+>> Hmm, right.  I thought I'd automated this for this branch, but alas.
+>>
+>> In any case, igc-stats seems not to display anything for me.  And I can
+>> still cause a process freeze using my daily configuration on macOS 15/clang
+>> 17/x86.  The terminal reports a bus error killable only using SIGKILL.
+>> When I have more time, I will make a debug build to see what's going on.
+>>
+>
+> FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+> produces the same bus error with my full configuration.  I have not dug in
+> deeper yet.  The x86 was native I thought maybe this was it but it seems
+> not.
+>
+
+lldb stack stopped here (this is not -Q, so just a hint).  I loaded
+src/xdisp.c and was simply paging forward through it (a sort of simple
+torture test).
+
+Process 76107 stopped
+* thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS
+(code=2, address=0x109e69678)
+    frame #0: 0x000000010020e8c0
+emacs`set_buffer_internal_2(b=0x00000001077ce170) at buffer.c:2368:18
+   2365  BUFFER_CHECK_INDIRECTION (b);
+   2366
+   2367  old_buf = current_buffer;
+-> 2368  current_buffer = b;
+   2369  last_known_column_point = -1;   /* Invalidate indentation cache.
+ */
+   2370
+   2371  if (old_buf)
+
+================================================================================
+Date: 2026-12-13T17:21:07+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: file-trusted-content-p
+Message-ID: <86fqw1rw24.fsf@gnu.org>
+In-Reply-To: 
+References: 
+
+This new function does the following:
+
+  (defun file-trusted-content-p (file-name)
+    "Return non-nil if we trust the contents of a buffer visiting FILE-NAME.
+  Here, trust means `trusted-content-p' (which see) returning non-nil in
+  such a buffer."
+    (if-let* ((buf (find-buffer-visiting file-name)))
+	(with-current-buffer buf (trusted-content-p))
+      (let ((buf (find-file-noselect file-name)))
+	(unwind-protect (with-current-buffer buf (trusted-content-p))
+	  (kill-buffer buf)))))
+
+I don't understand why we need to find the file.  Is this provision
+for future changes, where trusted-content-p will examine the contents
+of the buffer to decide whether it can be trusted?  Because if not,
+knowing just the file name is enough to make that decision today, and
+reading the file into Emacs (which can take some time if the file is
+large and includes non-ASCII characters) is not necessary.
+
+Am I missing something?
+
+================================================================================
+Date: 2026-12-13T17:50:52+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87v74xdt03.fsf@gmail.com>
+In-Reply-To: <86se01savo.fsf@gnu.org>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <86se01savo.fsf@gnu.org>
+
+On Sun, Dec 13 2026, Eli Zaretskii wrote:
+
+>> > Maybe we should autoload the commands only if MPS compiled in?  Like
+>> > this:
+>> 
+>> Yes, LGTM
+>
+> I don't think we ever do anything like that for other features.
+
+I copied from secret.el:
+
+;; We autoload `secrets-show-secrets' only on systems with D-Bus support.
+;;;###autoload(when (featurep 'dbusbind)
+;;;###autoload  (autoload 'secrets-show-secrets "secrets" nil t))
+
+================================================================================
+Date: 2026-12-13T17:55:29+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status
+Message-ID: <86ecblrugu.fsf@gnu.org>
+In-Reply-To: <87v74xdt03.fsf@gmail.com> (message from Helmut Eller on Sun, 13
+ Dec 2026 17:50:52 +0100)
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87h5gqmgyr.fsf@gmail.com>
+ <m2wlpmqnvt.fsf@gmail.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <86se01savo.fsf@gnu.org> <87v74xdt03.fsf@gmail.com>
+
+> From: Helmut Eller <eller.helmut@gmail.com>
+> Cc: Gerd Möllmann <gerd.moellmann@gmail.com>,
+>   shipmints@gmail.com,
+>   eggert@cs.ucla.edu,  spwhitton@spwhitton.name,  pipcet@protonmail.com,
+>   emacs-devel@gnu.org
+> Date: Sun, 13 Dec 2026 17:50:52 +0100
+> 
+> On Sun, Dec 13 2026, Eli Zaretskii wrote:
+> 
+> >> > Maybe we should autoload the commands only if MPS compiled in?  Like
+> >> > this:
+> >> 
+> >> Yes, LGTM
+> >
+> > I don't think we ever do anything like that for other features.
+> 
+> I copied from secret.el:
+> 
+> ;; We autoload `secrets-show-secrets' only on systems with D-Bus support.
+> ;;;###autoload(when (featurep 'dbusbind)
+> ;;;###autoload  (autoload 'secrets-show-secrets "secrets" nil t))
+
+What can I say? it's a strange thing to do.
+
+================================================================================
+Date: 2026-12-13T17:57:17+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 0ce5e0dbec2: * lisp/emacs-lisp/igc.el: Autoload
+ commands only if MPS is available
+Message-ID: <87ld5tdspe.fsf@gmail.com>
+In-Reply-To: <jwv4ichl19l.fsf-monnier+emacs@gnu.org>
+References: <179715232045.14400.9763817651727944268@vcs2.savannah.gnu.org>
+ <20261213085841.1B05DC20607@vcs2.savannah.gnu.org>
+ <jwv4ichl19l.fsf-monnier+emacs@gnu.org>
+
+On Sun, Dec 13 2026, Stefan Monnier wrote:
+
+>>     * lisp/emacs-lisp/igc.el: Autoload commands only if MPS is available
+>
+> Wouldn't it make more sense to preload `igc.el` when compiled with MPS?
+
+For the igc-start-idle-timer function perhaps.  The other commands are
+not used frequently, I guess.
+
+Helmut
+
