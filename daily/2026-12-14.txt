@@ -1,0 +1,2401 @@
+emacs-devel messages from 2026-12-13T18:15:00+01:00 to 2026-12-14T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-13T18:30:00+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m25wwxf5rb.fsf@gmail.com>
+In-Reply-To: <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+ <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+
+Stéphane Marks <shipmints@gmail.com> writes:
+
+> On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com> wrote:
+>
+>  On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com> wrote:
+>
+>  On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller <eller.helmut@gmail.com> wrote:
+>
+>  On Sat, Dec 12 2026, Stéphane Marks wrote:
+>
+>  > It seems the function igc-info is not defined.  I was trying to use the
+>  > command igc-stats and when refreshing typing "g" it runs igc-snapshot which
+>  > calls the non-existent igc-info.  Perhaps this is vestigial?  The build is
+>  > completely fresh on macOS/clang (not that I think the platform matters for
+>  > this issue).
+>
+>  You probably haven't configured --with-mps.  You can test if mps was
+>  enabled with (feature 'mps); if it returns nil then it wasn't enabled.
+>  You can also look at the value of system-configuration-options.
+>
+>  Hmm, right.  I thought I'd automated this for this branch, but alas.
+>
+>  In any case, igc-stats seems not to display anything for me.  And I can still cause a process freeze using my
+>  daily configuration on macOS 15/clang 17/x86.  The terminal reports a bus error killable only using SIGKILL. 
+>  When I have more time, I will make a debug build to see what's going on.
+>
+>  FYI, a non-native compilation debug build on macOS 26/clang 17/arm64 produces the same bus error with my full
+>  configuration.  I have not dug in deeper yet.  The x86 was native I thought maybe this was it but it seems not.
+>
+> lldb stack stopped here (this is not -Q, so just a hint).  I loaded src/xdisp.c and was simply paging forward through it
+> (a sort of simple torture test).
+>
+> Process 76107 stopped
+> * thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS (code=2, address=0x109e69678)
+>     frame #0: 0x000000010020e8c0 emacs`set_buffer_internal_2(b=0x00000001077ce170) at buffer.c:2368:18
+>    2365  BUFFER_CHECK_INDIRECTION (b);
+>    2366 
+>    2367  old_buf = current_buffer;
+> -> 2368  current_buffer = b;
+>    2369  last_known_column_point = -1;   /* Invalidate indentation cache.  */
+>    2370 
+>    2371  if (old_buf)
+
+I suggest to report-emacs-bug for igc-stats, and another for the bus
+error. Reproducible from -Q would be nice.
+
+(I can't even imagine ATM how igc-stats could produce no output. About
+diff-hl I don't know anything though. MacOS here of course, various
+versions, currently 27.2.1, arm64. No NS of course ;-)).
+
+================================================================================
+Date: 2026-12-13T18:49:15+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <87cxr5dqas.fsf@gmail.com>
+In-Reply-To: <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+ <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+
+On Sun, Dec 13 2026, Stéphane Marks wrote:
+
+> On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com> wrote:
+>
+>  On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com>
+>  wrote:
+>
+>  On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller
+>  <eller.helmut@gmail.com> wrote:
+>
+>  On Sat, Dec 12 2026, Stéphane Marks wrote:
+>
+>  > It seems the function igc-info is not defined.  I was trying
+>  to use the
+>  > command igc-stats and when refreshing typing "g" it runs
+>  igc-snapshot which
+>  > calls the non-existent igc-info.  Perhaps this is vestigial? 
+>  The build is
+>  > completely fresh on macOS/clang (not that I think the platform
+>  matters for
+>  > this issue).
+>
+>  You probably haven't configured --with-mps.  You can test if mps
+>  was
+>  enabled with (feature 'mps); if it returns nil then it wasn't
+>  enabled.
+>  You can also look at the value of system-configuration-options.
+>
+>  Hmm, right.  I thought I'd automated this for this branch, but alas.
+>
+>  In any case, igc-stats seems not to display anything for me.
+
+Yeah, that UI has some rough edges.  You're supposed to press s to take
+a snapshot.
+
+> And I
+>  can still cause a process freeze using my daily configuration on
+>  macOS 15/clang 17/x86.  The terminal reports a bus error killable
+>  only using SIGKILL.  When I have more time, I will make a debug
+>  build to see what's going on.
+>
+>  FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+>  produces the same bus error with my full configuration.  I have not dug
+>  in deeper yet.  The x86 was native I thought maybe this was it but it
+>  seems not.
+>
+> lldb stack stopped here (this is not -Q, so just a hint).  I loaded
+> src/xdisp.c and was simply paging forward through it (a sort of simple
+> torture test).
+>
+> Process 76107 stopped
+> * thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS
+> (code=2, address=0x109e69678)
+>     frame #0: 0x000000010020e8c0 emacs`set_buffer_internal_2
+> (b=0x00000001077ce170) at buffer.c:2368:18
+>    2365  BUFFER_CHECK_INDIRECTION (b);
+>    2366 
+>    2367  old_buf = current_buffer;
+> -> 2368  current_buffer = b;
+>    2369  last_known_column_point = -1;   /* Invalidate indentation cache. 
+> */
+>    2370 
+>    2371  if (old_buf)
+
+It looks like you're using diff-hl-mode and this is apparently not the
+main thread.  Can you reproduce the problem without diff-hl-mode
+enabled?
+
+================================================================================
+Date: 2026-12-13T18:54:32+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <CAN+1Hbq-+mKh4LuYotoqmrDO2o_nkCJgSeo9u+fhNEjKGd6TYg@mail.gmail.com>
+In-Reply-To: <87cxr5dqas.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeuioj2v.fsf@gmail.com>
+ <87h5gqmgyr.fsf@gmail.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+ <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+ <87cxr5dqas.fsf@gmail.com>
+
+On Sun, Dec 13, 2026 at 12:49 PM Helmut Eller <eller.helmut@gmail.com>
+wrote:
+
+> On Sun, Dec 13 2026, Stéphane Marks wrote:
+>
+> > On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com>
+> wrote:
+> >
+> >  On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com>
+> >  wrote:
+> >
+> >  On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller
+> >  <eller.helmut@gmail.com> wrote:
+> >
+> >  On Sat, Dec 12 2026, Stéphane Marks wrote:
+> >
+> >  > It seems the function igc-info is not defined.  I was trying
+> >  to use the
+> >  > command igc-stats and when refreshing typing "g" it runs
+> >  igc-snapshot which
+> >  > calls the non-existent igc-info.  Perhaps this is vestigial?
+> >  The build is
+> >  > completely fresh on macOS/clang (not that I think the platform
+> >  matters for
+> >  > this issue).
+> >
+> >  You probably haven't configured --with-mps.  You can test if mps
+> >  was
+> >  enabled with (feature 'mps); if it returns nil then it wasn't
+> >  enabled.
+> >  You can also look at the value of system-configuration-options.
+> >
+> >  Hmm, right.  I thought I'd automated this for this branch, but alas.
+> >
+> >  In any case, igc-stats seems not to display anything for me.
+>
+> Yeah, that UI has some rough edges.  You're supposed to press s to take
+> a snapshot.
+>
+
+It's confusing.  I will avoid it for the time being and let it settle down
+during improvements.
+
+> And I
+> >  can still cause a process freeze using my daily configuration on
+> >  macOS 15/clang 17/x86.  The terminal reports a bus error killable
+> >  only using SIGKILL.  When I have more time, I will make a debug
+> >  build to see what's going on.
+> >
+> >  FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+> >  produces the same bus error with my full configuration.  I have not dug
+> >  in deeper yet.  The x86 was native I thought maybe this was it but it
+> >  seems not.
+> >
+> > lldb stack stopped here (this is not -Q, so just a hint).  I loaded
+> > src/xdisp.c and was simply paging forward through it (a sort of simple
+> > torture test).
+> >
+> > Process 76107 stopped
+> > * thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS
+> > (code=2, address=0x109e69678)
+> >     frame #0: 0x000000010020e8c0 emacs`set_buffer_internal_2
+> > (b=0x00000001077ce170) at buffer.c:2368:18
+> >    2365  BUFFER_CHECK_INDIRECTION (b);
+> >    2366
+> >    2367  old_buf = current_buffer;
+> > -> 2368  current_buffer = b;
+> >    2369  last_known_column_point = -1;   /* Invalidate indentation
+> cache.
+> > */
+> >    2370
+> >    2371  if (old_buf)
+>
+> It looks like you're using diff-hl-mode and this is apparently not the
+> main thread.  Can you reproduce the problem without diff-hl-mode
+> enabled?
+>
+
+I changed diff-hl-update-async from 'thread to t and it avoids the issue.
+I haven't seen another issue yet but another package that spawns threads
+might trigger this.
+
+================================================================================
+Date: 2026-12-13T20:46:36+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m21p7lezfn.fsf@gmail.com>
+In-Reply-To: <CAN+1Hbq-+mKh4LuYotoqmrDO2o_nkCJgSeo9u+fhNEjKGd6TYg@mail.gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2wlpmqnvt.fsf@gmail.com>
+ <87a4mekx2t.fsf@gmail.com> <86qzfpac9r.fsf@gnu.org>
+ <871p7plhq5.fsf@gmail.com> <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com> <86qzfnuh0k.fsf@gnu.org>
+ <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+ <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+ <87cxr5dqas.fsf@gmail.com>
+ <CAN+1Hbq-+mKh4LuYotoqmrDO2o_nkCJgSeo9u+fhNEjKGd6TYg@mail.gmail.com>
+
+Stéphane Marks <shipmints@gmail.com> writes:
+
+> On Sun, Dec 13, 2026 at 12:49 PM Helmut Eller <eller.helmut@gmail.com> wrote:
+>
+>  On Sun, Dec 13 2026, Stéphane Marks wrote:
+>
+>  > On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com> wrote:
+>  >
+>  >  On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com>
+>  >  wrote:
+>  >
+>  >  On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller
+>  >  <eller.helmut@gmail.com> wrote:
+>  >
+>  >  On Sat, Dec 12 2026, Stéphane Marks wrote:
+>  >
+>  >  > It seems the function igc-info is not defined.  I was trying
+>  >  to use the
+>  >  > command igc-stats and when refreshing typing "g" it runs
+>  >  igc-snapshot which
+>  >  > calls the non-existent igc-info.  Perhaps this is vestigial? 
+>  >  The build is
+>  >  > completely fresh on macOS/clang (not that I think the platform
+>  >  matters for
+>  >  > this issue).
+>  >
+>  >  You probably haven't configured --with-mps.  You can test if mps
+>  >  was
+>  >  enabled with (feature 'mps); if it returns nil then it wasn't
+>  >  enabled.
+>  >  You can also look at the value of system-configuration-options.
+>  >
+>  >  Hmm, right.  I thought I'd automated this for this branch, but alas.
+>  >
+>  >  In any case, igc-stats seems not to display anything for me.
+>
+>  Yeah, that UI has some rough edges.  You're supposed to press s to take
+>  a snapshot.
+>
+> It's confusing.  I will avoid it for the time being and let it settle down during improvements.
+>
+>  > And I
+>  >  can still cause a process freeze using my daily configuration on
+>  >  macOS 15/clang 17/x86.  The terminal reports a bus error killable
+>  >  only using SIGKILL.  When I have more time, I will make a debug
+>  >  build to see what's going on.
+>  >
+>  >  FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+>  >  produces the same bus error with my full configuration.  I have not dug
+>  >  in deeper yet.  The x86 was native I thought maybe this was it but it
+>  >  seems not.
+>  >
+>  > lldb stack stopped here (this is not -Q, so just a hint).  I loaded
+>  > src/xdisp.c and was simply paging forward through it (a sort of simple
+>  > torture test).
+>  >
+>  > Process 76107 stopped
+>  > * thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS
+>  > (code=2, address=0x109e69678)
+>  >     frame #0: 0x000000010020e8c0 emacs`set_buffer_internal_2
+>  > (b=0x00000001077ce170) at buffer.c:2368:18
+>  >    2365  BUFFER_CHECK_INDIRECTION (b);
+>  >    2366 
+>  >    2367  old_buf = current_buffer;
+>  > -> 2368  current_buffer = b;
+>  >    2369  last_known_column_point = -1;   /* Invalidate indentation cache. 
+>  > */
+>  >    2370 
+>  >    2371  if (old_buf)
+>
+>  It looks like you're using diff-hl-mode and this is apparently not the
+>  main thread.  Can you reproduce the problem without diff-hl-mode
+>  enabled?
+>
+> I changed diff-hl-update-async from 'thread to t and it avoids the issue.  I haven't seen another issue
+> yet but another package that spawns threads might trigger this.
+
+The documentation says it's supposed to crash? 
+
+  diff-hl-update-async is a variable defined in ‘diff-hl.el’.
+
+  Its value is t
+  Original value was nil
+
+  When non-nil, ‘diff-hl-update’ will run asynchronously.
+
+  When the value is ‘thread’, it will call the diff process in a Lisp thread.
+
+  Any other non-nil value will make the the diff process called
+  asynchronously in the main thread.
+
+  Note that the latter mechanism is only compatible with a recent Emacs
+  31+ (for built-in backends such as Git and Hg).  Whereas using a thread can
+  help with older Emacs as well, but might crash in some configurations.
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+================================================================================
+Date: 2026-12-13T21:10:30+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA: changing package minimum emacs version requirements?
+Message-ID: <87pkv5eybv.fsf@posteo.net>
+In-Reply-To: <864ichpgoi.fsf@sdf.org>
+References: <86bj6tpjf7.fsf@sdf.org> <87pkv8gqgw.fsf@posteo.net>
+ <864ichpgoi.fsf@sdf.org>
+
+tusharhero@sdf.org writes:
+
+> Philip Kaludercic <philipk@posteo.net> writes:
+>
+>> tusharhero--- via "Emacs development discussions." <emacs-devel@gnu.org>
+>> writes:
+>>
+>>> Hello emacs-devel,
+>>>
+>>> How do package.el and ELPA handle cases where a package minimum Emacs
+>>> version requirements are changed?
+>>>
+>>> - Will older Emacs users still be able to use the last supported package
+>>>   version for their Emacs?
+>>
+>> No, sadly this is not supported right now, since the ELPA protocol can
+>> only expose a single tarball per package.  I have been planning to
+>> revise the protocol at some point, but that has yet to happen.
+>>
+>
+> That's too bad. Hopefully it can be revised soon.
+
+There have been ideas floating around for a while, but never written
+down in one place.  It is never high priority enough for me to sit down
+and collect these notes, but if someone wants to create a bug report
+with the suggestions that would be great help.
+
+>>> We are going to be doing this for emureader' next major release, because
+>>> we will require canvas support. And we hope people on older emacs
+>>> versions are still able to use 0.4.1 (soon to be released).
+>>
+>> The best you can do right now is to tell users to download an old
+>> tarball from elpa.gnu.org and install it using M-x package-install-file.
+>> Alternatively, you can continue supporting both the canvas and
+>> non-canvas frontend (in which case you would then be testing for
+>> capabilities to see if you can use canvas or not, instead of just
+>> checking the version) to avoid having to bump the minimum version.
+>>
+>
+> I don't think it would be possible to have both of them working at the
+> same time. (Not technically impossible but a lot of work and probably a
+> lot of bugs.).
+
+What is the issue?  They don't have to work at the same time, you'd just
+keep both implementations in separate files and then load them
+conditionally depending on what features are available -- or are the
+differences too great between the two?
+
+> So, I think we will have to accept that it will be a little inconvenient
+> for older emacs users until ELPA and package.el support this.
+
+I think this is not a good idea until there is at least an official
+supported build of Emacs with support for Canvas images.  We have
+doom-game as a package on ELPA, which is already somewhat critical since
+I've incompatible packages tend to confuse many people.
+
+================================================================================
+Date: 2026-12-13T21:27:40+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: master 5cef21d6ae1: Adjust brightness of diff faces for dark
+ background
+Message-ID: <87se012af7.fsf@melete.silentflame.com>
+In-Reply-To: <20261212172240.A16F9C20607@vcs2.savannah.gnu.org>
+References: <179709616028.25811.3594885749005974985@vcs2.savannah.gnu.org>
+ <20261212172240.A16F9C20607@vcs2.savannah.gnu.org>
+
+Juri Linkov [12/Dec 12:22pm -05] wrote:
+> branch: master
+> commit 5cef21d6ae1e8a2fdda5dd12520eb97052933127
+> Author: Juri Linkov <juri@linkov.net>
+> Commit: Juri Linkov <juri@linkov.net>
+>
+>     Adjust brightness of diff faces for dark background
+>
+>     * lisp/vc/diff-mode.el (diff-header, diff-file-header)
+>     (diff-removed, diff-added, diff-changed-unspecified)
+>     (diff-refine-changed, diff-refine-removed, diff-refine-added):
+>     * lisp/vc/smerge-mode.el (smerge-upper, smerge-lower)
+>     (smerge-base, smerge-markers, smerge-refined-removed)
+>     (smerge-refined-added):
+>     * lisp/vc/ediff-init.el (ediff-current-diff-A)
+>     (ediff-current-diff-B, ediff-current-diff-C, ediff-fine-diff-A)
+>     (ediff-fine-diff-B, ediff-fine-diff-C): Slightly reduce the
+>     brightness of backgrounds of diff faces in dark mode (bug#82370).
+> ---
+>  lisp/vc/diff-mode.el   | 16 ++++++++--------
+>  lisp/vc/ediff-init.el  | 12 ++++++------
+>  lisp/vc/smerge-mode.el | 12 ++++++------
+>  3 files changed, 20 insertions(+), 20 deletions(-)
+
+Could you revert this, please?
+
+Eli wasn't happy to go ahead with this.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-13T22:28:00+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 69718e5ec10: remove-hook: Preserve completion candidate
+ order
+Message-ID: <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261213163155.8C498C20607@vcs2.savannah.gnu.org>
+References: <179717951470.2378.10295735451876485423@vcs2.savannah.gnu.org>
+ <20261213163155.8C498C20607@vcs2.savannah.gnu.org>
+
+> +                                (completion-table-with-metadata
+> +                                 fn-alist
+> +                                 '((category . remove-hook)
+> +                                   (display-sort-function . identity)
+> +                                   (cycle-sort-function . identity)))
+
+Why "remove-hook"?  To me "remove-hook" sounds like an action, not
+a category.  Any objection to using "hook-function" or just "function"?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-13T23:11:05+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <874icgltl2.fsf@gmail.com>
+In-Reply-To: <86wlpia02b.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+ <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org>
+
+>>>>> On Wed, 09 Dec 2026 18:30:36 +0200, Eli Zaretskii <eliz@gnu.org> said:
+
+    >> From: Thanos Apollo <public@thanosapollo.org>
+    >> 2. Synchronous Markdown/code-block fontification, table reflow, and
+    >> redisplay still run on the input thread.
+
+Yes, thatʼs unavoidable until someone redesigns redisplay so it can
+run separately from the Lisp thread.
+
+    Eli> If you don't actually look at those 6-17+ buffers, don't display them
+    Eli> in windows, so that redisplay will not need to work on them in vain.
+
+If the issue is that lots of buffer modifications are going on and
+redisplay is being called too often, it wouldnʼt be too hard to
+rate-limit redisplay.
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-14T02:57:07+01:00
+From: Zhengyi Fu <i@fuzy.me>
+Subject: Re: master 69718e5ec10: remove-hook: Preserve completion candidate
+ order
+Message-ID: <8733s0fwuk.fsf@fuzy.me>
+In-Reply-To: <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+References: <179717951470.2378.10295735451876485423@vcs2.savannah.gnu.org>
+ <20261213163155.8C498C20607@vcs2.savannah.gnu.org>
+ <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier <monnier@iro.umontreal.ca> writes:
+
+>> +                                (completion-table-with-metadata
+>> +                                 fn-alist
+>> +                                 '((category . remove-hook)
+>> +                                   (display-sort-function . identity)
+>> +                                   (cycle-sort-function . identity)))
+>
+> Why "remove-hook"?  To me "remove-hook" sounds like an action, not
+> a category.  Any objection to using "hook-function" or just "function"?
+
+“hook-function” works for me, but it seems that some people use
+“remove-hook” for any list, not just hooks.
+
+CCing Juri, who reviewed and installed the patch.
+
+================================================================================
+Date: 2026-12-14T07:19:30+01:00
+From: Protesilaos <prot@protesilaos.com>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <CAAcn-+FdSn_DdSCtQ9UgP0CF7sFCO2y5rgJG5T-ekRUjvdg_jA@mail.gmail.com>
+In-Reply-To: <875wwygslx.fsf@posteo.net>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+ <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+ <875wwygslx.fsf@posteo.net>
+
+> Date: Sat, 12 Dec 2026 20:18:50 +0000
+
+> [... 6 lines elided]
+
+>>> In `denote-data--get-user-configuration' I'd just call
+>>> `prin1-to-string'.
+>>
+>> Fine. I did not like what I got there. It "works" but looks strange.
+>
+> Concretely I'd suggest just doing something along the lines of
+>
+>   (prin1-to-string
+>    `(setq ,@(mapcan
+>              (lambda (sym) (list sym (macroexp-quote (symbol-value sym))))
+>              all-variables)))
+
+Done, thank you!
+
+>>> In `denote-data-get-files', if you like this sort if stuff you could
+>>> also write
+>>>
+>>>   (cl-loop for v being the hash-values of denote-data
+>>> 	   when (denote-data-entry-path value) collect it)
+>>
+>> I still need to learn cl-loop. In the meantime, I try to avoid it until
+>> I understand it well enough. Reading this makes sense, though I still
+>> cannot intuit about it.
+>
+> There are really just two tricks here:
+>
+> - for takes an iteration mechanism, here "being the hash-values of"
+>   meaning that v will iterate over all the keys of the hash-map
+>   denote-data.
+>
+> - "when ..." guards the "collect it" to only run if
+>   (denote-data-entry-path) return a non-nil value and binds it to the
+>   symbol "it".  The "collect" statement aggregates all the expressions
+>   of every time the block is executed as the return values of the entire
+>   cl-loop expression.
+>
+> The introduction from practical common lisp gives a good overview, if
+> you are interested in learning more about this kind of macro is to be
+> used https://gigamonkeys.com/book/loop-for-black-belts.html (of course
+> there are differences in the implementation, but if you grok the general
+> idea you can understand specific extensions like this a lot easier)
+
+Good to know! This is powerful. Will study it further.
+
+-- 
+Protesilaos
+https://protesilaos.com
+
+================================================================================
+Date: 2026-12-14T07:20:49+01:00
+From: Protesilaos <prot@protesilaos.com>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <CAAcn-+HH+K=_uN5xQ+2UJBKdA4Gdm-Wg2Kj0Tm37T15__e7D+g@mail.gmail.com>
+In-Reply-To: <87y09ufd6c.fsf@posteo.net>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+ <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+ <CAAcn-+FAojU_ZjmPyy_OVRz7xG-4QY--CYoTXTcB5i2eM-yDhg@mail.gmail.com>
+ <87y09ufd6c.fsf@posteo.net>
+
+> Date: Sat, 12 Dec 2026 20:37:32 +0000
+
+> [... 17 lines elided]
+
+>> I have not been able to push. Maybe the service is down now. Will retry
+>> tomorrow.
+>
+> I've pushed it for you, don't worry.  Are you sure you have access to
+> the new ELPA repository [username]@git.savannah.gnu.org:/srv/git/elpa/gnu.git?
+
+Oh, right! I was using a different configuration. Thanks! I could not
+access the Savannah website, so I assumed everything was down.
+
+-- 
+Protesilaos
+https://protesilaos.com
+
+================================================================================
+Date: 2026-12-14T08:32:28+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: master 69718e5ec10: remove-hook: Preserve completion candidate
+ order
+Message-ID: <87cxr4b9mb.fsf@mail.linkov.net>
+In-Reply-To: <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+References: <179717951470.2378.10295735451876485423@vcs2.savannah.gnu.org>
+ <20261213163155.8C498C20607@vcs2.savannah.gnu.org>
+ <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+
+>> +                                (completion-table-with-metadata
+>> +                                 fn-alist
+>> +                                 '((category . remove-hook)
+>> +                                   (display-sort-function . identity)
+>> +                                   (cycle-sort-function . identity)))
+>
+> Why "remove-hook"?  To me "remove-hook" sounds like an action, not
+> a category.  Any objection to using "hook-function" or just "function"?
+
+When the category is the same as the command name,
+it helps users to recognize what commands are affected
+by the category.  And in this case we can't use a generic name
+like "function" because this misnamed command can be used
+to remove list elements from any list.  For example,
+I use it often to experiment with 'display-buffer-alist', etc.
+
+================================================================================
+Date: 2026-12-14T08:55:03+01:00
+From: Juri Linkov <juri@jurta.org>
+Subject: Re: master 5cef21d6ae1: Adjust brightness of diff faces for dark
+ background
+Message-ID: <875www9u08.fsf@mail.linkov.net>
+In-Reply-To: <87se012af7.fsf@melete.silentflame.com>
+References: <179709616028.25811.3594885749005974985@vcs2.savannah.gnu.org>
+ <20261212172240.A16F9C20607@vcs2.savannah.gnu.org>
+ <87se012af7.fsf@melete.silentflame.com>
+
+>>     Adjust brightness of diff faces for dark background
+>>
+>>     * lisp/vc/diff-mode.el (diff-header, diff-file-header)
+>>     (diff-removed, diff-added, diff-changed-unspecified)
+>>     (diff-refine-changed, diff-refine-removed, diff-refine-added):
+>
+> Could you revert this, please?
+>
+> Eli wasn't happy to go ahead with this.
+
+My eyesight has deteriorated due to excessive exposure to bright
+light.  Bright backgrounds cause me considerable pain, and even
+reading text on a bright screen can be extremely difficult.
+
+I often need to read diffs in uncustomized `emacs -Q`,
+so having reduced text brightness in dark mode is important to me.
+
+I'm asking to please reconsider reverting this patch.  I would also
+ask to show some mercy towards fellow developers who depend on
+this improvement to be able to work comfortably.
+
+Please consider keeping this patch.  It makes a real difference to
+my ability to contribute to Emacs development, because the resulting
+brightness would make it too painful for me to work with the diffs.
+
+Thank you for your understanding.
+
+================================================================================
+Date: 2026-12-14T09:18:25+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <m2tskge0mm.fsf@gmail.com>
+In-Reply-To: <m21p7lezfn.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+ <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+ <87cxr5dqas.fsf@gmail.com>
+ <CAN+1Hbq-+mKh4LuYotoqmrDO2o_nkCJgSeo9u+fhNEjKGd6TYg@mail.gmail.com>
+ <m21p7lezfn.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Stéphane Marks <shipmints@gmail.com> writes:
+>
+>> On Sun, Dec 13, 2026 at 12:49 PM Helmut Eller <eller.helmut@gmail.com> wrote:
+>>
+>>  On Sun, Dec 13 2026, Stéphane Marks wrote:
+>>
+>>  > On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com> wrote:
+>>  >
+>>  >  On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com>
+>>  >  wrote:
+>>  >
+>>  >  On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller
+>>  >  <eller.helmut@gmail.com> wrote:
+>>  >
+>>  >  On Sat, Dec 12 2026, Stéphane Marks wrote:
+>>  >
+>>  >  > It seems the function igc-info is not defined.  I was trying
+>>  >  to use the
+>>  >  > command igc-stats and when refreshing typing "g" it runs
+>>  >  igc-snapshot which
+>>  >  > calls the non-existent igc-info.  Perhaps this is vestigial? 
+>>  >  The build is
+>>  >  > completely fresh on macOS/clang (not that I think the platform
+>>  >  matters for
+>>  >  > this issue).
+>>  >
+>>  >  You probably haven't configured --with-mps.  You can test if mps
+>>  >  was
+>>  >  enabled with (feature 'mps); if it returns nil then it wasn't
+>>  >  enabled.
+>>  >  You can also look at the value of system-configuration-options.
+>>  >
+>>  >  Hmm, right.  I thought I'd automated this for this branch, but alas.
+>>  >
+>>  >  In any case, igc-stats seems not to display anything for me.
+>>
+>>  Yeah, that UI has some rough edges.  You're supposed to press s to take
+>>  a snapshot.
+>>
+>> It's confusing.  I will avoid it for the time being and let it settle down during improvements.
+>>
+>>  > And I
+>>  >  can still cause a process freeze using my daily configuration on
+>>  >  macOS 15/clang 17/x86.  The terminal reports a bus error killable
+>>  >  only using SIGKILL.  When I have more time, I will make a debug
+>>  >  build to see what's going on.
+>>  >
+>>  >  FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+>>  >  produces the same bus error with my full configuration.  I have not dug
+>>  >  in deeper yet.  The x86 was native I thought maybe this was it but it
+>>  >  seems not.
+>>  >
+>>  > lldb stack stopped here (this is not -Q, so just a hint).  I loaded
+>>  > src/xdisp.c and was simply paging forward through it (a sort of simple
+>>  > torture test).
+>>  >
+>>  > Process 76107 stopped
+>>  > * thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS
+>>  > (code=2, address=0x109e69678)
+>>  >     frame #0: 0x000000010020e8c0 emacs`set_buffer_internal_2
+>>  > (b=0x00000001077ce170) at buffer.c:2368:18
+>>  >    2365  BUFFER_CHECK_INDIRECTION (b);
+>>  >    2366 
+>>  >    2367  old_buf = current_buffer;
+>>  > -> 2368  current_buffer = b;
+>>  >    2369  last_known_column_point = -1;   /* Invalidate indentation cache. 
+>>  > */
+>>  >    2370 
+>>  >    2371  if (old_buf)
+>>
+>>  It looks like you're using diff-hl-mode and this is apparently not the
+>>  main thread.  Can you reproduce the problem without diff-hl-mode
+>>  enabled?
+>>
+>> I changed diff-hl-update-async from 'thread to t and it avoids the issue.  I haven't seen another issue
+>> yet but another package that spawns threads might trigger this.
+>
+> The documentation says it's supposed to crash? 
+>
+>   diff-hl-update-async is a variable defined in ‘diff-hl.el’.
+>
+>   Its value is t
+>   Original value was nil
+>
+>   When non-nil, ‘diff-hl-update’ will run asynchronously.
+>
+>   When the value is ‘thread’, it will call the diff process in a Lisp thread.
+>
+>   Any other non-nil value will make the the diff process called
+>   asynchronously in the main thread.
+>
+>   Note that the latter mechanism is only compatible with a recent Emacs
+>   31+ (for built-in backends such as Git and Hg).  Whereas using a thread can
+>   help with older Emacs as well, but might crash in some configurations.
+>                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Could be bugs#78946. It's mentioned in the code. On NS,
+accept-process-output cannot be called from a thread. Dmitry, the author
+of diff-hl is in CC, Maybe he can confirm.
+
+Has nothing to do with igc, IMO.
+
+================================================================================
+Date: 2026-12-14T09:54:36+01:00
+From: alex@paymos.io
+Subject: [NonGNU ELPA] Request to add paymos.el
+Message-ID: <1a273c2cfa6.622cbe42783542.1315075048590390216@paymos.io>
+In-Reply-To: 
+References: 
+
+Hello Emacs maintainers,
+
+I would like to propose adding `paymos` (paymos.el) to NonGNU ELPA.
+
+- Package name: paymos
+- Repository: https://github.com/Paymos-labs/paymos.el
+- Latest release: v1.0.0 (tag `v1.0.0`)
+- Homepage / Docs: https://paymos.io/docs/server-sdks
+- License: GPL-3.0-or-later (full COPYING included in repository)
+- Emacs requirement: GNU Emacs 28.1+ (zero external package dependencies; uses only built-in cl-lib, json, subr-x, auth-source, gnutls, url, url-http, url-auth, and url-parse)
+
+Summary:
+`paymos.el` is a lightweight GNU Emacs client and offline webhook signature verifier for the Paymos Merchant API v1 (a custodial crypto payment processor for stablecoins USDT, USDC, USD1, DAI and gold-backed XAUT across 13 networks). It provides:
+- Pure Emacs Lisp RFC 2104 HMAC-SHA256 request signing and constant-time offline `X-Webhook-Signature` verification (supporting multi-v1 secret rotation and replay-window checks)
+- `auth-source` integration (`~/.authinfo.gpg`) and TLS-verified HTTPS client commands (`M-x paymos-create-invoice`, `M-x paymos-get-invoice`, `M-x paymos-list-invoices`, `M-x paymos-cancel-invoice`, `M-x paymos-get-balances`, `M-x paymos-system-time`, `M-x paymos-verify-webhook-signature`, `M-x paymos-checkout-url`)
+- Full ERT test suite with strict byte-compile (`byte-compile-error-on-warn t`), `checkdoc`, and `package-lint` passing on Emacs 28.2, 29.4, and 30.1 in CI (https://github.com/Paymos-labs/paymos.el/actions/runs/49182061712).
+
+Suggested `elpa-packages` entry:
+ (paymos :url "https://github.com/Paymos-labs/paymos.el"
+         :ignored-files ("test" "tests" ".github" "README.md" "SECURITY.md"))
+
+Thank you for your time and feedback.
+
+Best regards,
+Alex Volkov
+Paymos Labs
+alex@paymos.io
+https://paymos.io
+
+================================================================================
+Date: 2026-12-14T10:16:42+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: file-trusted-content-p
+Message-ID: <87mrq8z0g5.fsf@athena.silentflame.com>
+In-Reply-To: <86fqw1rw24.fsf@gnu.org>
+References: <86fqw1rw24.fsf@gnu.org>
+
+Eli Zaretskii [13/Dec  6:21pm +02] wrote:
+> This new function does the following:
+>
+>   (defun file-trusted-content-p (file-name)
+>     "Return non-nil if we trust the contents of a buffer visiting FILE-NAME.
+>   Here, trust means `trusted-content-p' (which see) returning non-nil in
+>   such a buffer."
+>     (if-let* ((buf (find-buffer-visiting file-name)))
+> 	(with-current-buffer buf (trusted-content-p))
+>       (let ((buf (find-file-noselect file-name)))
+> 	(unwind-protect (with-current-buffer buf (trusted-content-p))
+> 	  (kill-buffer buf)))))
+>
+> I don't understand why we need to find the file.
+
+It was the simplest way to implement it as a patch that was going to the
+release branch, because this way I could just call trusted-content-p
+unmodified.
+
+> Is this provision for future changes, where trusted-content-p will
+> examine the contents of the buffer to decide whether it can be
+> trusted?
+
+That's what I assumed, but I don't know, hopefully Stefan can answer.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-14T10:18:50+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: master 5cef21d6ae1: Adjust brightness of diff faces for dark
+ background
+Message-ID: <87jylcz0cl.fsf@athena.silentflame.com>
+In-Reply-To: <875www9u08.fsf@mail.linkov.net>
+References: <179709616028.25811.3594885749005974985@vcs2.savannah.gnu.org>
+ <20261212172240.A16F9C20607@vcs2.savannah.gnu.org>
+ <87se012af7.fsf@melete.silentflame.com> <875www9u08.fsf@mail.linkov.net>
+
+Juri Linkov [14/Dec  9:55am +02] wrote:
+> My eyesight has deteriorated due to excessive exposure to bright
+> light.  Bright backgrounds cause me considerable pain, and even
+> reading text on a bright screen can be extremely difficult.
+>
+> I often need to read diffs in uncustomized `emacs -Q`,
+> so having reduced text brightness in dark mode is important to me.
+>
+> I'm asking to please reconsider reverting this patch.  I would also
+> ask to show some mercy towards fellow developers who depend on
+> this improvement to be able to work comfortably.
+>
+> Please consider keeping this patch.  It makes a real difference to
+> my ability to contribute to Emacs development, because the resulting
+> brightness would make it too painful for me to work with the diffs.
+
+I agree with you that the patch is a good idea, and I'm asking you to
+revert it on purely procedural grounds: if one of the head maintainers
+thinks something isn't the right approach, we shouldn't go ahead and
+install it.
+
+(For your own usage you can apply the changes in your init.el, surely?)
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-14T10:38:39+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <8733s0dwww.fsf@gmail.com>
+In-Reply-To: <m2v74xe62s.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com> <87fqw4jgu2.fsf@gmail.com>
+ <m2zeucjfij.fsf@gmail.com> <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com>
+ <86o6aqu5ta.fsf@gnu.org> <87se02fnmz.fsf@gmail.com>
+ <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com> <m28q1tfzn8.fsf@gmail.com>
+ <878q1tftz1.fsf@gmail.com> <m24ichftr0.fsf@gmail.com>
+ <8733s1ftds.fsf@gmail.com> <m2zeu9eeek.fsf@gmail.com>
+ <m2v74xe62s.fsf@gmail.com>
+
+On Sun, Dec 13 2026, Gerd Möllmann wrote:
+
+>> BTW, the ugly missing PSEUDOVECTOR_FLAG for Lisp_Subr and thread_state,
+>> in the non-HAVE_MPS code, that Pip addressed in
+>>
+>>   f330b6876ae482bc2780bb5d024ad6864a13d61c
+>>   Author:     Pip Cet <pipcet@protonmail.com>
+>>   AuthorDate: Mon Jul 22 14:47:47 2024 +0000
+>>
+>>   Correct for some incorrect pseudoheader sizes in igc.c
+>>
+>>   Arguably, these are bugs that should be fixed in lisp.h (along with the
+>>   comment describing the pvec header for subrs) and thread.c, by
+>>   initializing pseudovector headers so they actually describe the
+>>   pseudovectors in static memory, but the traditional GC doesn't care.
+>>
+>>   * src/alloc.c (make_pure_bignum): Call 'igc_init_header' after setting
+>>   the pvec header, not before.
+>>   * src/igc.c (gc_init_header): Catch PVEC_SUBR and PVEC_THREAD, which
+>>   sometimes have incorrect headers
+>>   * src/lisp.h (DEFUN) [HAVE_MPS]: Set pseudovector flag for subrs.
+>>
+>> is something for someone after the merge, I guess? Not sure.
+>
+> I think I take that back. It's not ugly enough ;-)
+
+I cleaned up some of the more confusing parts of igc_init_header.  I left
+the DEFUN change for after the merge.
+
+Helmut
+
+================================================================================
+Date: 2026-12-14T10:51:05+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <725C1B88-6E7D-4481-830E-0728CD25A410@gmail.com>
+In-Reply-To: <8733s0dwww.fsf@gmail.com>
+References: <8733s0dwww.fsf@gmail.com>
+
+👍
+Von meinem iPhone gesendet
+
+> Am 14.12.2026 um 10:38 schrieb Helmut Eller <eller.helmut@gmail.com>:
+> 
+> ﻿On Sun, Dec 13 2026, Gerd Möllmann wrote:
+> 
+>>> BTW, the ugly missing PSEUDOVECTOR_FLAG for Lisp_Subr and thread_state,
+>>> in the non-HAVE_MPS code, that Pip addressed in
+>>> 
+>>>  f330b6876ae482bc2780bb5d024ad6864a13d61c
+>>>  Author:     Pip Cet <pipcet@protonmail.com>
+>>>  AuthorDate: Mon Jul 22 14:47:47 2024 +0000
+>>> 
+>>>  Correct for some incorrect pseudoheader sizes in igc.c
+>>> 
+>>>  Arguably, these are bugs that should be fixed in lisp.h (along with the
+>>>  comment describing the pvec header for subrs) and thread.c, by
+>>>  initializing pseudovector headers so they actually describe the
+>>>  pseudovectors in static memory, but the traditional GC doesn't care.
+>>> 
+>>>  * src/alloc.c (make_pure_bignum): Call 'igc_init_header' after setting
+>>>  the pvec header, not before.
+>>>  * src/igc.c (gc_init_header): Catch PVEC_SUBR and PVEC_THREAD, which
+>>>  sometimes have incorrect headers
+>>>  * src/lisp.h (DEFUN) [HAVE_MPS]: Set pseudovector flag for subrs.
+>>> 
+>>> is something for someone after the merge, I guess? Not sure.
+>> 
+>> I think I take that back. It's not ugly enough ;-)
+> 
+> I cleaned up some of the more confusing parts of igc_init_header.  I left
+> the DEFUN change for after the merge.
+> 
+> Helmut
+
+================================================================================
+Date: 2026-12-14T11:20:04+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: master a7bf774ebf3 2/2: Speed up 'flex' completion when many
+ candidates don't match (bug#82333)
+Message-ID: <87tskgxiy3.fsf@athena.silentflame.com>
+In-Reply-To: <20261212181455.76B73C2060D@vcs2.savannah.gnu.org>
+References: <179709929456.27935.15021126793689072557@vcs2.savannah.gnu.org>
+ <20261212181455.76B73C2060D@vcs2.savannah.gnu.org>
+
+João Távora [12/Dec  1:14pm -05] wrote:
+> branch: master
+> commit a7bf774ebf3790d8f36e26b749c6ac2e35d53eff
+> Author: João Távora <joaotavora@gmail.com>
+> Commit: João Távora <joaotavora@gmail.com>
+>
+>     Speed up 'flex' completion when many candidates don't match (bug#82333)
+>
+>     'completion--flex-cost' did a non-local exit for each non-matching
+>     candidate, which according to the reporter is particularly slow on
+>     64-bit MS-Windows.  Seems to also help linux.
+>
+>     * lisp/minibuffer.el (completion--flex-cost): Simplify.
+>     (completion--flex-all-completions-1): Simplify.
+>
+>     Reported-by: Ben Scuron <bscuron19@gmail.com>
+
+Please don't use kernel-style commit message trailers like this.  Just
+include "Reported by Ben Scuron <bscuron19@gmail.com>." in the main text.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-14T11:23:18+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: master d911017dd9d: * lisp/simple.el (string-empty-p): Clarify
+ that symbols are allowed
+Message-ID: <87o6aoxisp.fsf@athena.silentflame.com>
+In-Reply-To: <m233s83e9m.fsf@macmutant.fritz.box>
+References: <179649852855.29756.17538681242181927181@vcs2.savannah.gnu.org>
+ <20261205192208.ED428C1FB79@vcs2.savannah.gnu.org>
+ <87h5gp5qek.fsf@athena.silentflame.com>
+ <m24icps628.fsf@macmutant.fritz.box>
+ <87ecbt5oj4.fsf@athena.silentflame.com>
+ <8BB95FCB-DD86-436C-88D3-8B2CCBD8C7EC@gmail.com>
+ <m233s83e9m.fsf@macmutant.fritz.box>
+
+Arash Esbati [07/Dec 11:41pm +01] wrote:
+> My vote is what Sean said: "Leave this as an implementation quirk, not a
+> documented interface."  I don't think it's worth the hassle to add that
+> complexity to a simple function, but that's just me.
+
+Now reverted.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-14T13:20:25+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <868q1srr3q.fsf@gnu.org>
+In-Reply-To: <874icgltl2.fsf@gmail.com> (message from Robert Pluim on Sun, 13
+ Dec 2026 23:11:05 +0100)
+References: <877bis35nn.fsf@gmail.com> <E1xYvbJ-00DiGV-O9@fencepost.gnu.org>
+ <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+
+> From: Robert Pluim <rpluim@gmail.com>
+> Cc: Thanos Apollo <public@thanosapollo.org>,  philipk@posteo.net,
+>   emacs-devel@gnu.org
+> Date: Sun, 13 Dec 2026 23:11:05 +0100
+> 
+> >>>>> On Wed, 09 Dec 2026 18:30:36 +0200, Eli Zaretskii <eliz@gnu.org> said:
+> 
+>     >> From: Thanos Apollo <public@thanosapollo.org>
+>     >> 2. Synchronous Markdown/code-block fontification, table reflow, and
+>     >> redisplay still run on the input thread.
+> 
+> Yes, thatʼs unavoidable until someone redesigns redisplay so it can
+> run separately from the Lisp thread.
+
+The problem is not in the design of redisplay, the problem is in the
+basic MVC design of Emacs: redisplay must have exclusive access to
+large parts of the global state of the Lisp machine.  If you run it
+asynchronously, you need some kind of generational Lisp state, and
+that requires (at least) careful design of what will be generational
+and what cannot be.
+
+  IOW, this is what we pay for almost infinite ability to affect the
+display by tweaking Lisp variables and data structures.  Btw, I'd be
+interested to know how much of this was lost in the Romacs design,
+which AFAIU pushes a lot to the level of compiled Rust code, which of
+course speeds stuff up at the price of control the Lisp machine has on
+display and other low-level features.  I couldn't glean this
+information from the blog.
+
+>     Eli> If you don't actually look at those 6-17+ buffers, don't display them
+>     Eli> in windows, so that redisplay will not need to work on them in vain.
+> 
+> If the issue is that lots of buffer modifications are going on and
+> redisplay is being called too often, it wouldnʼt be too hard to
+> rate-limit redisplay.
+
+No, that's not the issue, AFAIU.  The issue is with a high volume of
+inputs from several independent sources, and the basic design of Emacs
+which favors interaction with the user over processing asynchronous
+input from subprocesses.  What I wrote above was intended to make the
+point that if all but 1 or 2 of the buffers affected by those
+background inputs are of no interest to the user (until they are), the
+application design should be smarter than just rely on the default
+Emacs processing to cope with all those inputs simultaneously and on
+equal rights.  Instead, there should be "something" that directs the
+output to some other place, like a (temporary) file, and visits and
+shows it only when the corresponding agent needs attention or the user
+asks for it.  Because processing all those inputs one character at a
+time when no one is looking at the results is just waste of CPU
+cycles.
+
+IOW, if we are talking about doing this in Emacs (which is also a
+question someone needs asking), there's a need for careful
+application-level design which would allow the users to do what they
+want without unduly overloading Emacs with processing no one really
+needs.
+
+================================================================================
+Date: 2026-12-14T14:28:27+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <8733s03sas.romacs@thanosapollo.org>
+In-Reply-To: <868q1srr3q.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org>
+
+Hi Eli,
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+[...]
+
+>   IOW, this is what we pay for almost infinite ability to affect the
+> display by tweaking Lisp variables and data structures.  Btw, I'd be
+> interested to know how much of this was lost in the Romacs design,
+> which AFAIU pushes a lot to the level of compiled Rust code, which of
+> course speeds stuff up at the price of control the Lisp machine has on
+> display and other low-level features.  I couldn't glean this
+> information from the blog.
+
+Well, xdisp.c is also compiled code. :)
+
+You can still mess with faces, overlays, text properties, display
+tables, etc.  The render thread gets an immutable snapshot and leaves
+the Lisp machine alone in the meantime.
+
+After all, the render thread doesn't need to know how to evaluate your
+mode-line-format.  It just needs to know what it evaluated to. :)
+
+How much was lost? I honestly don't know.  There's plenty I haven't
+implemented *yet*.
+
+I've actually intentionally put off optimizing parts of my Elisp.
+
+A slow interpreter makes it painfully obvious when I'm asking it to
+do something stupid.
+
+As for hacking on the redisplay engine itself, I can recompile Romacs,
+M-x romacs-restart and resume from the image, undo history and all.
+I've grown rather fond of Smalltalk's image model. :)
+
+Btw, if there's any code or ideas you like in Romacs, by all means pull
+them into GNU Emacs.
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-14T15:04:36+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <87zeu8j6vf.fsf@gmail.com>
+In-Reply-To: <868q1srr3q.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org>
+
+>>>>> On Mon, 14 Dec 2026 14:20:25 +0200, Eli Zaretskii <eliz@gnu.org> said:
+
+    >> From: Robert Pluim <rpluim@gmail.com>
+    >> Cc: Thanos Apollo <public@thanosapollo.org>,  philipk@posteo.net,
+    >> emacs-devel@gnu.org
+    >> Date: Sun, 13 Dec 2026 23:11:05 +0100
+    >> 
+    >> >>>>> On Wed, 09 Dec 2026 18:30:36 +0200, Eli Zaretskii <eliz@gnu.org> said:
+    >> 
+    >> >> From: Thanos Apollo <public@thanosapollo.org>
+    >> >> 2. Synchronous Markdown/code-block fontification, table reflow, and
+    >> >> redisplay still run on the input thread.
+    >> 
+    >> Yes, thatʼs unavoidable until someone redesigns redisplay so it can
+    >> run separately from the Lisp thread.
+
+    Eli> The problem is not in the design of redisplay, the problem is in the
+    Eli> basic MVC design of Emacs: redisplay must have exclusive access to
+    Eli> large parts of the global state of the Lisp machine.  If you run it
+    Eli> asynchronously, you need some kind of generational Lisp state, and
+    Eli> that requires (at least) careful design of what will be generational
+    Eli> and what cannot be.
+
+Yes, and disallowing lisp in redisplay. If you could freeze the lisp
+state you could indeed run redisplay against that, as you say, but
+thatʼs a big if.
+
+    Eli>   IOW, this is what we pay for almost infinite ability to affect the
+    Eli> display by tweaking Lisp variables and data structures.  Btw, I'd be
+    Eli> interested to know how much of this was lost in the Romacs design,
+    Eli> which AFAIU pushes a lot to the level of compiled Rust code, which of
+    Eli> course speeds stuff up at the price of control the Lisp machine has on
+    Eli> display and other low-level features.  I couldn't glean this
+    Eli> information from the blog.
+
+I havenʼt looked at Romacs.
+
+    Eli> If you don't actually look at those 6-17+ buffers, don't display them
+    Eli> in windows, so that redisplay will not need to work on them in vain.
+    >> 
+    >> If the issue is that lots of buffer modifications are going on and
+    >> redisplay is being called too often, it wouldnʼt be too hard to
+    >> rate-limit redisplay.
+
+    Eli> No, that's not the issue, AFAIU.  The issue is with a high volume of
+    Eli> inputs from several independent sources, and the basic design of Emacs
+    Eli> which favors interaction with the user over processing asynchronous
+    Eli> input from subprocesses.  What I wrote above was intended to make the
+    Eli> point that if all but 1 or 2 of the buffers affected by those
+    Eli> background inputs are of no interest to the user (until they are), the
+    Eli> application design should be smarter than just rely on the default
+    Eli> Emacs processing to cope with all those inputs simultaneously and on
+    Eli> equal rights.  Instead, there should be "something" that directs the
+    Eli> output to some other place, like a (temporary) file, and visits and
+    Eli> shows it only when the corresponding agent needs attention or the user
+    Eli> asks for it.  Because processing all those inputs one character at a
+    Eli> time when no one is looking at the results is just waste of CPU
+    Eli> cycles.
+
+Is this not what `process-adaptive-read-buffering' is for? It should
+at least end up coalescing a bunch of reads (although I think it tops
+out at a 50ms delay, and only applies for reads smaller than 256
+bytes, so maybe weʼd need to add some tuning for this usecase).
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-14T15:08:54+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86tskgq7ih.fsf@gnu.org>
+In-Reply-To: <8733s03sas.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Mon, 14 Dec 2026 15:28:27 +0200)
+References: <877bis35nn.fsf@gmail.com>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: Robert Pluim <rpluim@gmail.com>, philipk@posteo.net, emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 15:28:27 +0200
+> 
+> >   IOW, this is what we pay for almost infinite ability to affect the
+> > display by tweaking Lisp variables and data structures.  Btw, I'd be
+> > interested to know how much of this was lost in the Romacs design,
+> > which AFAIU pushes a lot to the level of compiled Rust code, which of
+> > course speeds stuff up at the price of control the Lisp machine has on
+> > display and other low-level features.  I couldn't glean this
+> > information from the blog.
+> 
+> Well, xdisp.c is also compiled code. :)
+
+Which calls into Lisp in many places, and in other places consults
+data (a.k.a. "global state") exposed to Lisp.
+
+> You can still mess with faces, overlays, text properties, display
+> tables, etc.  The render thread gets an immutable snapshot and leaves
+> the Lisp machine alone in the meantime.
+
+What happens with hooks called from redisplay?  If redisplay works on
+a snaphsot, then such a hook cannot affect the rest of redisplay, is
+that right?
+
+> After all, the render thread doesn't need to know how to evaluate your
+> mode-line-format.  It just needs to know what it evaluated to. :)
+
+But evaluation could depend on something that happened after the
+snapshot, like point moved etc.  And sometimes redisplay itself moves
+point.
+
+Or what about the likes of follow-mode, which affects redisplay by
+hooking into various functions called in the middle of redisplay?
+
+> How much was lost? I honestly don't know.  There's plenty I haven't
+> implemented *yet*.
+
+I asked that because the degree of control Emacs allows on almost
+anything that goes on inside the editor is IMO the only reason the
+high price we pay in terms of scalability is somehow justified.  It is
+clear that if we abandon that design principle, we can have a much
+faster and much more scalable program.  But then it won't be Emacs,
+and in particular a lot of Lisp code out there will stop working.
+
+> I've actually intentionally put off optimizing parts of my Elisp.
+> 
+> A slow interpreter makes it painfully obvious when I'm asking it to
+> do something stupid.
+
+Stupid like fontification functions?  Stupid like character
+compositions (which are slow only because we insist on giving Lisp
+programs unlimited access to and control of what and how can be
+composed)?
+
+> Btw, if there's any code or ideas you like in Romacs, by all means pull
+> them into GNU Emacs.
+
+Thanks.
+
+================================================================================
+Date: 2026-12-14T15:19:02+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 69718e5ec10: remove-hook: Preserve completion candidate
+ order
+Message-ID: <jwvfqw0hrw8.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <87cxr4b9mb.fsf@mail.linkov.net>
+References: <179717951470.2378.10295735451876485423@vcs2.savannah.gnu.org>
+ <20261213163155.8C498C20607@vcs2.savannah.gnu.org>
+ <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+ <87cxr4b9mb.fsf@mail.linkov.net>
+
+>>> +                                (completion-table-with-metadata
+>>> +                                 fn-alist
+>>> +                                 '((category . remove-hook)
+>>> +                                   (display-sort-function . identity)
+>>> +                                   (cycle-sort-function . identity)))
+>>
+>> Why "remove-hook"?  To me "remove-hook" sounds like an action, not
+>> a category.  Any objection to using "hook-function" or just "function"?
+>
+> When the category is the same as the command name,
+> it helps users to recognize what commands are affected
+> by the category.  And in this case we can't use a generic name
+> like "function" because this misnamed command can be used
+> to remove list elements from any list.  For example,
+> I use it often to experiment with 'display-buffer-alist', etc.
+
+Still, the category names so far describe "the kind of thing" that is
+being completed (`file`, `buffer`, ...).  The completion that takes
+place above isn't completing "remove-hooks", so this category name makes
+no sense.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-14T15:22:09+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86se00q6we.fsf@gnu.org>
+In-Reply-To: <87zeu8j6vf.fsf@gmail.com> (message from Robert Pluim on Mon, 14
+ Dec 2026 15:04:36 +0100)
+References: <877bis35nn.fsf@gmail.com>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <87zeu8j6vf.fsf@gmail.com>
+
+> From: Robert Pluim <rpluim@gmail.com>
+> Cc: public@thanosapollo.org,  philipk@posteo.net,  emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 15:04:36 +0100
+> 
+> >>>>> On Mon, 14 Dec 2026 14:20:25 +0200, Eli Zaretskii <eliz@gnu.org> said:
+> 
+>     >> From: Robert Pluim <rpluim@gmail.com>
+>     >> Cc: Thanos Apollo <public@thanosapollo.org>,  philipk@posteo.net,
+>     >> emacs-devel@gnu.org
+>     >> Date: Sun, 13 Dec 2026 23:11:05 +0100
+>     >> 
+>     >> >>>>> On Wed, 09 Dec 2026 18:30:36 +0200, Eli Zaretskii <eliz@gnu.org> said:
+>     >> 
+>     >> >> From: Thanos Apollo <public@thanosapollo.org>
+>     >> >> 2. Synchronous Markdown/code-block fontification, table reflow, and
+>     >> >> redisplay still run on the input thread.
+>     >> 
+>     >> Yes, thatʼs unavoidable until someone redesigns redisplay so it can
+>     >> run separately from the Lisp thread.
+> 
+>     Eli> The problem is not in the design of redisplay, the problem is in the
+>     Eli> basic MVC design of Emacs: redisplay must have exclusive access to
+>     Eli> large parts of the global state of the Lisp machine.  If you run it
+>     Eli> asynchronously, you need some kind of generational Lisp state, and
+>     Eli> that requires (at least) careful design of what will be generational
+>     Eli> and what cannot be.
+> 
+> Yes, and disallowing lisp in redisplay.
+
+And perhaps disallowing display code calls from Lisp (think
+vertical-motion, posn-at-x-y, etc.).
+
+>     Eli> If you don't actually look at those 6-17+ buffers, don't display them
+>     Eli> in windows, so that redisplay will not need to work on them in vain.
+>     >> 
+>     >> If the issue is that lots of buffer modifications are going on and
+>     >> redisplay is being called too often, it wouldnʼt be too hard to
+>     >> rate-limit redisplay.
+> 
+>     Eli> No, that's not the issue, AFAIU.  The issue is with a high volume of
+>     Eli> inputs from several independent sources, and the basic design of Emacs
+>     Eli> which favors interaction with the user over processing asynchronous
+>     Eli> input from subprocesses.  What I wrote above was intended to make the
+>     Eli> point that if all but 1 or 2 of the buffers affected by those
+>     Eli> background inputs are of no interest to the user (until they are), the
+>     Eli> application design should be smarter than just rely on the default
+>     Eli> Emacs processing to cope with all those inputs simultaneously and on
+>     Eli> equal rights.  Instead, there should be "something" that directs the
+>     Eli> output to some other place, like a (temporary) file, and visits and
+>     Eli> shows it only when the corresponding agent needs attention or the user
+>     Eli> asks for it.  Because processing all those inputs one character at a
+>     Eli> time when no one is looking at the results is just waste of CPU
+>     Eli> cycles.
+> 
+> Is this not what `process-adaptive-read-buffering' is for? It should
+> at least end up coalescing a bunch of reads (although I think it tops
+> out at a 50ms delay, and only applies for reads smaller than 256
+> bytes, so maybe weʼd need to add some tuning for this usecase).
+
+That's grossly insufficient, AFAIU.  We need dispatch at the
+granularity of human reaction-times, not machine reaction-times.  A
+human can change focus in a matter of a second or two, not on
+millisecond scale.  When I'm typing something into a window that is
+sent to an agent, what all the other agents produce is almost
+completely irrelevant, because I'm not looking at that.  So it makes
+no sense to process those other inputs and update other windows
+showing them -- the CPU cycles burnt on doing that can be saved.
+
+================================================================================
+Date: 2026-12-14T15:28:09+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <87zeu82ayu.romacs@thanosapollo.org>
+In-Reply-To: <86tskgq7ih.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> What happens with hooks called from redisplay?  If redisplay works on
+> a snaphsot, then such a hook cannot affect the rest of redisplay, is
+> that right?
+
+No, the hook can affect the rest of redisplay.
+
+I don't take a snapshot of the Lisp machine and run redisplay on
+that.  I call back into Lisp while building the snapshot.  Once
+I've handed it off, of course, it's too late to change that frame.
+
+> Stupid like fontification functions?  Stupid like character
+> compositions (which are slow only because we insist on giving Lisp
+> programs unlimited access to and control of what and how can be
+> composed)?
+
+By stupid I meant things *I* was doing in my own elisp! :)
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-14T15:30:03+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 69718e5ec10: remove-hook: Preserve completion candidate
+ order
+Message-ID: <jwva4m8hrk7.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <87cxr4b9mb.fsf@mail.linkov.net>
+References: <179717951470.2378.10295735451876485423@vcs2.savannah.gnu.org>
+ <20261213163155.8C498C20607@vcs2.savannah.gnu.org>
+ <jwva4m8kh54.fsf-monnier+emacs@gnu.org>
+ <87cxr4b9mb.fsf@mail.linkov.net>
+
+> And in this case we can't use a generic name like "function" because
+> this misnamed command can be used to remove list elements from any
+> list.  For example, I use it often to experiment with
+> 'display-buffer-alist', etc.
+
+I don't think we should write the code based on some ways it is abused.
+I'd rather we provide a new command `remove-from-list` which would be
+easier to discover (and wouldn't come with the odd corner-case behavior
+due to hooks being not just lists).
+
+
+=== Stefan
+
+
+PS: You can use `customize-variable` to remove elements from
+  `display-buffer-alist`.
+PPS: `remove-hook` should have a better completion that completes
+only var names that end in `-(hook|predicates|functions)`.
+
+================================================================================
+Date: 2026-12-14T15:38:25+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: file-trusted-content-p
+Message-ID: <jwv4icghr0e.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <87mrq8z0g5.fsf@athena.silentflame.com>
+References: <86fqw1rw24.fsf@gnu.org> <87mrq8z0g5.fsf@athena.silentflame.com>
+
+>> I don't understand why we need to find the file.
+> It was the simplest way to implement it as a patch that was going to the
+> release branch, because this way I could just call trusted-content-p
+> unmodified.
+
+I think on `master` we can reverse the dependency, where
+`file-trusted-content-p` can check `trusted-content` and
+`trusted-content-p` can call it when in a file-buffer.
+
+>> Is this provision for future changes, where trusted-content-p will
+>> examine the contents of the buffer to decide whether it can be
+>> trusted?
+> That's what I assumed, but I don't know, hopefully Stefan can answer.
+
+The following part of `trusted-content-p`:
+
+    (and (not untrusted-content)
+         (or
+          (eq trusted-content :all)
+
+was meant to account for non-file buffers (e.g. *scratch* sets
+`trusted-content` to `:all` whereas Gnus should set `untrusted-content`
+to t in the buffers holding email attachments).
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-14T15:44:47+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86qzfjrkf4.fsf@gnu.org>
+In-Reply-To: <87zeu82ayu.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Mon, 14 Dec 2026 16:28:09 +0200)
+References: <877bis35nn.fsf@gmail.com>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 16:28:09 +0200
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > What happens with hooks called from redisplay?  If redisplay works on
+> > a snaphsot, then such a hook cannot affect the rest of redisplay, is
+> > that right?
+> 
+> No, the hook can affect the rest of redisplay.
+> 
+> I don't take a snapshot of the Lisp machine and run redisplay on
+> that.  I call back into Lisp while building the snapshot.  Once
+> I've handed it off, of course, it's too late to change that frame.
+
+OK, but some display hooks do precisely that: they change Lisp data
+that affects the rest of redisplay cycle.
+
+================================================================================
+Date: 2026-12-14T15:47:25+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: file-trusted-content-p
+Message-ID: <86pkv3rkaq.fsf@gnu.org>
+In-Reply-To: <jwv4icghr0e.fsf-monnier+emacs@gnu.org> (message from Stefan
+ Monnier on Mon, 14 Dec 2026 09:38:25 -0500)
+References: <86fqw1rw24.fsf@gnu.org> <87mrq8z0g5.fsf@athena.silentflame.com>
+ <jwv4icghr0e.fsf-monnier+emacs@gnu.org>
+
+> From: Stefan Monnier <monnier@iro.umontreal.ca>
+> Cc: Eli Zaretskii <eliz@gnu.org>,  emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 09:38:25 -0500
+> 
+> >> I don't understand why we need to find the file.
+> > It was the simplest way to implement it as a patch that was going to the
+> > release branch, because this way I could just call trusted-content-p
+> > unmodified.
+> 
+> I think on `master` we can reverse the dependency, where
+> `file-trusted-content-p` can check `trusted-content` and
+> `trusted-content-p` can call it when in a file-buffer.
+
+That's what I expected we will be doing.  It sounds more natural, at
+least for how we implement trust for now.
+
+> >> Is this provision for future changes, where trusted-content-p will
+> >> examine the contents of the buffer to decide whether it can be
+> >> trusted?
+> > That's what I assumed, but I don't know, hopefully Stefan can answer.
+> 
+> The following part of `trusted-content-p`:
+> 
+>     (and (not untrusted-content)
+>          (or
+>           (eq trusted-content :all)
+> 
+> was meant to account for non-file buffers (e.g. *scratch* sets
+> `trusted-content` to `:all` whereas Gnus should set `untrusted-content`
+> to t in the buffers holding email attachments).
+
+So we delegate examining buffer contents to higher-level applications?
+
+================================================================================
+Date: 2026-12-14T15:48:02+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <87wlpb3om5.romacs@thanosapollo.org>
+In-Reply-To: <86qzfjrkf4.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+ <86qzfjrkf4.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Thanos Apollo <public@thanosapollo.org>
+>> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+>> Date: Mon, 14 Dec 2026 16:28:09 +0200
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> > What happens with hooks called from redisplay?  If redisplay works on
+>> > a snaphsot, then such a hook cannot affect the rest of redisplay, is
+>> > that right?
+>> 
+>> No, the hook can affect the rest of redisplay.
+>> 
+>> I don't take a snapshot of the Lisp machine and run redisplay on
+>> that.  I call back into Lisp while building the snapshot.  Once
+>> I've handed it off, of course, it's too late to change that frame.
+>
+> OK, but some display hooks do precisely that: they change Lisp data
+> that affects the rest of redisplay cycle.
+
+Right, and they can still do that while I'm building the snapshot.
+
+Do you have a particular hook or sequence of events in mind?  I'd be
+interested in trying it out.
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-14T16:08:26+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86o6anrjbp.fsf@gnu.org>
+In-Reply-To: <87wlpb3om5.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Mon, 14 Dec 2026 16:48:02 +0200)
+References: <877bis35nn.fsf@gmail.com>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+ <86qzfjrkf4.fsf@gnu.org> <87wlpb3om5.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 16:48:02 +0200
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> From: Thanos Apollo <public@thanosapollo.org>
+> >> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+> >> Date: Mon, 14 Dec 2026 16:28:09 +0200
+> >> 
+> >> Eli Zaretskii <eliz@gnu.org> writes:
+> >> 
+> >> > What happens with hooks called from redisplay?  If redisplay works on
+> >> > a snaphsot, then such a hook cannot affect the rest of redisplay, is
+> >> > that right?
+> >> 
+> >> No, the hook can affect the rest of redisplay.
+> >> 
+> >> I don't take a snapshot of the Lisp machine and run redisplay on
+> >> that.  I call back into Lisp while building the snapshot.  Once
+> >> I've handed it off, of course, it's too late to change that frame.
+> >
+> > OK, but some display hooks do precisely that: they change Lisp data
+> > that affects the rest of redisplay cycle.
+> 
+> Right, and they can still do that while I'm building the snapshot.
+> 
+> Do you have a particular hook or sequence of events in mind?  I'd be
+> interested in trying it out.
+
+Try follow-mode, for example.  Or any other user of
+window-scroll-functions you find in the tree (there are a few).
+
+================================================================================
+Date: 2026-12-14T16:14:21+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <87tskf3nea.romacs@thanosapollo.org>
+In-Reply-To: <86o6anrjbp.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+ <86qzfjrkf4.fsf@gnu.org> <87wlpb3om5.romacs@thanosapollo.org>
+ <86o6anrjbp.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Thanos Apollo <public@thanosapollo.org>
+>> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+>> Date: Mon, 14 Dec 2026 16:48:02 +0200
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> >> From: Thanos Apollo <public@thanosapollo.org>
+>> >> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+>> >> Date: Mon, 14 Dec 2026 16:28:09 +0200
+>> >> 
+>> >> Eli Zaretskii <eliz@gnu.org> writes:
+>> >> 
+>> >> > What happens with hooks called from redisplay?  If redisplay works on
+>> >> > a snaphsot, then such a hook cannot affect the rest of redisplay, is
+>> >> > that right?
+>> >> 
+>> >> No, the hook can affect the rest of redisplay.
+>> >> 
+>> >> I don't take a snapshot of the Lisp machine and run redisplay on
+>> >> that.  I call back into Lisp while building the snapshot.  Once
+>> >> I've handed it off, of course, it's too late to change that frame.
+>> >
+>> > OK, but some display hooks do precisely that: they change Lisp data
+>> > that affects the rest of redisplay cycle.
+>> 
+>> Right, and they can still do that while I'm building the snapshot.
+>> 
+>> Do you have a particular hook or sequence of events in mind?  I'd be
+>> interested in trying it out.
+>
+> Try follow-mode, for example.  Or any other user of
+> window-scroll-functions you find in the tree (there are a few).
+
+Already did.  Works fine here. :)
+
+I'm calling those hooks *while* building the snapshot.
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-14T16:21:20+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86mrq7riq7.fsf@gnu.org>
+In-Reply-To: <87tskf3nea.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Mon, 14 Dec 2026 17:14:21 +0200)
+References: <877bis35nn.fsf@gmail.com> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+ <86qzfjrkf4.fsf@gnu.org> <87wlpb3om5.romacs@thanosapollo.org>
+ <86o6anrjbp.fsf@gnu.org> <87tskf3nea.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 17:14:21 +0200
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> >> I don't take a snapshot of the Lisp machine and run redisplay on
+> >> >> that.  I call back into Lisp while building the snapshot.  Once
+> >> >> I've handed it off, of course, it's too late to change that frame.
+> >> >
+> >> > OK, but some display hooks do precisely that: they change Lisp data
+> >> > that affects the rest of redisplay cycle.
+> >> 
+> >> Right, and they can still do that while I'm building the snapshot.
+> >> 
+> >> Do you have a particular hook or sequence of events in mind?  I'd be
+> >> interested in trying it out.
+> >
+> > Try follow-mode, for example.  Or any other user of
+> > window-scroll-functions you find in the tree (there are a few).
+> 
+> Already did.  Works fine here. :)
+> 
+> I'm calling those hooks *while* building the snapshot.
+
+How is that possible?  The hooks in window-scroll-functions receive
+the window-start point, which is determined by the part of redisplay
+that runs before those hooks are called.  If you run them before
+redisplay, they will get the window-start point that is not
+necessarily accurate.  See try_scrolling.  Maybe the cases where you
+tested that didn't need to invoke that redisplay method, but what will
+happen when it is invoked in some case?
+
+Or what am I missing?
+
+================================================================================
+Date: 2026-12-14T16:35:19+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <87qzfj3mfc.romacs@thanosapollo.org>
+In-Reply-To: <86mrq7riq7.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+ <86qzfjrkf4.fsf@gnu.org> <87wlpb3om5.romacs@thanosapollo.org>
+ <86o6anrjbp.fsf@gnu.org> <87tskf3nea.romacs@thanosapollo.org>
+ <86mrq7riq7.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Thanos Apollo <public@thanosapollo.org>
+>> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+>> Date: Mon, 14 Dec 2026 17:14:21 +0200
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> >> >> I don't take a snapshot of the Lisp machine and run redisplay on
+>> >> >> that.  I call back into Lisp while building the snapshot.  Once
+>> >> >> I've handed it off, of course, it's too late to change that frame.
+>> >> >
+>> >> > OK, but some display hooks do precisely that: they change Lisp data
+>> >> > that affects the rest of redisplay cycle.
+>> >> 
+>> >> Right, and they can still do that while I'm building the snapshot.
+>> >> 
+>> >> Do you have a particular hook or sequence of events in mind?  I'd be
+>> >> interested in trying it out.
+>> >
+>> > Try follow-mode, for example.  Or any other user of
+>> > window-scroll-functions you find in the tree (there are a few).
+>> 
+>> Already did.  Works fine here. :)
+>> 
+>> I'm calling those hooks *while* building the snapshot.
+>
+> How is that possible?  The hooks in window-scroll-functions receive
+> the window-start point, which is determined by the part of redisplay
+> that runs before those hooks are called.  If you run them before
+> redisplay, they will get the window-start point that is not
+> necessarily accurate.  See try_scrolling.  Maybe the cases where you
+> tested that didn't need to invoke that redisplay method, but what will
+> happen when it is invoked in some case?
+>
+> Or what am I missing?
+
+I'm calling them *during* redisplay, after computing the new window
+start.  See settle_window_scroll on beta.
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-14T16:36:49+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: file-trusted-content-p
+Message-ID: <jwvld5rho6e.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <86pkv3rkaq.fsf@gnu.org>
+References: <86fqw1rw24.fsf@gnu.org> <87mrq8z0g5.fsf@athena.silentflame.com>
+ <jwv4icghr0e.fsf-monnier+emacs@gnu.org> <86pkv3rkaq.fsf@gnu.org>
+
+>> >> Is this provision for future changes, where trusted-content-p will
+>> >> examine the contents of the buffer to decide whether it can be
+>> >> trusted?
+>> > That's what I assumed, but I don't know, hopefully Stefan can answer.
+>> 
+>> The following part of `trusted-content-p`:
+>> 
+>>     (and (not untrusted-content)
+>>          (or
+>>           (eq trusted-content :all)
+>> 
+>> was meant to account for non-file buffers (e.g. *scratch* sets
+>> `trusted-content` to `:all` whereas Gnus should set `untrusted-content`
+>> to t in the buffers holding email attachments).
+>
+> So we delegate examining buffer contents to higher-level applications?
+
+I don't think we can determine if a content should be trusted by looking
+at the content.  It's the conte*x*t which determines if the content
+can be trusted.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-14T16:58:32+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xd8Rc-00Ekq1-21@fencepost.gnu.org>
+In-Reply-To: <CAN+1HbqQyqujQFBCw=s1q5nEyjSYxcvWJHMLQGFX5Bg+Fxx5Dg@mail.gmail.com>
+ (message from =?iso-8859-1?Q?St=C3=A9phane?= Marks on Thu, 10 Dec 2026
+ 14:56:35 -0500)
+References: <877bis35nn.fsf@gmail.com> <864idca2zs.fsf@gmail.com>
+ <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support> <86fqwdijoj.fsf@gnu.org>
+ <87a4mhwkuu.romacs@thanosapollo.org> <E1xbUhV-0065o0-8I@fencepost.gnu.org>
+ <CAN+1HbpcUDgnk+haN6b8L-Li7tXGxFOpDDpj_BZZ3yhmU6-Fcw@mail.gmail.com>
+ <87qzfpt4n2.fsf@web.de>
+ <CAN+1Hbpi6QV0iTgUguN1N6bQ5TLg0-q2AK4kmnWC+JQhJiW1uA@mail.gmail.com>
+ <87ld5xt324.fsf@web.de>
+ <CAN+1HbqrZogRRG9JO50imJuLL6f4wkWoU8QoMaBQaVCG3JuvhA@mail.gmail.com>
+ <86y09w9ar0.fsf@gnu.org>
+ <CAN+1HbqQyqujQFBCw=s1q5nEyjSYxcvWJHMLQGFX5Bg+Fxx5Dg@mail.gmail.com>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > If that's the case, then perhaps people should be more open to improvements
+  > such as those Thanos discussed vs. dismissing them on the basis of
+  > historical design constraints.
+
+Not every change that adds more capability to a program
+is a good idea.  Some are not worth the trouble they cause.
+
+There is nothing wrong with suggesting a change, or with arguing
+thoughtfully that it would be beneficia.  But insulting developers
+personally for thinking otherwise is unkind, to put it mildly.
+
+Please see https://gnu.org/philosophy/kind-communication.html.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-14T16:58:45+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: No more "vibe-spell" thread, please
+Message-ID: <E1xd8Rp-00El2C-D8@fencepost.gnu.org>
+In-Reply-To: 
+References: 
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+Please don't send any more messages with the Subject, "Re: ELPA
+submission: vibe-spell".  That Subject field has the effect of mixing
+up various topics which we ought to be distinguishing.
+
+I suggest that people delete any further messages with that subject.
+
+If you want to post more about any of those topics, please invent
+a new Subject field for it.
+
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-14T17:14:18+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: feature/igc3 status
+Message-ID: <CAN+1HbqkXCnj=Wqkm5PB8ddMfmQwGS1p40YJtXUothMnPbO_Wg@mail.gmail.com>
+In-Reply-To: <m2tskge0mm.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87a4mekx2t.fsf@gmail.com>
+ <86qzfpac9r.fsf@gnu.org> <871p7plhq5.fsf@gmail.com>
+ <m2jylhl4k5.fsf@gmail.com>
+ <87fqw4jgu2.fsf@gmail.com> <m2zeucjfij.fsf@gmail.com>
+ <87ik0zil4o.fsf@gmail.com>
+ <86qzfnuh0k.fsf@gnu.org> <8733s2j0m2.fsf@gmail.com> <86o6aqu5ta.fsf@gnu.org>
+ <87se02fnmz.fsf@gmail.com> <86cxr6tmcs.fsf@gnu.org>
+ <CAN+1Hbpmy+p7K-k_K1HiJf9ye_Gkhh97Ma0g5s=8H0WJra9cSA@mail.gmail.com>
+ <87h5ghg54b.fsf@gmail.com>
+ <CAN+1HbqELc6tHNmLuXDr1s+BoXX7UbGNsXWjVC-ayM851vuXzg@mail.gmail.com>
+ <CAN+1Hbo_UsATvE4gFUvaqZOzfhkCi3Odtmzqs-_6YmLCcjysZw@mail.gmail.com>
+ <CAN+1HbrabLMv0c=PMpVfWeMCevoSUgp1oJH1JrqsZ0JqDq+jvw@mail.gmail.com>
+ <87cxr5dqas.fsf@gmail.com>
+ <CAN+1Hbq-+mKh4LuYotoqmrDO2o_nkCJgSeo9u+fhNEjKGd6TYg@mail.gmail.com>
+ <m21p7lezfn.fsf@gmail.com> <m2tskge0mm.fsf@gmail.com>
+
+On Mon, Dec 14, 2026 at 3:18 AM Gerd Möllmann <gerd.moellmann@gmail.com>
+wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+> > Stéphane Marks <shipmints@gmail.com> writes:
+> >
+> >> On Sun, Dec 13, 2026 at 12:49 PM Helmut Eller <eller.helmut@gmail.com>
+> wrote:
+> >>
+> >>  On Sun, Dec 13 2026, Stéphane Marks wrote:
+> >>
+> >>  > On Sun, Dec 13, 2026 at 11:05 AM Stéphane Marks <shipmints@gmail.com>
+> wrote:
+> >>  >
+> >>  >  On Sun, Dec 13, 2026 at 8:27 AM Stéphane Marks <shipmints@gmail.com
+> >
+> >>  >  wrote:
+> >>  >
+> >>  >  On Sat, Dec 12, 2026 at 11:46 PM Helmut Eller
+> >>  >  <eller.helmut@gmail.com> wrote:
+> >>  >
+> >>  >  On Sat, Dec 12 2026, Stéphane Marks wrote:
+> >>  >
+> >>  >  > It seems the function igc-info is not defined.  I was trying
+> >>  >  to use the
+> >>  >  > command igc-stats and when refreshing typing "g" it runs
+> >>  >  igc-snapshot which
+> >>  >  > calls the non-existent igc-info.  Perhaps this is vestigial?
+> >>  >  The build is
+> >>  >  > completely fresh on macOS/clang (not that I think the platform
+> >>  >  matters for
+> >>  >  > this issue).
+> >>  >
+> >>  >  You probably haven't configured --with-mps.  You can test if mps
+> >>  >  was
+> >>  >  enabled with (feature 'mps); if it returns nil then it wasn't
+> >>  >  enabled.
+> >>  >  You can also look at the value of system-configuration-options.
+> >>  >
+> >>  >  Hmm, right.  I thought I'd automated this for this branch, but alas.
+> >>  >
+> >>  >  In any case, igc-stats seems not to display anything for me.
+> >>
+> >>  Yeah, that UI has some rough edges.  You're supposed to press s to take
+> >>  a snapshot.
+> >>
+> >> It's confusing.  I will avoid it for the time being and let it settle
+> down during improvements.
+> >>
+> >>  > And I
+> >>  >  can still cause a process freeze using my daily configuration on
+> >>  >  macOS 15/clang 17/x86.  The terminal reports a bus error killable
+> >>  >  only using SIGKILL.  When I have more time, I will make a debug
+> >>  >  build to see what's going on.
+> >>  >
+> >>  >  FYI, a non-native compilation debug build on macOS 26/clang 17/arm64
+> >>  >  produces the same bus error with my full configuration.  I have not
+> dug
+> >>  >  in deeper yet.  The x86 was native I thought maybe this was it but
+> it
+> >>  >  seems not.
+> >>  >
+> >>  > lldb stack stopped here (this is not -Q, so just a hint).  I loaded
+> >>  > src/xdisp.c and was simply paging forward through it (a sort of
+> simple
+> >>  > torture test).
+> >>  >
+> >>  > Process 76107 stopped
+> >>  > * thread #28, name = 'diff-hl--update', stop reason = EXC_BAD_ACCESS
+> >>  > (code=2, address=0x109e69678)
+> >>  >     frame #0: 0x000000010020e8c0 emacs`set_buffer_internal_2
+> >>  > (b=0x00000001077ce170) at buffer.c:2368:18
+> >>  >    2365  BUFFER_CHECK_INDIRECTION (b);
+> >>  >    2366
+> >>  >    2367  old_buf = current_buffer;
+> >>  > -> 2368  current_buffer = b;
+> >>  >    2369  last_known_column_point = -1;   /* Invalidate indentation
+> cache.
+> >>  > */
+> >>  >    2370
+> >>  >    2371  if (old_buf)
+> >>
+> >>  It looks like you're using diff-hl-mode and this is apparently not the
+> >>  main thread.  Can you reproduce the problem without diff-hl-mode
+> >>  enabled?
+> >>
+> >> I changed diff-hl-update-async from 'thread to t and it avoids the
+> issue.  I haven't seen another issue
+> >> yet but another package that spawns threads might trigger this.
+> >
+> > The documentation says it's supposed to crash?
+> >
+> >   diff-hl-update-async is a variable defined in ‘diff-hl.el’.
+> >
+> >   Its value is t
+> >   Original value was nil
+> >
+> >   When non-nil, ‘diff-hl-update’ will run asynchronously.
+> >
+> >   When the value is ‘thread’, it will call the diff process in a Lisp
+> thread.
+> >
+> >   Any other non-nil value will make the the diff process called
+> >   asynchronously in the main thread.
+> >
+> >   Note that the latter mechanism is only compatible with a recent Emacs
+> >   31+ (for built-in backends such as Git and Hg).  Whereas using a
+> thread can
+> >   help with older Emacs as well, but might crash in some configurations.
+> >                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>
+> Could be bugs#78946. It's mentioned in the code. On NS,
+> accept-process-output cannot be called from a thread. Dmitry, the author
+> of diff-hl is in CC, Maybe he can confirm.
+>
+> Has nothing to do with igc, IMO.
+>
+
+However, it runs perfectly on master.
+
+================================================================================
+Date: 2026-12-14T17:45:14+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <86ik0vreud.fsf@gnu.org>
+In-Reply-To: <87qzfj3mfc.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Mon, 14 Dec 2026 17:35:19 +0200)
+References: <877bis35nn.fsf@gmail.com> <87a4mg9v6c.romacs@thanosapollo.org>
+ <87a4mgmafx.fsf@posteo.net> <87mrqgt95i.romacs@thanosapollo.org>
+ <875wx4m4hn.fsf@posteo.net> <87ik14t2yt.romacs@thanosapollo.org>
+ <86bj6vdfyr.fsf@gnu.org> <878q1z1v88.romacs@thanosapollo.org>
+ <864icmbll9.fsf@gnu.org> <87ecbqignp.romacs@thanosapollo.org>
+ <86wlpia02b.fsf@gnu.org> <874icgltl2.fsf@gmail.com>
+ <868q1srr3q.fsf@gnu.org> <8733s03sas.romacs@thanosapollo.org>
+ <86tskgq7ih.fsf@gnu.org> <87zeu82ayu.romacs@thanosapollo.org>
+ <86qzfjrkf4.fsf@gnu.org> <87wlpb3om5.romacs@thanosapollo.org>
+ <86o6anrjbp.fsf@gnu.org> <87tskf3nea.romacs@thanosapollo.org>
+ <86mrq7riq7.fsf@gnu.org> <87qzfj3mfc.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: rpluim@gmail.com, philipk@posteo.net, emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 17:35:19 +0200
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> I'm calling those hooks *while* building the snapshot.
+> >
+> > How is that possible?  The hooks in window-scroll-functions receive
+> > the window-start point, which is determined by the part of redisplay
+> > that runs before those hooks are called.  If you run them before
+> > redisplay, they will get the window-start point that is not
+> > necessarily accurate.  See try_scrolling.  Maybe the cases where you
+> > tested that didn't need to invoke that redisplay method, but what will
+> > happen when it is invoked in some case?
+> >
+> > Or what am I missing?
+> 
+> I'm calling them *during* redisplay, after computing the new window
+> start.  See settle_window_scroll on beta.
+
+So the first part of redisplay does run with the Lisp state frozen and
+no Lisp allowed to run concurrently with that part of redisplay?
+
+And since window-scroll-functions are run _per_window_, what does it
+mean for redisplay_internal, which starts by doing stuff for each
+frame, and only after that walks the window tree of each frame?  Do
+you have two walks over the window tree, one before the snapshot and
+one after?  Or is the structure of redisplay completely different?
+
+================================================================================
+Date: 2026-12-14T17:47:51+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: file-trusted-content-p
+Message-ID: <86h5gfreq0.fsf@gnu.org>
+In-Reply-To: <jwvld5rho6e.fsf-monnier+emacs@gnu.org> (message from Stefan
+ Monnier on Mon, 14 Dec 2026 10:36:49 -0500)
+References: <86fqw1rw24.fsf@gnu.org> <87mrq8z0g5.fsf@athena.silentflame.com>
+ <jwv4icghr0e.fsf-monnier+emacs@gnu.org> <86pkv3rkaq.fsf@gnu.org>
+ <jwvld5rho6e.fsf-monnier+emacs@gnu.org>
+
+> From: Stefan Monnier <monnier@iro.umontreal.ca>
+> Cc: spwhitton@spwhitton.name,  emacs-devel@gnu.org
+> Date: Mon, 14 Dec 2026 10:36:49 -0500
+> 
+> >> >> Is this provision for future changes, where trusted-content-p will
+> >> >> examine the contents of the buffer to decide whether it can be
+> >> >> trusted?
+> >> > That's what I assumed, but I don't know, hopefully Stefan can answer.
+> >> 
+> >> The following part of `trusted-content-p`:
+> >> 
+> >>     (and (not untrusted-content)
+> >>          (or
+> >>           (eq trusted-content :all)
+> >> 
+> >> was meant to account for non-file buffers (e.g. *scratch* sets
+> >> `trusted-content` to `:all` whereas Gnus should set `untrusted-content`
+> >> to t in the buffers holding email attachments).
+> >
+> > So we delegate examining buffer contents to higher-level applications?
+> 
+> I don't think we can determine if a content should be trusted by looking
+> at the content.
+
+Not ATM, no.  But we could be able to do that in the future.  And some
+applications might already be capable of that today.
+
+> It's the conte*x*t which determines if the content can be trusted.
+
+Yes, but that's a blunt weapon.  It is incapable of allowing some
+buffers and disallowing others in the same context.
+
+================================================================================
+Date: 2026-12-14T17:53:51+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: file-trusted-content-p
+Message-ID: <jwvfqvzhkjp.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <86h5gfreq0.fsf@gnu.org>
+References: <86fqw1rw24.fsf@gnu.org> <87mrq8z0g5.fsf@athena.silentflame.com>
+ <jwv4icghr0e.fsf-monnier+emacs@gnu.org> <86pkv3rkaq.fsf@gnu.org>
+ <jwvld5rho6e.fsf-monnier+emacs@gnu.org> <86h5gfreq0.fsf@gnu.org>
+
+>> I don't think we can determine if a content should be trusted by
+>> looking at the content.
+> Not ATM, no.  But we could be able to do that in the future.  And some
+> applications might already be capable of that today.
+
+In my opinion, they may be able to decide if a content is "safe" but not
+if it should be "trusted".  These are quite different concepts.
+
+>> It's the conte*x*t which determines if the content can be trusted.
+> Yes, but that's a blunt weapon.  It is incapable of allowing some
+> buffers and disallowing others in the same context.
+
+Yup, but I think it's in the nature of "trust".
+
+
+=== Stefan
+
