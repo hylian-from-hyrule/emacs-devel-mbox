@@ -1,0 +1,91 @@
+#+TITLE: Emacs-devel Daily Report — 14 de diciembre de 2026
+#+LANGUAGE: es
+#+OPTIONS: toc:2 num:t
+
+Periodo del archivo: 13/12/2026 18:15 — 14/12/2026 18:15 (Madrid).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-14.txt][Correos originales]].
+
+* Resumen
+44 mensajes. Destacan la discusión sobre redisplay concurrente de Romacs, el aislamiento de un fallo de diff-hl en la rama IGC y la propuesta de invertir la dependencia entre las funciones de confianza de archivos. No se anuncia el merge definitivo de IGC.
+
+* Redisplay concurrente y agentes
+Robert Pluim propone limitar la frecuencia de redisplay y considera inevitable el bloqueo mientras comparta hilo con Lisp. Eli Zaretskii identifica un problema más profundo: el diseño MVC exige acceso exclusivo a buena parte del estado global de la máquina Lisp. Un estado generacional requeriría decidir cuidadosamente qué puede versionarse. Además de las llamadas desde redisplay a Lisp, existen llamadas en sentido inverso, como vertical-motion y posn-at-x-y.
+Thanos Apollo explica que Romacs conserva faces, overlays, propiedades de texto y tablas de visualización. El hilo de render recibe un snapshot inmutable de los resultados, no una copia de toda la máquina Lisp. Por ejemplo, recibe el resultado de mode-line-format, no necesita evaluarlo. Durante la construcción del snapshot se sigue llamando a Lisp; una vez entregado, ese frame ya no puede modificarse. Reconoce que aún faltan funcionalidades y no sabe cuánto control se ha perdido. Ofrece reutilizar ideas o código en GNU Emacs. También describe M-x romacs-restart, que restaura la imagen incluso con historial de undo, inspirado en Smalltalk.
+** Hooks y desplazamiento
+Eli plantea follow-mode y window-scroll-functions: estos hooks reciben el window-start calculado durante redisplay, y pueden modificar el resto del ciclo. Thanos afirma que follow-mode funciona en sus pruebas y remite a settle_window_scroll en beta, donde ejecuta los hooks después de calcular el nuevo inicio.
+#+begin_example
+Calcular window-start -> ejecutar hooks Lisp -> construir snapshot
+                                                   |
+                                                   v
+                                        render de datos inmutables
+#+end_example
+Esquema conceptual, no descripción exhaustiva del código. Eli pregunta si la primera fase exige congelar el estado Lisp y si hay dos recorridos del árbol de ventanas o una arquitectura distinta de redisplay_internal. Remite a try_scrolling. Sin respuesta final en el periodo; no hay demostración de compatibilidad completa.
+** Gestión de salida de agentes
+Robert propone process-adaptive-read-buffering, que según recuerda agrupa lecturas pequeñas (menos de 256 bytes, hasta 50 ms de demora). Eli considera insuficiente esa escala: propone priorizar la interacción humana, a escala de uno o dos segundos, y enviar la salida de agentes no observados a archivos temporales, mostrando sus resultados cuando se soliciten. Es una propuesta de diseño de aplicación, no un parche ni una medición.
+* IGC: diff-hl y macOS
+Gerd Möllmann pide informes separados para igc-stats y el bus error, idealmente reproducibles con emacs -Q. Helmut Eller explica que hay que pulsar s en igc-stats para capturar un snapshot; reconoce problemas de interfaz.
+El fallo EXC_BAD_ACCESS observado ayer en set_buffer_internal_2, buffer.c:2368, en el hilo diff-hl--update, deja de aparecer cuando Stéphane Marks cambia:
+#+begin_src emacs-lisp
+(setq diff-hl-update-async t)
+#+end_src
+| Valor | Comportamiento |
+| nil | Síncrono |
+| thread | Proceso diff desde un hilo Lisp |
+| t | Proceso diff asíncrono desde el hilo principal |
+La documentación advierte de posibles crashes con thread; el mecanismo del hilo principal requiere Emacs 31+ reciente para backends integrados Git/Hg. Gerd apunta al [[https://debbugs.gnu.org/78946][bug 78946]]: en NS no se puede llamar a accept-process-output desde un hilo. Solicita confirmación a Dmitry, autor de diff-hl, y cree que no es IGC. Stéphane replica que funciona perfectamente en master. Por tanto hay workaround, pero no causa raíz confirmada ni parche. No se descarta una regresión específica de la rama.
+** Cabeceras de pseudovectores
+Helmut simplifica partes confusas de igc_init_header y aplaza el cambio de DEFUN hasta después del merge; Gerd lo aprueba. Contexto: f330b6876ae482bc2780bb5d024ad6864a13d61c corregía cabeceras de PVEC_SUBR y PVEC_THREAD y el orden de inicialización en make_pure_bignum. No se proporciona nuevo hash.
+* Seguridad: file-trusted-content-p
+Sean Whitton explica que abrir un buffer para llamar a trusted-content-p sin modificarla era la solución más sencilla para la rama de publicación. Stefan propone invertir la dependencia en master: file-trusted-content-p consulta trusted-content directamente y trusted-content-p delega en ella para buffers asociados a archivos. Eli está de acuerdo.
+#+begin_src emacs-lisp
+;; Fragmento discutido de trusted-content-p:
+(and (not untrusted-content)
+     (or (eq trusted-content :all)
+         ...))
+#+end_src
+Los flags también sirven para buffers sin archivo: *scratch* establece trusted-content a :all; Gnus debería marcar los adjuntos como untrusted-content. Stefan distingue seguridad del contenido y confianza, que depende del contexto. Eli considera que una política contextual es demasiado gruesa para distinguir buffers del mismo contexto y contempla análisis futuros. No hay parche confirmado.
+* Completion: remove-hook
+El commit 69718e5ec10 preserva el orden de candidatos:
+#+begin_src emacs-lisp
+(completion-table-with-metadata
+ fn-alist
+ '((category . remove-hook)
+   (display-sort-function . identity)
+   (cycle-sort-function . identity)))
+#+end_src
+Stefan considera que una categoría debe describir la clase de objeto, como file o buffer, no la acción; propone hook-function o function. Zhengyi Fu acepta hook-function, pero recuerda el uso sobre listas arbitrarias. Juri Linkov defiende la categoría ligada al comando, que usa también para display-buffer-alist. Stefan propone un comando remove-from-list separado, usar customize-variable para display-buffer-alist y restringir el completado de variables de remove-hook a sufijos -hook, -predicates o -functions. Sin decisión final.
+* Accesibilidad: brillo de diffs
+El commit [[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=5cef21d6ae1][5cef21d6ae1]] (bug 82370) reduce ligeramente el brillo de fondos oscuros de faces en diff-mode.el, smerge-mode.el y ediff-init.el (20 inserciones y 20 eliminaciones). Incluye diff-header, diff-added, diff-removed, diff-refine-*, smerge-upper/lower/base/markers y ediff-current-diff-* y ediff-fine-diff-*.
+Sean pide revertir porque Eli no aprobó el enfoque. Juri defiende el cambio por accesibilidad, especialmente al leer diffs en emacs -Q. Sean comparte el objetivo pero insiste en el procedimiento y sugiere personalizar init.el. No se confirma reversión.
+* ELPA y paquetes
+** emureader y versiones mínimas
+Philip Kaludercic pide recopilar propuestas de revisión del protocolo ELPA en un bug report. Actualmente solo se anuncia un tarball por paquete. Sugiere mantener frontends canvas y no canvas en archivos separados y cargarlos condicionalmente según capacidades. Desaconseja exigir canvas antes de que exista una compilación oficial soportada que lo incluya; cita doom-game como precedente de incompatibilidad que confunde a usuarios. Sin cambio de protocolo.
+** denote-data
+Protesilaos confirma que aplicó la sugerencia de serialización:
+#+begin_src emacs-lisp
+(prin1-to-string
+ `(setq ,@(mapcan
+           (lambda (sym)
+             (list sym (macroexp-quote (symbol-value sym))))
+           all-variables)))
+#+end_src
+También agradece la explicación de cl-loop sobre valores hash y collect it. El problema de push se debía a una configuración distinta del repositorio; Philip ya había realizado el push. No se verifica tarball.
+** paymos.el
+Nueva solicitud para NonGNU ELPA: [[https://github.com/Paymos-labs/paymos.el][paymos.el]] v1.0.0, GPL-3.0-or-later, Emacs 28.1+, sin dependencias externas declaradas. Cliente de API de pagos custodiales y verificador offline de webhooks. El autor declara HMAC-SHA256 RFC 2104, comparación en tiempo constante, rotación de secretos, ventana antirreplay, auth-source y HTTPS con TLS verificado. Comandos para crear, consultar, listar y cancelar facturas, consultar balances y verificar firmas. Afirma CI con ERT, checkdoc, package-lint y byte compilation estricta en 28.2, 29.4 y 30.1. No se han auditado esas afirmaciones ni aprobado el paquete.
+* Otras revisiones
+- Flex completion: el commit a7bf774ebf3 (bug 82333) simplifica completion--flex-cost y completion--flex-all-completions-1 para evitar salidas no locales por cada candidato no coincidente; mejora especialmente Windows 64 bits según el informante, posiblemente Linux. Hoy Sean pide usar crédito en el cuerpo del commit en vez de trailer Reported-by. Sin benchmark nuevo.
+- string-empty-p: Sean confirma la reversión de d911017dd9d, que documentaba símbolos como argumentos permitidos. Se conserva como peculiaridad de implementación, no contrato de API.
+- vibe-spell: RMS pide separar los asuntos en nuevos hilos, dejar de usar el asunto original y mantener un trato respetuoso. No hay resolución de admisión del paquete.
+* Balance
+| Área | Estado |
+| Redisplay concurrente | Diseño en discusión; compatibilidad por demostrar |
+| IGC / diff-hl | Workaround; causa raíz abierta |
+| IGC / cabeceras | Limpieza realizada; DEFUN aplazado |
+| Confianza de archivos | Refactorización propuesta |
+| remove-hook | Categoría en discusión |
+| Diff oscuro | Reversión solicitada, no confirmada |
+| ELPA | Protocolo sin cambios |
+| denote-data | Serialización aplicada |
+| paymos | Solicitud nueva |
+| string-empty-p | Reversión confirmada |
+No se han compilado parches, ejecutado benchmarks ni verificado independientemente los commits de GNU Emacs. Los esquemas y ejemplos explicativos se distinguen de los resultados reportados en los correos.
