@@ -1,0 +1,85 @@
+#+TITLE: Emacs-devel — 15 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo: 14 de diciembre 18:15 a 15 de diciembre 18:15. 45 mensajes.
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-15.txt][Archivo original]]
+
+* IGC: fallo de compilación con -O0
+Stéphane Marks reproduce un SIGSEGV durante la compilación nativa AOT de ucs-normalize.el con macOS 26 ARM64 y Clang 17. Sin compilación nativa funciona; inicialmente también funciona en Intel macOS 15. Activar igc_debug no resuelve el fallo. Helmut Eller propone -Og -g3 y Stéphane confirma que funciona.
+#+begin_src sh
+./configure -C --enable-checking='yes,glyphs' --enable-check-lisp-object-type --with-native-compilation=yes --with-xwidgets --with-mps CFLAGS='-Og -g3'
+#+end_src
+Gerd Möllmann relaciona el problema con [[https://debbugs.gnu.org/79736][bug 79736]]. En macOS 27 con Clang 23 de Homebrew y Apple Clang 21 inicialmente obtiene resultados positivos, pero al activar AOT reproduce wrong-type-argument (comp-func ...) compilando cl-preloaded.el. El error desaparece con -Og. Eli propone separar las opciones de compilación de MPS. Gerd muestra el cambio de su fork e26a320c3b4b4ea6bd3f2b912191680f20374134:
+#+begin_src makefile
+mps.o: $(config_h)
+	$(AM_V_CC)$(CC) -g -O2 $(MPS_CFLAGS) $(MPS_CONFIG) $(DEPFLAGS) \
+	-c $(top_srcdir)/mps/code/mps.c -o $@
+#+end_src
+No se confirma su incorporación a la rama oficial.
+
+** Pruebas independientes y depuración
+Helmut propone CFLAGSOPT = -O0 -g3 en mps/code/ll.gmk y ejecutar:
+#+begin_src sh
+cd mps/code
+make -f xca6ll.gmk VARIETY=hot testci
+#+end_src
+La primera compilación falla por -Werror (abqSize sin uso). Tras corregir dos archivos, Gerd obtiene 40 pruebas superadas. Esto no descarta un problema en la integración Emacs/MPS.
+Helmut reproduce otro fallo intermitente en QEMU, macOS 14 x86-64 Clang 16, compilando eshell/em-script.el: Fprin1 → print → print_preprocess → print_circle_candidate_p → SYMBOLP → SYMBOL_WITH_POS_P → PSEUDOVECTORP (lisp.h:1106). Gerd sospecha un valor inválido extraído de pp_stack_pop; no identifica el defecto. El backtrace tiene solo siete frames y el siguiente intento funciona. Helmut advierte sobre la fiabilidad de QEMU.
+Gerd recomienda modificar xattach en src/.lldbinit para esperar bootstrap-emacs en vez de emacs y ejecutar el comando mostrado por make V=1. Como el fallo desaparece bajo LLDB, instrumenta signal_or_quit en eval.c para dormir repetidamente cuando wrong-type-argument tiene comp-func como primer dato; después adjunta LLDB al proceso.
+** Evidencia de un objeto desplazado
+El dato del error contiene un vector cuya cabecera es IGC_OBJ_FWD, con nwords=25 y hash=0. Su new_addr apunta a IGC_OBJ_VECTOR, también de 25 palabras, hash=4167230. Ambas cabeceras tienen IGC_TAG_OBJ. Es compatible con una referencia obsoleta a un objeto movido por el recolector; no demuestra qué raíz o referencia dejó de actualizarse.
+Helmut localiza el error probablemente en el acceso comp-func-blocks, posiblemente inline, porque Fmaphash no aparece en la pila:
+#+begin_src emacs-lisp
+(defun comp--limplify-finalize-function (func)
+  "Reverse insns into all basic blocks of FUNC."
+  (cl-loop for bb being the hash-value in (comp-func-blocks func)
+           do (setf (comp-block-insns bb)
+                    (nreverse (comp-block-insns bb))))
+  (comp--log-func func 2)
+  func)
+#+end_src
+Estado: workaround confirmado; causa raíz y relación exacta con -O0 pendientes.
+
+* IGC y diff-hl en macOS
+Helmut no reproduce el crash al recorrer xdisp.c con diff-hl-update-async igual a 'thread. Stéphane aclara que los hilos son transitorios. Dmitry Gutov remite a [[https://github.com/dgutov/diff-hl/issues/230#issuecomment-3025808324][diff-hl #230]] y bugs 76970, 78946, 25265 y 75275; los dos últimos relevantes que señala como abiertos son 78946 y 75275. Gerd sospecha diferencias de temporización entre master e IGC. Stéphane vuelve a (setq diff-hl-update-async t). Eli aclara que los hilos Lisp no son específicos de plataforma, pero el backend macOS introduce hilos adicionales que thread.c no espera; pide ayuda de un experto macOS para revisar el modelo. No hay reproducción mínima ni parche confirmado.
+
+* Romacs: frontera entre layout y render
+Thanos Apollo precisa que recorrer el texto, romper líneas y producir el equivalente de matrices de glifos ocurre en el hilo Lisp. Las expresiones :eval de mode-line, propiedades display y fontificación se resuelven al preparar el snapshot; el layout sobre este no llama de nuevo a Lisp. El renderer dibuja y realiza parte del shaping.
+El FrameGlyphBuffer conserva filas inmutables de glifos cacheadas independientemente de su posición, reutilizables al hacer scroll. El renderer rasteriza glifos en un atlas de texturas y dibuja quads texturizados con wgpu. La intención es solapar CPU y GPU y permitir vídeo sin ejecutar redisplay por cada frame.
+Eli y Gerd advierten que producir glifos en redisplay_window es la parte costosa de GNU Emacs, no necesariamente update_frame. Gerd pregunta por comparativas con try_window_id y por paralelizar layout. Thanos prepara benchmarks aislados y experimenta con layout paralelo entre ventanas. Eli coincide en esa posibilidad, excluyendo inicialmente TTY, pero advierte que normalmente solo una o dos ventanas cambian y la más lenta limita la latencia.
+Thanos aspira a un coste logarítmico respecto al tamaño del buffer más el trabajo del texto cambiado o visible. Detecta que editar un carácter en una línea de 2 MiB provoca convertir 4 MiB de texto durante redisplay; prefiere eliminar trabajo antes que paralelizarlo. Eli pregunta qué significa convertir, por qué medir el buffer completo y cómo alcanzar esa complejidad si se examinan caracteres individualmente; también pregunta por la estructura de almacenamiento frente al gap buffer. Sin respuesta ni benchmarks en este periodo.
+Esquema conceptual: Lisp y hooks → snapshot → layout y filas de glifos → renderer/atlas/wgpu. La paralelización de layout entre ventanas es experimental, no una mejora medida.
+
+* Propiedades de texto: INHERIT
+Stefan Monnier señala que replace-region-contents e insert-and-inherit documentan la herencia desde texto adyacente. Eli sostiene que reemplazar no equivale a insertar y considera corregible la documentación. Stefan propone considerar las propiedades del texto reemplazado, posiblemente su intersección, y tratar una región vacía como inserción usando la semántica de get-pos-property. Eli muestra una prueba que conserva propiedades de manera parcial:
+#+begin_src emacs-lisp
+(with-temp-buffer
+  (insert (propertize "aaaa" 'face 'bold) "bbb")
+  (replace-region-contents 4 7 "foo" 0 nil t)
+  (should (eq (get-text-property 4 'face) 'bold))
+  (should-not (eq (get-text-property 5 'face) 'bold)))
+#+end_src
+Eli remite a graft_intervals_into_buffer, que combina propiedades cuando se inserta dentro de un intervalo, y cuestiona la inconsistencia de tratar de manera diferente una región vacía. Debate abierto.
+
+* Syntax tables: caracteres frente a contexto
+Augustin Chéneau observa que skip-syntax-forward se detiene en una comilla escapada dentro de una cadena tanto en C como en Elisp. Eli explica que examina clases sintácticas literalmente y recomienda forward-sexp. Stefan distingue clase de carácter y estado del parser: una comilla puede abrir o cerrar una cadena, o no tener efecto dentro de un comentario, después de un escape o dentro de una cadena delimitada por otro carácter. No se identifica un bug. Como orientación adicional, syntax-ppss permite consultar el contexto sintáctico.
+
+* Denote-data y cl-loop
+Philip Kaludercic defiende cl-loop como mecanismo declarativo y eficiente de iteración. Le gustaría que cl-loop o una alternativa como loopy fuese una construcción central, quizá más integrada con pcase y otros pequeños lenguajes de Elisp que con las convenciones de Common Lisp. Es una opinión de diseño, no una propuesta aprobada.
+
+* NonGNU ELPA: paymos.el
+Philip recomienda rechazar la solicitud sin revisar el código por dudas sobre la reputación del servicio, repositorios recientes con escaso historial y posible promoción SEO. Expresa sospechas de generación sin intervención humana, no demostradas. También recuerda la preferencia por .elpaignore para excluir archivos. No consta una decisión colectiva definitiva.
+
+* Faces de diff
+Pedro A. Aranda apoya la petición de revertir el cambio de brillo 5cef21d6ae1. No consta reversión en este periodo.
+
+* Balance
+| Área | Estado |
+| IGC -O0 | Workaround -Og; diagnóstico abierto |
+| MPS | 40 pruebas superadas tras corregir compilación |
+| diff-hl | Workaround asíncrono sin hilo Lisp |
+| Romacs | Layout paralelo experimental, benchmarks pendientes |
+| INHERIT | Debate abierto |
+| Syntax tables | Comportamiento explicado |
+| Paymos | Rechazo recomendado, no definitivo |
+No se confirma el merge de IGC. No he ejecutado los parches ni benchmarks; los esquemas son explicaciones conceptuales.
