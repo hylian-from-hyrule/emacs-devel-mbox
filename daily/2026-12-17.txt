@@ -1,0 +1,2229 @@
+emacs-devel messages from 2026-12-16T18:15:00+01:00 to 2026-12-17T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-16T18:32:47+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2ld5pm8qo.fsf@gmail.com>
+In-Reply-To: <87wlp95gyl.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <m2sdzyeu4e.fsf_-_@gmail.com> <87fqvybv6p.fsf@gmail.com>
+ <m2ld5qemjm.fsf@gmail.com> <m2h5geelxr.fsf@gmail.com>
+ <87zeu6acp8.fsf@gmail.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Wed, Dec 16 2026, Eli Zaretskii wrote:
+>
+>>> > Unless the compiler has a builtin which replaces it under some
+>>> > conditions that depend on the optimization level.
+>>> 
+>>> Hm, here is setjmp
+>>
+>> That's the function.  But a compiler could insert the code
+>> implementing it inline, without calling the function.  You should
+>> disassemble the code where setjmp is called and see if it really calls
+>> the library function.
+>
+> I think mps_ap_fill is the function where it matters most.  When I
+> cross-compile the MPS tests with these commands:
+>
+> rm lia6ll/hot/mps.o
+> make -f lia6ll.gmk CC='clang --target=aarch64-linux-gnu'  \
+>      CFLAGSOPT='-O0 -g3' \
+>      --trace VARIETY=hot lia6ll/hot/mps.o
+> aarch64-linux-gnu-objdump \
+>   --disassemble=mps_ap_fill lia6ll/hot/mps.o >/tmp/O0.asm
+>
+> rm lia6ll/hot/mps.o
+> make -f lia6ll.gmk CC='clang --target=aarch64-linux-gnu'  \
+>      CFLAGSOPT='-O2 -g3' \
+>      --trace VARIETY=hot lia6ll/hot/mps.o
+> aarch64-linux-gnu-objdump \
+>   --disassemble=mps_ap_fill lia6ll/hot/mps.o >/tmp/O2.asm
+>
+> The result are these two files:
+>
+>
+>
+>
+> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+> saved in the function prolog.  
+
+I can confirm that on macOS. This is from mps_ap_fill, for example:
+
+    0x1006d0290 <+276>:  bl     0x1006c7c70               ; ArenaEnter at global.c:552
+    0x1006d0294 <+280>:  b      0x1006d0298               ; <+284> at mpsi.c:1099:3
+    0x1006d0298 <+284>:  add    x0, sp, #0x14
+    0x1006d029c <+288>:  bl     0x1007c4864               ; symbol stub for: _setjmp
+    0x1006d02a0 <+292>:  b      0x1006d02a4               ; <+296> at mpsi.c
+    0x1006d02a4 <+296>:  ldr    x8, [sp, #0x8]
+    0x1006d02a8 <+300>:  ldr    x8, [x8, #0x8]
+
+================================================================================
+Date: 2026-12-16T18:53:40+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: Future history discoverability
+Message-ID: <m3ld5pf6xn.fsf@pison.robolove.meer.net>
+In-Reply-To: 
+References: <f104f17c32829a7be42bed2e5f8453bf.matthewktromp@gmail.com>
+ <m1h5w8ottq.fsf@fastmail.fm> <s2dseey7nov.fsf@gmx.net>
+ <m1ikftzqn7.fsf@fastmail.fm> <s48ikd1mjp3.fsf@gmx.net>
+ <s48ecnpmi86.fsf@gmx.net> <m1tswlqgmc.fsf@fastmail.fm>
+ <s48cxrs5llm.fsf@gmx.net> <m1wlpzac6n.fsf@fastmail.fm>
+ <s484icdzqqf.fsf@gmx.net>
+
+* James Thomas <s484icdzqqf.fsf@gmx.net> :
+Wrote on Wed, 16 Dec 2026 11:55:44 +0530:
+> Filipp Gunbin <> writes:
+>> But searching by name is not the best thing when you have such generic
+>> buffer names.
+> I used that only as an (easily reproducible) example.  The usual use is
+> for something like: "Oh, that last-buried '.el' file".
+>> In the particular case of info files, a better thing would be using a
+>> numeric prefix arg to C-h i to assign a number to a new buffer, and
+>> then
+>> access it with the same key sequence.
+>> A numeric prefix argument of N selects an Info buffer named "*info*<N>".
+>
+> Yes, but I never manage to keep that in memory: the number (or even the
+> name) of the last *info* I buried: often it's just wanting "that
+> function doc" which I'd thought I wouldn't be needing again now.
+
+I have that problem with burying *info* and *Man* buffers. The most
+recently buried buffer should show up earlier in completions sorted by
+history (I guess ibuffer sort by "recency" would show it)
+
+I don't know if I posted this, but I was thinking of how there should be
+way to generalise this for functions that create buffers named on a
+pattern
+
+(defun rename-info-buffer ()
+  (interactive)
+  (when (string-equal (buffer-name) "*info*")
+    (rename-buffer (format "*info*<%s>"
+			   (file-name-sans-extension
+			    (file-name-nondirectory Info-current-file)))))
+  (when (string-equal (buffer-name) "*eww*")
+    (rename-buffer (format "*eww*<%s>" (plist-get eww-data :title)))))
+
+================================================================================
+Date: 2026-12-16T19:21:16+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2h5gdm6hv.fsf@gmail.com>
+In-Reply-To: <m2fqvx9qp3.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m25wwvf8u3.fsf@gmail.com>
+ <m2sdzyeu4e.fsf_-_@gmail.com> <87fqvybv6p.fsf@gmail.com>
+ <m2ld5qemjm.fsf@gmail.com> <m2h5geelxr.fsf@gmail.com>
+ <87zeu6acp8.fsf@gmail.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <m2v74ta8c8.fsf@gmail.com> <87ecbh6y0u.fsf@gmail.com>
+ <m2fqvx9qp3.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>
+>>>>> (lldb) frame select 9
+>>>>> frame #9: 0x000000010631cc7c
+>>>>>
+> comp-7672a6ed-7ab99d12.eln`F636f6d702d2d6c696d706c6966792d746f702d6c6576656c_comp__limplify_top_level_0
+>>>>> + 1532
+>>>>>
+> comp-7672a6ed-7ab99d12.eln`F636f6d702d2d6c696d706c6966792d746f702d6c6576656c_comp__limplify_top_level_0:
+>>>>> ->  0x10631cc7c <+1532>: ldr    x1, [x19, #0x20]
+>>>>>     0x10631cc80 <+1536>: mov    x21, x0
+>>>>>     0x10631cc84 <+1540>: mov    x0, #0xe                  ; =14 
+>>>>>     0x10631cc88 <+1544>: blr    x1
+>>>>> (lldb) register read
+>>>>
+>>>> Can you disassemble a bit before 0x10631cc7c?  There should be a similar
+>>>> sequence that moves x24 (callee-saved func) to x0 (first argument
+>>>> register).
+>>>
+>>> (lldb) disas
+>>> comp-7672a6ed-7ab99d12.eln`F636f6d702d2d6c696d706c6966792d746f702d6c6576656c_comp__limplify_top_level_0:
+>>>     0x10631c680 <+0>:    adrp   x1, 136
+>>>     0x10631c684 <+4>:    add    x1, x1, #0x9b8            ; freloc_link_table
+>>>     0x10631c688 <+8>:    sub    sp, sp, #0x250
+>>>     0x10631c68c <+12>:   stp    x29, x30, [sp]
+>>>     0x10631c690 <+16>:   mov    x29, sp
+>>>     0x10631c694 <+20>:   stp    x19, x20, [sp, #0x10]
+>>>     0x10631c698 <+24>:   stp    x21, x22, [sp, #0x20]
+>>>     0x10631c69c <+28>:   adrp   x22, 133
+>>>     0x10631c6a0 <+32>:   add    x20, x22, #0x30           ; d_reloc
+>>>     0x10631c6a4 <+36>:   stp    x23, x24, [sp, #0x30]
+>>>     0x10631c6a8 <+40>:   stp    x25, x26, [sp, #0x40]
+>>>     0x10631c6ac <+44>:   ldr    x19, [x1]
+>>>     0x10631c6b0 <+48>:   str    x0, [x29, #0x68]
+>>>     0x10631c6b4 <+52>:   ldr    x0, [x20, #0x9a0]
+>>>     0x10631c6b8 <+56>:   ldr    x1, [x20, #0x17f0]
+>>>     0x10631c6bc <+60>:   ldr    x2, [x19, #0x60]
+>>>     0x10631c6c0 <+64>:   str    x27, [sp, #0x50]
+>>>     0x10631c6c4 <+68>:   blr    x2
+>>>     0x10631c6c8 <+72>:   ldr    x0, [x29, #0x68]
+>>>     0x10631c6cc <+76>:   cbz    x0, 0x10631ccb0           ; <+1584>
+>>>     0x10631c6d0 <+80>:   ldr    x26, [x20, #0x1868]
+>>>     0x10631c6d4 <+84>:   ldr    x27, [x20, #0x1870]
+>>>     0x10631c6d8 <+88>:   add    x20, x22, #0x30
+>>>     0x10631c6dc <+92>:   mov    x23, #0x6                 ; =6 
+>>>     0x10631c6e0 <+96>:   ldr    x0, [x20, #0x4e8]
+>>>     0x10631c6e4 <+100>:  add    x1, x29, #0xf0
+>>>     0x10631c6e8 <+104>:  str    x23, [x29, #0x100]
+>>>     0x10631c6ec <+108>:  ldr    x2, [x19, #0x2388]
+>>>     0x10631c6f0 <+112>:  stp    x0, x23, [x29, #0xf0]
+>>>     0x10631c6f4 <+116>:  mov    x0, #0x3                  ; =3 
+>>>     0x10631c6f8 <+120>:  blr    x2
+>>>     0x10631c6fc <+124>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c700 <+128>:  mov    x24, x0
+>>>     0x10631c704 <+132>:  ldr    x0, [x20, #0x60]
+>>>     0x10631c708 <+136>:  blr    x1
+>>>     0x10631c70c <+140>:  ldr    x1, [x19, #0x2c88]
+>>>     0x10631c710 <+144>:  blr    x1
+>>>     0x10631c714 <+148>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c718 <+152>:  mov    x21, x0
+>>>     0x10631c71c <+156>:  ldr    x0, [x20, #0x68]
+>>>     0x10631c720 <+160>:  blr    x1
+>>>     0x10631c724 <+164>:  ldr    x2, [x19, #0x2710]
+>>>     0x10631c728 <+168>:  mov    x1, x0
+>>>     0x10631c72c <+172>:  mov    x0, x21
+>>>     0x10631c730 <+176>:  blr    x2
+>>>     0x10631c734 <+180>:  mov    x21, x0
+>>>     0x10631c738 <+184>:  ldr    x0, [x20, #0x60]
+>>>     0x10631c73c <+188>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c740 <+192>:  cbz    x21, 0x10631ccbc          ; <+1596>
+>>>     0x10631c744 <+196>:  blr    x1
+>>>     0x10631c748 <+200>:  ldr    x2, [x19, #0x2a68]
+>>>     0x10631c74c <+204>:  mov    x1, #0x2a                 ; =42 
+>>>     0x10631c750 <+208>:  blr    x2
+>>>     0x10631c754 <+212>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c758 <+216>:  mov    x25, x0
+>>>     0x10631c75c <+220>:  ldr    x0, [x20, #0x60]
+>>>     0x10631c760 <+224>:  blr    x1
+>>>     0x10631c764 <+228>:  ldr    x1, [x19, #0x2c88]
+>>>     0x10631c768 <+232>:  blr    x1
+>>>     0x10631c76c <+236>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c770 <+240>:  mov    x21, x0
+>>>     0x10631c774 <+244>:  ldr    x0, [x20, #0x68]
+>>>     0x10631c778 <+248>:  blr    x1
+>>>     0x10631c77c <+252>:  ldr    x2, [x19, #0x2710]
+>>>     0x10631c780 <+256>:  mov    x1, x0
+>>>     0x10631c784 <+260>:  mov    x0, x21
+>>>     0x10631c788 <+264>:  blr    x2
+>>>     0x10631c78c <+268>:  mov    x21, x0
+>>>     0x10631c790 <+272>:  ldr    x0, [x20, #0x60]
+>>>     0x10631c794 <+276>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c798 <+280>:  cbz    x21, 0x10631ccbc          ; <+1596>
+>>>     0x10631c79c <+284>:  blr    x1
+>>>     0x10631c7a0 <+288>:  ldr    x2, [x19, #0x2a68]
+>>>     0x10631c7a4 <+292>:  mov    x1, #0x2e                 ; =46 
+>>>     0x10631c7a8 <+296>:  blr    x2
+>>>     0x10631c7ac <+300>:  ldr    x1, [x20, #0xc38]
+>>>     0x10631c7b0 <+304>:  str    x27, [x29, #0x188]
+>>>     0x10631c7b4 <+308>:  ldr    x2, [x19, #0x1e38]
+>>>     0x10631c7b8 <+312>:  str    x26, [x29, #0x198]
+>>>     0x10631c7bc <+316>:  str    x24, [x29, #0x1a8]
+>>>     0x10631c7c0 <+320>:  str    x1, [x29, #0x178]
+>>>     0x10631c7c4 <+324>:  ldr    x1, [x20, #0x598]
+>>>     0x10631c7c8 <+328>:  str    x25, [x29, #0x1c8]
+>>>     0x10631c7cc <+332>:  str    x0, [x29, #0x1d8]
+>>>     0x10631c7d0 <+336>:  mov    x0, #0xd                  ; =13 
+>>>     0x10631c7d4 <+340>:  str    x1, [x29, #0x180]
+>>>     0x10631c7d8 <+344>:  ldr    x1, [x20, #0x720]
+>>>     0x10631c7dc <+348>:  str    x1, [x29, #0x190]
+>>>     0x10631c7e0 <+352>:  ldr    x1, [x20, #0x7f8]
+>>>     0x10631c7e4 <+356>:  str    x1, [x29, #0x1a0]
+>>>     0x10631c7e8 <+360>:  ldr    x1, [x20, #0x758]
+>>>     0x10631c7ec <+364>:  str    x1, [x29, #0x1b0]
+>>>     0x10631c7f0 <+368>:  mov    x1, #0xa                  ; =10 
+>>>     0x10631c7f4 <+372>:  str    x1, [x29, #0x1b8]
+>>>     0x10631c7f8 <+376>:  ldr    x1, [x20, #0x370]
+>>>     0x10631c7fc <+380>:  str    x1, [x29, #0x1c0]
+>>>     0x10631c800 <+384>:  ldr    x1, [x20, #0x378]
+>>>     0x10631c804 <+388>:  str    x1, [x29, #0x1d0]
+>>>     0x10631c808 <+392>:  add    x1, x29, #0x178
+>>>     0x10631c80c <+396>:  blr    x2
+>>>     0x10631c810 <+400>:  mov    x1, x0
+>>>     0x10631c814 <+404>:  mov    x24, x0
+>>>     0x10631c818 <+408>:  ldr    x0, [x20, #0xc0]
+>>>     0x10631c81c <+412>:  ldr    x2, [x19, #0x60]
+>>>     0x10631c820 <+416>:  blr    x2
+>>>     0x10631c824 <+420>:  ldr    x2, [x19, #0x28d0]
+>>>     0x10631c828 <+424>:  add    x1, x29, #0x68
+>>>     0x10631c82c <+428>:  mov    x0, #0x0                  ; =0 
+>>>     0x10631c830 <+432>:  blr    x2
+>>>     0x10631c834 <+436>:  ldr    x1, [x20, #0x588]
+>>>     0x10631c838 <+440>:  movi.4s v31, #0x0
+>>>     0x10631c83c <+444>:  add    x4, x29, #0x210
+>>>     0x10631c840 <+448>:  mov    x2, #0x2                  ; =2 
+>>>     0x10631c844 <+452>:  ldr    x3, [x19, #0x2388]
+>>>     0x10631c848 <+456>:  stp    q31, q31, [x29, #0x1f0]
+>>>     0x10631c84c <+460>:  str    x1, [x29, #0x1e0]
+>>>     0x10631c850 <+464>:  stp    xzr, x0, [x4]
+>>>     0x10631c854 <+468>:  mov    x0, #-0x2                 ; =-2 
+>>>     0x10631c858 <+472>:  stp    xzr, xzr, [x4, #0x10]
+>>>     0x10631c85c <+476>:  ldr    x1, [x20, #0x1810]
+>>>     0x10631c860 <+480>:  str    x2, [x29, #0x230]
+>>>     0x10631c864 <+484>:  str    x0, [x29, #0x238]
+>>>     0x10631c868 <+488>:  mov    x0, #0xe                  ; =14 
+>>>     0x10631c86c <+492>:  str    xzr, [x29, #0x240]
+>>>     0x10631c870 <+496>:  str    xzr, [x29, #0x248]
+>>>     0x10631c874 <+500>:  str    x1, [x29, #0x1e8]
+>>>     0x10631c878 <+504>:  add    x1, x29, #0x1e0
+>>>     0x10631c87c <+508>:  blr    x3
+>>>     0x10631c880 <+512>:  mov    x21, x0
+>>>     0x10631c884 <+516>:  ldr    x0, [x20, #0x1818]
+>>>     0x10631c888 <+520>:  mov    x2, #0x2                  ; =2 
+>>>     0x10631c88c <+524>:  add    x1, x29, #0x108
+>>>     0x10631c890 <+528>:  str    x2, [x29, #0x118]
+>>>     0x10631c894 <+532>:  stp    x0, x23, [x29, #0x108]
+>>>     0x10631c898 <+536>:  mov    x0, #0x3                  ; =3 
+>>>     0x10631c89c <+540>:  ldr    x2, [x19, #0x1e38]
+>>>     0x10631c8a0 <+544>:  blr    x2
+>>>     0x10631c8a4 <+548>:  ldr    x1, [x20, #0x1808]
+>>>     0x10631c8a8 <+552>:  str    x0, [x29, #0x170]
+>>>     0x10631c8ac <+556>:  mov    x0, #0x5                  ; =5 
+>>>     0x10631c8b0 <+560>:  ldr    x2, [x19, #0x1e38]
+>>>     0x10631c8b4 <+564>:  str    x1, [x29, #0x150]
+>>>     0x10631c8b8 <+568>:  ldr    x1, [x20, #0xd00]
+>>>     0x10631c8bc <+572>:  stp    x1, x21, [x29, #0x158]
+>>>     0x10631c8c0 <+576>:  ldr    x1, [x20, #0xcf8]
+>>>     0x10631c8c4 <+580>:  str    x1, [x29, #0x168]
+>>>     0x10631c8c8 <+584>:  add    x1, x29, #0x150
+>>>     0x10631c8cc <+588>:  blr    x2
+>>>     0x10631c8d0 <+592>:  ldr    x2, [x19, #0x60]
+>>>     0x10631c8d4 <+596>:  mov    x1, x0
+>>>     0x10631c8d8 <+600>:  ldr    x0, [x20, #0xd58]
+>>>     0x10631c8dc <+604>:  blr    x2
+>>>     0x10631c8e0 <+608>:  ldr    x0, [x20, #0xd58]
+>>>     0x10631c8e4 <+612>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c8e8 <+616>:  blr    x1
+>>>     0x10631c8ec <+620>:  ldr    x1, [x19, #0x2c88]
+>>>     0x10631c8f0 <+624>:  blr    x1
+>>>     0x10631c8f4 <+628>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c8f8 <+632>:  mov    x21, x0
+>>>     0x10631c8fc <+636>:  ldr    x0, [x20, #0xce0]
+>>>     0x10631c900 <+640>:  blr    x1
+>>>     0x10631c904 <+644>:  ldr    x2, [x19, #0x2710]
+>>>     0x10631c908 <+648>:  mov    x1, x0
+>>>     0x10631c90c <+652>:  mov    x0, x21
+>>>     0x10631c910 <+656>:  blr    x2
+>>>     0x10631c914 <+660>:  mov    x21, x0
+>>>     0x10631c918 <+664>:  ldr    x0, [x20, #0xd58]
+>>>     0x10631c91c <+668>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c920 <+672>:  cbz    x21, 0x10631cd30          ; <+1712>
+>>>     0x10631c924 <+676>:  blr    x1
+>>>     0x10631c928 <+680>:  ldr    x2, [x19, #0x2a68]
+>>>     0x10631c92c <+684>:  mov    x1, #0xe                  ; =14 
+>>>     0x10631c930 <+688>:  blr    x2
+>>>     0x10631c934 <+692>:  ldr    x1, [x20, #0x1750]
+>>>     0x10631c938 <+696>:  str    x0, [x29, #0x130]
+>>>     0x10631c93c <+700>:  mov    x0, #0x3                  ; =3 
+>>>     0x10631c940 <+704>:  ldr    x2, [x19, #0x1e38]
+>>>     0x10631c944 <+708>:  str    x1, [x29, #0x120]
+>>>     0x10631c948 <+712>:  ldr    x1, [x20, #0x1820]
+>>>     0x10631c94c <+716>:  str    x1, [x29, #0x128]
+>>>     0x10631c950 <+720>:  add    x1, x29, #0x120
+>>>     0x10631c954 <+724>:  blr    x2
+>>>     0x10631c958 <+728>:  mov    x1, #0x1828               ; =6184 
+>>>     0x10631c95c <+732>:  mov    x0, #0x1860               ; =6240 
+>>>     0x10631c960 <+736>:  ldr    x2, [x19, #0x23a0]
+>>>     0x10631c964 <+740>:  add    x0, x20, x0
+>>>     0x10631c968 <+744>:  add    x20, x20, x1
+>>>     0x10631c96c <+748>:  ldr    x1, [x29, #0x68]
+>>>     0x10631c970 <+752>:  cmp    x1, #0x0
+>>>     0x10631c974 <+756>:  mov    x1, #0x0                  ; =0 
+>>>     0x10631c978 <+760>:  csel   x20, x0, x20, ne
+>>>     0x10631c97c <+764>:  ldr    x0, [x20]
+>>>     0x10631c980 <+768>:  add    x20, x22, #0x30
+>>>     0x10631c984 <+772>:  blr    x2
+>>>     0x10631c988 <+776>:  ldr    x2, [x19, #0x23a0]
+>>>     0x10631c98c <+780>:  mov    x1, x0
+>>>     0x10631c990 <+784>:  ldr    x0, [x20, #0xe38]
+>>>     0x10631c994 <+788>:  blr    x2
+>>>     0x10631c998 <+792>:  ldr    x1, [x20, #0xe20]
+>>>     0x10631c99c <+796>:  ldr    x2, [x19, #0x1e38]
+>>>     0x10631c9a0 <+800>:  stp    x1, x0, [x29, #0x80]
+>>>     0x10631c9a4 <+804>:  add    x1, x29, #0x80
+>>>     0x10631c9a8 <+808>:  mov    x0, #0x2                  ; =2 
+>>>     0x10631c9ac <+812>:  blr    x2
+>>>     0x10631c9b0 <+816>:  ldr    x0, [x20, #0xd58]
+>>>     0x10631c9b4 <+820>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c9b8 <+824>:  blr    x1
+>>>     0x10631c9bc <+828>:  ldr    x1, [x19, #0x2c88]
+>>>     0x10631c9c0 <+832>:  blr    x1
+>>>     0x10631c9c4 <+836>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c9c8 <+840>:  mov    x21, x0
+>>>     0x10631c9cc <+844>:  ldr    x0, [x20, #0xce0]
+>>>     0x10631c9d0 <+848>:  blr    x1
+>>>     0x10631c9d4 <+852>:  ldr    x2, [x19, #0x2710]
+>>>     0x10631c9d8 <+856>:  mov    x1, x0
+>>>     0x10631c9dc <+860>:  mov    x0, x21
+>>>     0x10631c9e0 <+864>:  blr    x2
+>>>     0x10631c9e4 <+868>:  mov    x21, x0
+>>>     0x10631c9e8 <+872>:  ldr    x0, [x20, #0xd58]
+>>>     0x10631c9ec <+876>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631c9f0 <+880>:  cbz    x21, 0x10631cd30          ; <+1712>
+>>>     0x10631c9f4 <+884>:  blr    x1
+>>>     0x10631c9f8 <+888>:  ldr    x2, [x19, #0x2a68]
+>>>     0x10631c9fc <+892>:  mov    x1, x23
+>>>     0x10631ca00 <+896>:  blr    x2
+>>>     0x10631ca04 <+900>:  ldr    x1, [x19, #0x2c88]
+>>>     0x10631ca08 <+904>:  mov    x23, x0
+>>>     0x10631ca0c <+908>:  blr    x1
+>>>     0x10631ca10 <+912>:  ldr    x1, [x19, #0x2ac0]
+>>>     0x10631ca14 <+916>:  mov    x21, x0
+>>>     0x10631ca18 <+920>:  ldr    x0, [x20, #0xe0]
+>>>     0x10631ca1c <+924>:  blr    x1
+>>>     0x10631ca20 <+928>:  ldr    x2, [x19, #0x2710]
+>>>     0x10631ca24 <+932>:  mov    x1, x0
+>>>     0x10631ca28 <+936>:  mov    x0, x21
+>>>     0x10631ca2c <+940>:  blr    x2
+>>>     0x10631ca30 <+944>:  mov    x21, x0
+>>>     0x10631ca34 <+948>:  cbz    x0, 0x10631cd10           ; <+1680>
+>>>     0x10631ca38 <+952>:  ldr    x2, [x19, #0x2a68]
+>>>     0x10631ca3c <+956>:  mov    x1, #0xe                  ; =14 
+>>>     0x10631ca40 <+960>:  mov    x20, #0x2                 ; =2 
+>>>     0x10631ca44 <+964>:  mov    x0, x23
+>>>     0x10631ca48 <+968>:  blr    x2
+>>>     0x10631ca4c <+972>:  ldr    x2, [x19, #0x2a40]
+>>>     0x10631ca50 <+976>:  add    x1, x29, #0x90
+>>>     0x10631ca54 <+980>:  stp    x20, x0, [x29, #0x90]
+>>>     0x10631ca58 <+984>:  mov    x0, x20
+>>>     0x10631ca5c <+988>:  blr    x2
+>>>     0x10631ca60 <+992>:  cbz    x0, 0x10631ccf0           ; <+1648>
+>>>     0x10631ca64 <+996>:  ldr    x2, [x19, #0x2a68]
+>>>     0x10631ca68 <+1000>: mov    x1, #0xa                  ; =10 
+>>>     0x10631ca6c <+1004>: mov    x0, x23
+>>>     0x10631ca70 <+1008>: blr    x2
+>>>     0x10631ca74 <+1012>: ldr    x2, [x19, #0x2a28]
+>>>     0x10631ca78 <+1016>: add    x1, x29, #0xe0
+>>>     0x10631ca7c <+1020>: stp    x20, x0, [x29, #0xe0]
+>>>     0x10631ca80 <+1024>: mov    x0, x20
+>>>     0x10631ca84 <+1028>: blr    x2
+>>>     0x10631ca88 <+1032>: cbz    x0, 0x10631ccf0           ; <+1648>
+>>>     0x10631ca8c <+1036>: ldr    x1, [x19, #0x2c88]
+>>>     0x10631ca90 <+1040>: mov    x0, x23
+>>>     0x10631ca94 <+1044>: add    x22, x22, #0x30
+>>>     0x10631ca98 <+1048>: blr    x1
+>>>     0x10631ca9c <+1052>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631caa0 <+1056>: mov    x20, x0
+>>>     0x10631caa4 <+1060>: ldr    x0, [x22, #0xe0]
+>>>     0x10631caa8 <+1064>: blr    x1
+>>>     0x10631caac <+1068>: ldr    x2, [x19, #0x2710]
+>>>     0x10631cab0 <+1072>: mov    x1, x0
+>>>     0x10631cab4 <+1076>: mov    x0, x20
+>>>     0x10631cab8 <+1080>: blr    x2
+>>>     0x10631cabc <+1084>: mov    x21, x0
+>>>     0x10631cac0 <+1088>: cbz    x0, 0x10631cd84           ; <+1796>
+>>>     0x10631cac4 <+1092>: ldr    x2, [x19, #0x2a68]
+>>>     0x10631cac8 <+1096>: mov    x1, #0x6                  ; =6 
+>>>     0x10631cacc <+1100>: mov    x0, x23
+>>>     0x10631cad0 <+1104>: blr    x2
+>>>     0x10631cad4 <+1108>: ldr    x3, [x19, #0x2880]
+>>>     0x10631cad8 <+1112>: mov    x1, x0
+>>>     0x10631cadc <+1116>: mov    x0, #0x2                  ; =2 
+>>>     0x10631cae0 <+1120>: mov    x2, #0x0                  ; =0 
+>>>     0x10631cae4 <+1124>: blr    x3
+>>>     0x10631cae8 <+1128>: ldr    x1, [x22, #0x1838]
+>>>     0x10631caec <+1132>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631caf0 <+1136>: blr    x2
+>>>     0x10631caf4 <+1140>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631caf8 <+1144>: mov    x1, x0
+>>>     0x10631cafc <+1148>: ldr    x0, [x22, #0x1830]
+>>>     0x10631cb00 <+1152>: blr    x2
+>>>     0x10631cb04 <+1156>: ldr    x1, [x22, #0xe20]
+>>>     0x10631cb08 <+1160>: ldr    x2, [x19, #0x1e38]
+>>>     0x10631cb0c <+1164>: stp    x1, x0, [x29, #0xa0]
+>>>     0x10631cb10 <+1168>: add    x1, x29, #0xa0
+>>>     0x10631cb14 <+1172>: mov    x0, #0x2                  ; =2 
+>>>     0x10631cb18 <+1176>: blr    x2
+>>>     0x10631cb1c <+1180>: ldr    x0, [x22, #0x60]
+>>>     0x10631cb20 <+1184>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631cb24 <+1188>: blr    x1
+>>>     0x10631cb28 <+1192>: ldr    x1, [x19, #0x2c88]
+>>>     0x10631cb2c <+1196>: blr    x1
+>>>     0x10631cb30 <+1200>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631cb34 <+1204>: mov    x20, x0
+>>>     0x10631cb38 <+1208>: ldr    x0, [x22, #0x68]
+>>>     0x10631cb3c <+1212>: blr    x1
+>>>     0x10631cb40 <+1216>: ldr    x2, [x19, #0x2710]
+>>>     0x10631cb44 <+1220>: mov    x1, x0
+>>>     0x10631cb48 <+1224>: mov    x0, x20
+>>>     0x10631cb4c <+1228>: blr    x2
+>>>     0x10631cb50 <+1232>: mov    x21, x0
+>>>     0x10631cb54 <+1236>: ldr    x0, [x22, #0x60]
+>>>     0x10631cb58 <+1240>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631cb5c <+1244>: cbz    x21, 0x10631cd50          ; <+1744>
+>>>     0x10631cb60 <+1248>: blr    x1
+>>>     0x10631cb64 <+1252>: ldr    x2, [x19, #0x2a68]
+>>>     0x10631cb68 <+1256>: mov    x1, #0x4a                 ; =74 
+>>>     0x10631cb6c <+1260>: blr    x2
+>>>     0x10631cb70 <+1264>: ldr    x2, [x19, #0x2868]
+>>>     0x10631cb74 <+1268>: mov    x1, x0
+>>>     0x10631cb78 <+1272>: ldr    x0, [x22, #0x1840]
+>>>     0x10631cb7c <+1276>: blr    x2
+>>>     0x10631cb80 <+1280>: ldr    x0, [x22, #0x1850]
+>>>     0x10631cb84 <+1284>: add    x1, x29, #0xb0
+>>>     0x10631cb88 <+1288>: ldr    x2, [x19, #0x2370]
+>>>     0x10631cb8c <+1292>: str    x0, [x29, #0xb0]
+>>>     0x10631cb90 <+1296>: ldr    x0, [x29, #0x68]
+>>>     0x10631cb94 <+1300>: str    x0, [x29, #0xb8]
+>>>     0x10631cb98 <+1304>: mov    x0, #0x2                  ; =2 
+>>>     0x10631cb9c <+1308>: blr    x2
+>>>     0x10631cba0 <+1312>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631cba4 <+1316>: mov    x23, x0
+>>>     0x10631cba8 <+1320>: ldr    x0, [x22, #0x60]
+>>>     0x10631cbac <+1324>: blr    x1
+>>>     0x10631cbb0 <+1328>: ldr    x1, [x19, #0x2c88]
+>>>     0x10631cbb4 <+1332>: blr    x1
+>>>     0x10631cbb8 <+1336>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631cbbc <+1340>: mov    x20, x0
+>>>     0x10631cbc0 <+1344>: ldr    x0, [x22, #0x68]
+>>>     0x10631cbc4 <+1348>: blr    x1
+>>>     0x10631cbc8 <+1352>: ldr    x2, [x19, #0x2710]
+>>>     0x10631cbcc <+1356>: mov    x1, x0
+>>>     0x10631cbd0 <+1360>: mov    x0, x20
+>>>     0x10631cbd4 <+1364>: blr    x2
+>>>     0x10631cbd8 <+1368>: mov    x21, x0
+>>>     0x10631cbdc <+1372>: ldr    x0, [x22, #0x60]
+>>>     0x10631cbe0 <+1376>: ldr    x1, [x19, #0x2ac0]
+>>>     0x10631cbe4 <+1380>: cbz    x21, 0x10631cd50          ; <+1744>
+>>>     0x10631cbe8 <+1384>: blr    x1
+>>>     0x10631cbec <+1388>: ldr    x2, [x19, #0x2a68]
+>>>     0x10631cbf0 <+1392>: mov    x1, #0x3e                 ; =62 
+>>>     0x10631cbf4 <+1396>: blr    x2
+>>>     0x10631cbf8 <+1400>: ldr    x2, [x19, #0x2658]
+>>>     0x10631cbfc <+1404>: mov    x1, x0
+>>>     0x10631cc00 <+1408>: mov    x0, x23
+>>>     0x10631cc04 <+1412>: blr    x2
+>>>     0x10631cc08 <+1416>: ldr    x0, [x22, #0xe08]
+>>>     0x10631cc0c <+1420>: add    x1, x29, #0x138
+>>>     0x10631cc10 <+1424>: ldr    x2, [x19, #0x1e38]
+>>>     0x10631cc14 <+1428>: str    x0, [x29, #0x138]
+>>>     0x10631cc18 <+1432>: ldr    x0, [x22, #0x8a0]
+>>>     0x10631cc1c <+1436>: str    x0, [x29, #0x140]
+>>>     0x10631cc20 <+1440>: mov    x0, #0x6                  ; =6 
+>>>     0x10631cc24 <+1444>: str    x0, [x29, #0x148]
+>>>     0x10631cc28 <+1448>: mov    x0, #0x3                  ; =3 
+>>>     0x10631cc2c <+1452>: blr    x2
+>>>     0x10631cc30 <+1456>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cc34 <+1460>: mov    x1, #0x0                  ; =0 
+>>>     0x10631cc38 <+1464>: blr    x2
+>>>     0x10631cc3c <+1468>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cc40 <+1472>: mov    x1, x0
+>>>     0x10631cc44 <+1476>: ldr    x0, [x22, #0x1500]
+>>>     0x10631cc48 <+1480>: blr    x2
+>>>     0x10631cc4c <+1484>: ldr    x1, [x22, #0xe20]
+>>>     0x10631cc50 <+1488>: ldr    x2, [x19, #0x1e38]
+>>>     0x10631cc54 <+1492>: stp    x1, x0, [x29, #0xc0]
+>>>     0x10631cc58 <+1496>: add    x1, x29, #0xc0
+>>>     0x10631cc5c <+1500>: mov    x0, #0x2                  ; =2 
+>>>     0x10631cc60 <+1504>: blr    x2
+>>
+>> I think here starts the part that calls
+>> comp--limplify-finalize-function.  In pseudocode:
+>>
+>>   Lisp_Object args[2] = {'comp--limplify-finalize-function,
+>>                          comp-fun};
+>>   Ffuncall (2, args);
+>>
+>>>     0x10631cc64 <+1508>: ldr    x0, [x22, #0x1858]
+>>>     0x10631cc68 <+1512>: add    x1, x29, #0xd0
+>>>     0x10631cc6c <+1516>: ldr    x2, [x19, #0x1e38]
+>>>     0x10631cc70 <+1520>: stp    x0, x24, [x29, #0xd0]
+>>>     0x10631cc74 <+1524>: mov    x0, #0x2                  ; =2 
+>>>     0x10631cc78 <+1528>: blr    x2
+>>
+>> So x24 is even copied to the stack.  That would explain why lldb found
+>> it in the stack frame for comp--limplify-top-level.
+>>
+>>> ->  0x10631cc7c <+1532>: ldr    x1, [x19, #0x20]
+>>>     0x10631cc80 <+1536>: mov    x21, x0
+>>>     0x10631cc84 <+1540>: mov    x0, #0xe                  ; =14 
+>>>     0x10631cc88 <+1544>: blr    x1
+>>>     0x10631cc8c <+1548>: ldr    x27, [sp, #0x50]
+>>>     0x10631cc90 <+1552>: mov    x0, x21
+>>>     0x10631cc94 <+1556>: ldp    x29, x30, [sp]
+>>>     0x10631cc98 <+1560>: ldp    x19, x20, [sp, #0x10]
+>>>     0x10631cc9c <+1564>: ldp    x21, x22, [sp, #0x20]
+>>>     0x10631cca0 <+1568>: ldp    x23, x24, [sp, #0x30]
+>>>     0x10631cca4 <+1572>: ldp    x25, x26, [sp, #0x40]
+>>>     0x10631cca8 <+1576>: add    sp, sp, #0x250
+>>>     0x10631ccac <+1580>: ret    
+>>>     0x10631ccb0 <+1584>: ldr    x27, [x20, #0x17f8]
+>>>     0x10631ccb4 <+1588>: ldr    x26, [x20, #0x1800]
+>>>     0x10631ccb8 <+1592>: b      0x10631c6d8               ; <+88>
+>>>     0x10631ccbc <+1596>: blr    x1
+>>>     0x10631ccc0 <+1600>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631ccc4 <+1604>: mov    x1, #0x0                  ; =0 
+>>>     0x10631ccc8 <+1608>: blr    x2
+>>>     0x10631cccc <+1612>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631ccd0 <+1616>: mov    x1, x0
+>>>     0x10631ccd4 <+1620>: ldr    x0, [x20, #0x60]
+>>>     0x10631ccd8 <+1624>: blr    x2
+>>>     0x10631ccdc <+1628>: ldr    x2, [x19, #0x1e68]
+>>>     0x10631cce0 <+1632>: mov    x1, x0
+>>>     0x10631cce4 <+1636>: ldr    x0, [x20, #0x88]
+>>>     0x10631cce8 <+1640>: blr    x2
+>>>     0x10631ccec <+1644>: b      0x10631cc8c               ; <+1548>
+>>>     0x10631ccf0 <+1648>: add    x0, x22, #0x30
+>>>     0x10631ccf4 <+1652>: ldr    x2, [x19, #0x1e38]
+>>>     0x10631ccf8 <+1656>: add    x1, x29, #0x70
+>>>     0x10631ccfc <+1660>: ldr    q31, [x0, #0x200]
+>>>     0x10631cd00 <+1664>: mov    x0, #0x2                  ; =2 
+>>>     0x10631cd04 <+1668>: str    q31, [x29, #0x70]
+>>>     0x10631cd08 <+1672>: blr    x2
+>>>     0x10631cd0c <+1676>: b      0x10631ca8c               ; <+1036>
+>>>     0x10631cd10 <+1680>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd14 <+1684>: mov    x1, #0x0                  ; =0 
+>>>     0x10631cd18 <+1688>: mov    x0, x23
+>>>     0x10631cd1c <+1692>: blr    x2
+>>>     0x10631cd20 <+1696>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd24 <+1700>: mov    x1, x0
+>>>     0x10631cd28 <+1704>: ldr    x0, [x20, #0x128]
+>>>     0x10631cd2c <+1708>: b      0x10631ccd8               ; <+1624>
+>>>     0x10631cd30 <+1712>: blr    x1
+>>>     0x10631cd34 <+1716>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd38 <+1720>: mov    x1, #0x0                  ; =0 
+>>>     0x10631cd3c <+1724>: blr    x2
+>>>     0x10631cd40 <+1728>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd44 <+1732>: mov    x1, x0
+>>>     0x10631cd48 <+1736>: ldr    x0, [x20, #0xce8]
+>>>     0x10631cd4c <+1740>: b      0x10631ccd8               ; <+1624>
+>>>     0x10631cd50 <+1744>: blr    x1
+>>>     0x10631cd54 <+1748>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd58 <+1752>: mov    x1, #0x0                  ; =0 
+>>>     0x10631cd5c <+1756>: blr    x2
+>>>     0x10631cd60 <+1760>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd64 <+1764>: mov    x1, x0
+>>>     0x10631cd68 <+1768>: ldr    x0, [x22, #0x60]
+>>>     0x10631cd6c <+1772>: blr    x2
+>>>     0x10631cd70 <+1776>: ldr    x2, [x19, #0x1e68]
+>>>     0x10631cd74 <+1780>: mov    x1, x0
+>>>     0x10631cd78 <+1784>: ldr    x0, [x22, #0x88]
+>>>     0x10631cd7c <+1788>: blr    x2
+>>>     0x10631cd80 <+1792>: b      0x10631cc8c               ; <+1548>
+>>>     0x10631cd84 <+1796>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd88 <+1800>: mov    x1, #0x0                  ; =0 
+>>>     0x10631cd8c <+1804>: mov    x0, x23
+>>>     0x10631cd90 <+1808>: blr    x2
+>>>     0x10631cd94 <+1812>: ldr    x2, [x19, #0x23a0]
+>>>     0x10631cd98 <+1816>: mov    x1, x0
+>>>     0x10631cd9c <+1820>: ldr    x0, [x22, #0x128]
+>>>     0x10631cda0 <+1824>: b      0x10631cd6c               ; <+1772>
+>>>
+>>>
+>>>
+>>>>
+>>>>> General Purpose Registers:
+>>>>>        x19 = 0x000000010334af40  bootstrap-emacs`freloc
+>>>>>        x20 = 0x000000000e743ab8
+>>>>>        x21 = 0x0000000112d86a63
+>>>>>        x22 = 0x00000001063a1030  comp-7672a6ed-7ab99d12.eln`d_reloc
+>>>>>        x23 = 0x0000000117cc74d5
+>>>>>        x24 = 0x0000000117cafa15
+>>>>>        ^^^^^^^^^^^^^^^^^^^^^^^^
+>>>>>        x25 = 0x000000000000000a
+>>>>>        x26 = 0x000000010eb17eac
+>>>>>        x27 = 0x000000000b88aeb8
+>>>>>        x28 = 0x00000001039c4000
+>>>>>         fp = 0x000000016d1b8f00
+>>>>>         sp = 0x000000016d1b8f00
+>>>>>         pc = 0x000000010631cc7c
+>>>>>         comp-7672a6ed-7ab99d12.eln`F636f6d702d2d6c696d706c6966792d746f702d6c6576
+>>>>>
+>>>>> The address on the stack where I found func, is inside the frame for
+>>>>> comp--limplify-top-level, it's sp + 0xd0. I found that post-GC there. It
+>>>>> cannot have been there during GC, otherwise the object wouldn't have
+>>>>> been copied.
+>>>>>
+>>>>> Secondly, I've not found func in the frames between
+>>>>> comp__limplify_top_level and comp__limplify_finalize_function. That
+>>>>> means that no function needed x24, and so it wasn't saved on the stack
+>>>>> when the GC ran, it was only in x24.
+>>>>>
+>>>>> Hypothesis: MPS doesn't scan x24.
+>>>>>
+>>>>> Does that make sense? 
+>>>>
+>>>> It's a possibility but MPS strategy is to copy callee-saved register to
+>>>> the stack with setjmp in StackScan (the STACK_CONTEXT_SAVE macro).  That
+>>>> should include x24.  I also think that setjmp is a library function and
+>>>> hence should do the same for -00 and -O2.
+>>>
+>>> Hm, shit. I'm almost proposing to just write somewhere that if you
+>>> insist on compiling -O0 plus use native-comp, make it use -O0, too.
+>>> Und gut is :-).
+>>
+>> Have we some other hypothesis?  Like: the code in nailboard.c depends on
+>> some undefined behavior that is different for -O0 and somehow causes the
+>> bug?
+>
+> I certainly don't.
+
+Summarizing What I know so far what makes an -O0 build work
+
+1. Don't native-compile at all
+
+2. Native-compile AOT with speed 2, compile mps.c with -O2, the rest with
+  -O0
+
+3. Native-compile aOT with speed 0, copoile mps.c and everything else
+  -with O0
+  
+4. Like 3 but additionally make ScanStack always call setjmp
+
+================================================================================
+Date: 2026-12-16T20:58:10+01:00
+From: Juri Linkov <juri@jurta.org>
+Subject: Re: master 5cef21d6ae1: Adjust brightness of diff faces for dark
+ background
+Message-ID: <878q1pcdct.fsf@mail.linkov.net>
+In-Reply-To: <87jylcz0cl.fsf@athena.silentflame.com>
+References: <179709616028.25811.3594885749005974985@vcs2.savannah.gnu.org>
+ <20261212172240.A16F9C20607@vcs2.savannah.gnu.org>
+ <87se012af7.fsf@melete.silentflame.com>
+ <875www9u08.fsf@mail.linkov.net>
+ <87jylcz0cl.fsf@athena.silentflame.com>
+
+>> Please consider keeping this patch.  It makes a real difference to
+>> my ability to contribute to Emacs development, because the resulting
+>> brightness would make it too painful for me to work with the diffs.
+>
+> I agree with you that the patch is a good idea, and I'm asking you to
+> revert it on purely procedural grounds: if one of the head maintainers
+> thinks something isn't the right approach, we shouldn't go ahead and
+> install it.
+
+If one of the head maintainers strongly opposes committing this patch,
+then why hasn't he asked for it to be reverted directly?  Maybe
+because this change is important to many people?  Can we ask him
+to explicitly request that the patch be reverted?
+
+================================================================================
+Date: 2026-12-16T23:45:28+01:00
+From: Maximilian Cook <maximilian@fclr.net>
+Subject: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <m2o6aketfb.fsf@fclr.net>
+In-Reply-To: 
+References: 
+
+I've been messing around with 'eww-search-prefix' recently, and I'm
+wondering why 'eww-search-prefix' defaults to
+"https://duckduckgo.com/html/?q=" as opposed to
+"https://lite.duckduckgo.com/lite/?q=".
+
+It seems like DuckDuckGo was selected in 2013
+(<https://lists.gnu.org/archive/html/emacs-devel/2013-06/msg00952.html>),
+so DuckDuckGo's lite version may not have existed at the time.  However,
+I believe the latter is more friendly to EWW as its presentation is
+cleaner (although icons would no longer be present in search results).
+If there's any interest in changing the default value, I've included a
+patch.  (I haven't submitted a patch before, so forgive me if I'm making
+a mistake somehow.)
+
+================================================================================
+Date: 2026-12-17T07:59:05+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2cxr0mlza.fsf@gmail.com>
+In-Reply-To: <m2h5gdm6hv.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com>
+ <m2sdzyeu4e.fsf_-_@gmail.com> <87fqvybv6p.fsf@gmail.com>
+ <m2ld5qemjm.fsf@gmail.com> <m2h5geelxr.fsf@gmail.com>
+ <87zeu6acp8.fsf@gmail.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <m2v74ta8c8.fsf@gmail.com> <87ecbh6y0u.fsf@gmail.com>
+ <m2fqvx9qp3.fsf@gmail.com> <m2h5gdm6hv.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+>>> Have we some other hypothesis?  Like: the code in nailboard.c depends on
+>>> some undefined behavior that is different for -O0 and somehow causes the
+>>> bug?
+>>
+>> I certainly don't.
+>
+> Summarizing What I know so far what makes an -O0 build work
+>
+> 1. Don't native-compile at all
+>
+> 2. Native-compile AOT with speed 2, compile mps.c with -O2, the rest with
+>   -O0
+>
+> 3. Native-compile aOT with speed 0, copoile mps.c and everything else
+>   -with O0
+>   
+> 4. Like 3 but additionally make ScanStack always call setjmp
+
+(4) could mean that the reference (x24) temporarily at some time t1
+disappears from the stack and registers, at t2 we have a setjmp
+somewhere, at t3 the reference is on the stack or in a register again,
+so that a setjmp in ScanStack finds it.
+
+Doesn't sound very plausible.
+
+================================================================================
+Date: 2026-12-17T08:45:31+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <87ik0s5p0k.fsf@gmail.com>
+In-Reply-To: <m2cxr0mlza.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87fqvybv6p.fsf@gmail.com>
+ <m2ld5qemjm.fsf@gmail.com> <m2h5geelxr.fsf@gmail.com>
+ <87zeu6acp8.fsf@gmail.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <m2v74ta8c8.fsf@gmail.com> <87ecbh6y0u.fsf@gmail.com>
+ <m2fqvx9qp3.fsf@gmail.com> <m2h5gdm6hv.fsf@gmail.com>
+ <m2cxr0mlza.fsf@gmail.com>
+
+On Thu, Dec 17 2026, Gerd Möllmann wrote:
+
+> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>
+>>>> Have we some other hypothesis?  Like: the code in nailboard.c depends on
+>>>> some undefined behavior that is different for -O0 and somehow causes the
+>>>> bug?
+>>>
+>>> I certainly don't.
+>>
+>> Summarizing What I know so far what makes an -O0 build work
+>>
+>> 1. Don't native-compile at all
+>>
+>> 2. Native-compile AOT with speed 2, compile mps.c with -O2, the rest with
+>>   -O0
+>>
+>> 3. Native-compile aOT with speed 0, copoile mps.c and everything else
+>>   -with O0
+>>   
+>> 4. Like 3 but additionally make ScanStack always call setjmp
+
+Is this some typo, or does 4. use native-compile with speed 2 and the
+rest with -O0 and the modified ScanStack?
+
+>
+> (4) could mean that the reference (x24) temporarily at some time t1
+> disappears from the stack and registers, at t2 we have a setjmp
+> somewhere, at t3 the reference is on the stack or in a register again,
+> so that a setjmp in ScanStack finds it.
+>
+> Doesn't sound very plausible.
+
+That, and where would x24 go other than the stack?  Apparently there is
+a 128 byte redzone[1] but I don't see how that could affect us; leaf
+functions don't call mps_ap_fill and so don't trigger GC flips.  Or why
+a compiler would use the redzone with -O0 and not with -O2.
+
+[1]
+https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms
+
+================================================================================
+Date: 2026-12-17T08:46:51+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <877bh8pcwk.romacs@thanosapollo.org>
+In-Reply-To: <864icdpfzs.fsf@gnu.org>
+References: <877bis35nn.fsf@gmail.com> <86o6anrjbp.fsf@gnu.org>
+ <87tskf3nea.romacs@thanosapollo.org> <86mrq7riq7.fsf@gnu.org>
+ <87qzfj3mfc.romacs@thanosapollo.org> <86ik0vreud.fsf@gnu.org>
+ <87o6an3ijt.romacs@thanosapollo.org> <86wlpaps0g.fsf@gnu.org>
+ <87jyla3954.romacs@thanosapollo.org> <86pkv2pp4a.fsf@gnu.org>
+ <m2v74ud1om.fsf@gmail.com> <87h5ge37hd.romacs@thanosapollo.org>
+ <m2ld5qczs7.fsf@gmail.com> <87ecbi33a1.romacs@thanosapollo.org>
+ <86cxr2pjge.fsf@gnu.org> <87bj6m31fc.romacs@thanosapollo.org>
+ <86bj6mpfox.fsf@gnu.org> <8733ry2xwv.romacs@thanosapollo.org>
+ <867bhapcbx.fsf@gnu.org> <87wlpa1g15.romacs@thanosapollo.org>
+ <864icdpfzs.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> I would appreciate bug reports about those.  And if you have patches
+> not generated by LLM, then those as well.
+
+Thanks, I'll try to put together some individual hand-written bug
+reports during the holidays.
+
+In the meantime, I've published some of my benchmarks, along with
+instructions to reproduce them:
+
+  https://thanosapollo.org/posts/romacs-over-9000/
+
+
+The first one might be of particular interest given our earlier
+discussion about invisible text :)
+
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
+================================================================================
+Date: 2026-12-17T08:56:29+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m28q1omjbm.fsf@gmail.com>
+In-Reply-To: <87ik0s5p0k.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2ld5qemjm.fsf@gmail.com>
+ <m2h5geelxr.fsf@gmail.com> <87zeu6acp8.fsf@gmail.com>
+ <m28q1qejsf.fsf@gmail.com> <m2zeu6d3c9.fsf@gmail.com>
+ <87qzfia2rw.fsf@gmail.com> <m2v74ubdc6.fsf@gmail.com>
+ <877bha9rhz.fsf@gmail.com> <m2h5gdc17c.fsf@gmail.com>
+ <m2cxr1bypb.fsf@gmail.com> <87wlp994p4.fsf@gmail.com>
+ <m28q1pbwnf.fsf@gmail.com> <m2zeu5aamb.fsf@gmail.com>
+ <87fqvx8vcf.fsf@gmail.com> <m2v74ta8c8.fsf@gmail.com>
+ <87ecbh6y0u.fsf@gmail.com> <m2fqvx9qp3.fsf@gmail.com>
+ <m2h5gdm6hv.fsf@gmail.com> <m2cxr0mlza.fsf@gmail.com>
+ <87ik0s5p0k.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>
+>> Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+>>
+>>>>> Have we some other hypothesis?  Like: the code in nailboard.c depends on
+>>>>> some undefined behavior that is different for -O0 and somehow causes the
+>>>>> bug?
+>>>>
+>>>> I certainly don't.
+>>>
+>>> Summarizing What I know so far what makes an -O0 build work
+>>>
+>>> 1. Don't native-compile at all
+>>>
+>>> 2. Native-compile AOT with speed 2, compile mps.c with -O2, the rest with
+>>>   -O0
+>>>
+>>> 3. Native-compile aOT with speed 0, copoile mps.c and everything else
+>>>   -with O0
+>>>   
+>>> 4. Like 3 but additionally make ScanStack always call setjmp
+>
+> Is this some typo, or does 4. use native-compile with speed 2 and the
+> rest with -O0 and the modified ScanStack?
+
+Yes, that's what I meant, sorry.
+
+>
+>>
+>> (4) could mean that the reference (x24) temporarily at some time t1
+>> disappears from the stack and registers, at t2 we have a setjmp
+>> somewhere, at t3 the reference is on the stack or in a register again,
+>> so that a setjmp in ScanStack finds it.
+>>
+>> Doesn't sound very plausible.
+>
+> That, and where would x24 go other than the stack?  Apparently there is
+> a 128 byte redzone[1] but I don't see how that could affect us; leaf
+> functions don't call mps_ap_fill and so don't trigger GC flips.  Or why
+> a compiler would use the redzone with -O0 and not with -O2.
+
+Yes. I'm trying to come up with something, but nothing makes any sense.
+
+Maybe it's comp code generation or something in libgccjit/arm64. GCC 14
+was terrible, IIRC.
+
+================================================================================
+Date: 2026-12-17T09:04:00+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <m24iccmiz3.fsf@gmail.com>
+In-Reply-To: <877bh8pcwk.romacs@thanosapollo.org>
+References: <877bis35nn.fsf@gmail.com> <87tskf3nea.romacs@thanosapollo.org>
+ <86mrq7riq7.fsf@gnu.org> <87qzfj3mfc.romacs@thanosapollo.org>
+ <86ik0vreud.fsf@gnu.org> <87o6an3ijt.romacs@thanosapollo.org>
+ <86wlpaps0g.fsf@gnu.org> <87jyla3954.romacs@thanosapollo.org>
+ <86pkv2pp4a.fsf@gnu.org> <m2v74ud1om.fsf@gmail.com>
+ <87h5ge37hd.romacs@thanosapollo.org> <m2ld5qczs7.fsf@gmail.com>
+ <87ecbi33a1.romacs@thanosapollo.org> <86cxr2pjge.fsf@gnu.org>
+ <87bj6m31fc.romacs@thanosapollo.org> <86bj6mpfox.fsf@gnu.org>
+ <8733ry2xwv.romacs@thanosapollo.org> <867bhapcbx.fsf@gnu.org>
+ <87wlpa1g15.romacs@thanosapollo.org> <864icdpfzs.fsf@gnu.org>
+ <877bh8pcwk.romacs@thanosapollo.org>
+
+Thanos Apollo <public@thanosapollo.org> writes:
+
+> Eli Zaretskii <eliz@gnu.org> writes:
+>
+>> I would appreciate bug reports about those.  And if you have patches
+>> not generated by LLM, then those as well.
+>
+> Thanks, I'll try to put together some individual hand-written bug
+> reports during the holidays.
+>
+> In the meantime, I've published some of my benchmarks, along with
+> instructions to reproduce them:
+>
+>   https://thanosapollo.org/posts/romacs-over-9000/
+>
+>
+> The first one might be of particular interest given our earlier
+> discussion about invisible text :)
+
+Congrats!
+
+(And may I add that Emacs' interval tree (text properties) was already
+more than just strange data structure 30 years ago. :-)
+
+================================================================================
+Date: 2026-12-17T09:15:29+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <87bj6k5nmm.fsf@gmail.com>
+In-Reply-To: <m2ld5pm8qo.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87fqvybv6p.fsf@gmail.com>
+ <m2ld5qemjm.fsf@gmail.com> <m2h5geelxr.fsf@gmail.com>
+ <87zeu6acp8.fsf@gmail.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+ <m2ld5pm8qo.fsf@gmail.com>
+
+On Wed, Dec 16 2026, Gerd Möllmann wrote:
+
+>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>> saved in the function prolog.  
+>
+> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>
+>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+
+This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+That would be a problem, no?
+
+>     0x1006d029c <+288>: bl 0x1007c4864 ; symbol stub for: _setjmp
+>     0x1006d02a0 <+292>:  b      0x1006d02a4               ; <+296> at mpsi.c
+>     0x1006d02a4 <+296>:  ldr    x8, [sp, #0x8]
+>     0x1006d02a8 <+300>:  ldr    x8, [x8, #0x8]
+
+================================================================================
+Date: 2026-12-17T09:25:48+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2zeu4l3eb.fsf@gmail.com>
+In-Reply-To: <87bj6k5nmm.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2ld5qemjm.fsf@gmail.com>
+ <m2h5geelxr.fsf@gmail.com> <87zeu6acp8.fsf@gmail.com>
+ <m28q1qejsf.fsf@gmail.com> <m2zeu6d3c9.fsf@gmail.com>
+ <87qzfia2rw.fsf@gmail.com> <m2v74ubdc6.fsf@gmail.com>
+ <877bha9rhz.fsf@gmail.com> <m2h5gdc17c.fsf@gmail.com>
+ <m2cxr1bypb.fsf@gmail.com> <87wlp994p4.fsf@gmail.com>
+ <m28q1pbwnf.fsf@gmail.com> <m2zeu5aamb.fsf@gmail.com>
+ <87fqvx8vcf.fsf@gmail.com> <86v74tnzti.fsf@gnu.org>
+ <m2jyl99x2j.fsf@gmail.com> <86ld5pnrmj.fsf@gnu.org>
+ <87wlp95gyl.fsf@gmail.com> <m2ld5pm8qo.fsf@gmail.com>
+ <87bj6k5nmm.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>
+>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>> saved in the function prolog.  
+>>
+>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>
+>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>
+> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+> That would be a problem, no?
+
+IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+a local variable? It leaves sp unchanged.
+
+>
+>>     0x1006d029c <+288>: bl 0x1007c4864 ; symbol stub for: _setjmp
+>>     0x1006d02a0 <+292>:  b      0x1006d02a4               ; <+296> at mpsi.c
+>>     0x1006d02a4 <+296>:  ldr    x8, [sp, #0x8]
+>>     0x1006d02a8 <+300>:  ldr    x8, [x8, #0x8]
+
+================================================================================
+Date: 2026-12-17T09:28:50+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <875wws5n0d.fsf@gmail.com>
+In-Reply-To: <m2zeu4l3eb.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2h5geelxr.fsf@gmail.com>
+ <87zeu6acp8.fsf@gmail.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+ <m2ld5pm8qo.fsf@gmail.com> <87bj6k5nmm.fsf@gmail.com>
+ <m2zeu4l3eb.fsf@gmail.com>
+
+On Thu, Dec 17 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>
+>>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>>> saved in the function prolog.  
+>>>
+>>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>>
+>>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>>
+>> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+>> That would be a problem, no?
+>
+> IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+> a local variable? It leaves sp unchanged.
+
+Yes, but x0 is the argument for _setjmp.  If setjmp saves the registers
+to unaligned addresses then our stack scanner may not recognize
+references porperly.
+
+>
+>>
+>>>     0x1006d029c <+288>: bl 0x1007c4864 ; symbol stub for: _setjmp
+>>>     0x1006d02a0 <+292>:  b      0x1006d02a4               ; <+296> at mpsi.c
+>>>     0x1006d02a4 <+296>:  ldr    x8, [sp, #0x8]
+>>>     0x1006d02a8 <+300>:  ldr    x8, [x8, #0x8]
+
+================================================================================
+Date: 2026-12-17T09:44:15+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2v74sl2jk.fsf@gmail.com>
+In-Reply-To: <875wws5n0d.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87zeu6acp8.fsf@gmail.com>
+ <m28q1qejsf.fsf@gmail.com> <m2zeu6d3c9.fsf@gmail.com>
+ <87qzfia2rw.fsf@gmail.com> <m2v74ubdc6.fsf@gmail.com>
+ <877bha9rhz.fsf@gmail.com> <m2h5gdc17c.fsf@gmail.com>
+ <m2cxr1bypb.fsf@gmail.com> <87wlp994p4.fsf@gmail.com>
+ <m28q1pbwnf.fsf@gmail.com> <m2zeu5aamb.fsf@gmail.com>
+ <87fqvx8vcf.fsf@gmail.com> <86v74tnzti.fsf@gnu.org>
+ <m2jyl99x2j.fsf@gmail.com> <86ld5pnrmj.fsf@gnu.org>
+ <87wlp95gyl.fsf@gmail.com> <m2ld5pm8qo.fsf@gmail.com>
+ <87bj6k5nmm.fsf@gmail.com> <m2zeu4l3eb.fsf@gmail.com>
+ <875wws5n0d.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>>
+>>>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>>>> saved in the function prolog.  
+>>>>
+>>>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>>>
+>>>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>>>
+>>> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+>>> That would be a problem, no?
+>>
+>> IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+>> a local variable? It leaves sp unchanged.
+>
+> Yes, but x0 is the argument for _setjmp.  If setjmp saves the registers
+> to unaligned addresses then our stack scanner may not recognize
+> references porperly.
+
+Ah, okay, I didn't know that. Sp is always 16-byte aligned on macOS.
+The buffer is `typedef int jmp_buf[_JBLEN];` so that's 4 byte aligned.
+
+What scan_area function ScanStack is called with, I don't know. I have
+the feeling that would never work if it has such an error, though.
+
+================================================================================
+Date: 2026-12-17T09:50:20+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: "Crashing" node in the user manual needs to be updated
+Message-ID: <867bh8nveb.fsf@gnu.org>
+In-Reply-To: 
+References: 
+
+Paul,
+
+The recipe in the above node for using addr2line seems to be in the
+need of an update: the Sed command there assumes the format of the
+backtrace we print to be something different from what we currently
+do.  The manual says the format is
+
+     Fatal error 11: Segmentation fault
+     Backtrace:
+     emacs[0x5094e4]
+     emacs[0x4ed3e6]
+     emacs[0x4ed504]
+     /lib64/libpthread.so.0[0x375220efe0]
+     /lib64/libpthread.so.0(read+0xe)[0x375220e08e]
+     emacs[0x509af6]
+     emacs[0x5acc26]
+     ...
+
+whereas what I actually see is this:
+
+     ./src/emacs(+0x229155)[0x557b1fc6e155]
+     ./src/emacs(+0x6464f)[0x557b1faa964f]
+     ./src/emacs(+0x66868)[0x557b1faab868]
+     ./src/emacs(+0x78785)[0x557b1fabd785]
+     ./src/emacs(+0x31bf81)[0x557b1fd60f81]
+     ./src/emacs(+0x2ade17)[0x557b1fcf2e17]
+     ./src/emacs(+0x2aeba0)[0x557b1fcf3ba0]
+     ./src/emacs(+0x2aded2)[0x557b1fcf2ed2]
+
+AFAIU, the addresses that addr2line needs to see are those in
+parentheses, after the "+" sign (which needs to be removed).
+
+Could you please update the Sed script in the manual?
+
+TIA
+
+================================================================================
+Date: 2026-12-17T09:55:10+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <87qzfg4781.fsf@gmail.com>
+In-Reply-To: <m2v74sl2jk.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m28q1qejsf.fsf@gmail.com>
+ <m2zeu6d3c9.fsf@gmail.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+ <m2ld5pm8qo.fsf@gmail.com> <87bj6k5nmm.fsf@gmail.com>
+ <m2zeu4l3eb.fsf@gmail.com> <875wws5n0d.fsf@gmail.com>
+ <m2v74sl2jk.fsf@gmail.com>
+
+On Thu, Dec 17 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>>>
+>>>>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>>>>> saved in the function prolog.  
+>>>>>
+>>>>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>>>>
+>>>>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>>>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>>>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>>>>
+>>>> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+>>>> That would be a problem, no?
+>>>
+>>> IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+>>> a local variable? It leaves sp unchanged.
+>>
+>> Yes, but x0 is the argument for _setjmp.  If setjmp saves the registers
+>> to unaligned addresses then our stack scanner may not recognize
+>> references porperly.
+>
+> Ah, okay, I didn't know that. Sp is always 16-byte aligned on macOS.
+> The buffer is `typedef int jmp_buf[_JBLEN];` so that's 4 byte aligned.
+>
+> What scan_area function ScanStack is called with, I don't know.
+
+scan_area will be our scan_ambig.  The function we passed in with
+mps_root_create_thread_scanned.
+
+> I have
+> the feeling that would never work if it has such an error, though.
+
+In the -O2 version, LLVM spills x24 (and some other callee-saved)
+registers to the stack at the beginning of mps_ap_fill.
+
+Helmut
+
+================================================================================
+Date: 2026-12-17T10:00:22+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2qzfgl1sp.fsf@gmail.com>
+In-Reply-To: <87qzfg4781.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2zeu6d3c9.fsf@gmail.com>
+ <87qzfia2rw.fsf@gmail.com> <m2v74ubdc6.fsf@gmail.com>
+ <877bha9rhz.fsf@gmail.com> <m2h5gdc17c.fsf@gmail.com>
+ <m2cxr1bypb.fsf@gmail.com> <87wlp994p4.fsf@gmail.com>
+ <m28q1pbwnf.fsf@gmail.com> <m2zeu5aamb.fsf@gmail.com>
+ <87fqvx8vcf.fsf@gmail.com> <86v74tnzti.fsf@gnu.org>
+ <m2jyl99x2j.fsf@gmail.com> <86ld5pnrmj.fsf@gnu.org>
+ <87wlp95gyl.fsf@gmail.com> <m2ld5pm8qo.fsf@gmail.com>
+ <87bj6k5nmm.fsf@gmail.com> <m2zeu4l3eb.fsf@gmail.com>
+ <875wws5n0d.fsf@gmail.com> <m2v74sl2jk.fsf@gmail.com>
+ <87qzfg4781.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>>>
+>>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>>
+>>>>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>>>>
+>>>>>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>>>>>> saved in the function prolog.  
+>>>>>>
+>>>>>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>>>>>
+>>>>>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>>>>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>>>>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>>>>>
+>>>>> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+>>>>> That would be a problem, no?
+>>>>
+>>>> IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+>>>> a local variable? It leaves sp unchanged.
+>>>
+>>> Yes, but x0 is the argument for _setjmp.  If setjmp saves the registers
+>>> to unaligned addresses then our stack scanner may not recognize
+>>> references porperly.
+>>
+>> Ah, okay, I didn't know that. Sp is always 16-byte aligned on macOS.
+>> The buffer is `typedef int jmp_buf[_JBLEN];` so that's 4 byte aligned.
+>>
+>> What scan_area function ScanStack is called with, I don't know.
+>
+> scan_area will be our scan_ambig.  The function we passed in with
+> mps_root_create_thread_scanned.
+
+Okay.
+
+>
+>> I have
+>> the feeling that would never work if it has such an error, though.
+>
+> In the -O2 version, LLVM spills x24 (and some other callee-saved)
+> registers to the stack at the beginning of mps_ap_fill.
+>
+> Helmut
+
+
+static mps_res_t ATTRIBUTE_NO_SANITIZE_ADDRESS
+scan_ambig (mps_ss_t ss, void *start, void *end, void *closure)
+{
+  MPS_SCAN_BEGIN (ss)
+  {
+    for (mps_word_t *p = start; p < (mps_word_t *) end; ++p)
+      {
+
+That is indeed a problem. sizeof(mps_word_t) is 8, so we come from a
+16-byte aligned sp and go in steps of 8, and land in the middle of
+register stuff in jmp_buf.
+
+Nice! And what a shit to make jmp_buf int[]. I can't believe it.
+So wie have to make two rounds through the area, or is there something
+better? Can we force an alignment on the jmp_buf?
+
+================================================================================
+Date: 2026-12-17T10:05:38+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m2mrq4l1jx.fsf@gmail.com>
+In-Reply-To: <m2qzfgl1sp.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+ <m2ld5pm8qo.fsf@gmail.com> <87bj6k5nmm.fsf@gmail.com>
+ <m2zeu4l3eb.fsf@gmail.com> <875wws5n0d.fsf@gmail.com>
+ <m2v74sl2jk.fsf@gmail.com> <87qzfg4781.fsf@gmail.com>
+ <m2qzfgl1sp.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>>>>
+>>>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>>>
+>>>>>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>>>>>
+>>>>>>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>>>>>>> saved in the function prolog.  
+>>>>>>>
+>>>>>>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>>>>>>
+>>>>>>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>>>>>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>>>>>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>>>>>>
+>>>>>> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+>>>>>> That would be a problem, no?
+>>>>>
+>>>>> IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+>>>>> a local variable? It leaves sp unchanged.
+>>>>
+>>>> Yes, but x0 is the argument for _setjmp.  If setjmp saves the registers
+>>>> to unaligned addresses then our stack scanner may not recognize
+>>>> references porperly.
+>>>
+>>> Ah, okay, I didn't know that. Sp is always 16-byte aligned on macOS.
+>>> The buffer is `typedef int jmp_buf[_JBLEN];` so that's 4 byte aligned.
+>>>
+>>> What scan_area function ScanStack is called with, I don't know.
+>>
+>> scan_area will be our scan_ambig.  The function we passed in with
+>> mps_root_create_thread_scanned.
+>
+> Okay.
+>
+>>
+>>> I have
+>>> the feeling that would never work if it has such an error, though.
+>>
+>> In the -O2 version, LLVM spills x24 (and some other callee-saved)
+>> registers to the stack at the beginning of mps_ap_fill.
+>>
+>> Helmut
+>
+>
+> static mps_res_t ATTRIBUTE_NO_SANITIZE_ADDRESS
+> scan_ambig (mps_ss_t ss, void *start, void *end, void *closure)
+> {
+>   MPS_SCAN_BEGIN (ss)
+>   {
+>     for (mps_word_t *p = start; p < (mps_word_t *) end; ++p)
+>       {
+>
+> That is indeed a problem. sizeof(mps_word_t) is 8, so we come from a
+> 16-byte aligned sp and go in steps of 8, and land in the middle of
+> register stuff in jmp_buf.
+>
+> Nice! And what a shit to make jmp_buf int[]. I can't believe it.
+> So wie have to make two rounds through the area, or is there something
+> better? Can we force an alignment on the jmp_buf?
+
+typedef struct StackContextStruct {
+  jmp_buf jumpBuffer __attribute__((aligned(8)));
+} StackContextStruct;
+
+maybe?
+
+================================================================================
+Date: 2026-12-17T10:15:20+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <87jyl846af.fsf@gmail.com>
+In-Reply-To: <m2qzfgl1sp.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <87qzfia2rw.fsf@gmail.com>
+ <m2v74ubdc6.fsf@gmail.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+ <m2ld5pm8qo.fsf@gmail.com> <87bj6k5nmm.fsf@gmail.com>
+ <m2zeu4l3eb.fsf@gmail.com> <875wws5n0d.fsf@gmail.com>
+ <m2v74sl2jk.fsf@gmail.com> <87qzfg4781.fsf@gmail.com>
+ <m2qzfgl1sp.fsf@gmail.com>
+
+On Thu, Dec 17 2026, Gerd Möllmann wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Thu, Dec 17 2026, Gerd Möllmann wrote:
+>>>>
+>>>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>>>
+>>>>>> On Wed, Dec 16 2026, Gerd Möllmann wrote:
+>>>>>>
+>>>>>>>> _setjmp is called in both.  Note that in the -O2 version, x24 is also
+>>>>>>>> saved in the function prolog.  
+>>>>>>>
+>>>>>>> I can confirm that on macOS. This is from mps_ap_fill, for example:
+>>>>>>>
+>>>>>>>     0x1006d0290 <+276>: bl 0x1006c7c70 ; ArenaEnter at global.c:552
+>>>>>>>     0x1006d0294 <+280>: b 0x1006d0298 ; <+284> at mpsi.c:1099:3
+>>>>>>>     0x1006d0298 <+284>:  add    x0, sp, #0x14
+>>>>>>
+>>>>>> This is curios.  If sp is 8-byte aligened, then sp + 0x14 isn't.
+>>>>>> That would be a problem, no?
+>>>>>
+>>>>> IIUC, this computes a pointer sp+0x14, presumably the jmpbuf address,
+>>>>> a local variable? It leaves sp unchanged.
+>>>>
+>>>> Yes, but x0 is the argument for _setjmp.  If setjmp saves the registers
+>>>> to unaligned addresses then our stack scanner may not recognize
+>>>> references porperly.
+>>>
+>>> Ah, okay, I didn't know that. Sp is always 16-byte aligned on macOS.
+>>> The buffer is `typedef int jmp_buf[_JBLEN];` so that's 4 byte aligned.
+>>>
+>>> What scan_area function ScanStack is called with, I don't know.
+>>
+>> scan_area will be our scan_ambig.  The function we passed in with
+>> mps_root_create_thread_scanned.
+>
+> Okay.
+>
+>>
+>>> I have
+>>> the feeling that would never work if it has such an error, though.
+>>
+>> In the -O2 version, LLVM spills x24 (and some other callee-saved)
+>> registers to the stack at the beginning of mps_ap_fill.
+>>
+>> Helmut
+>
+>
+> static mps_res_t ATTRIBUTE_NO_SANITIZE_ADDRESS
+> scan_ambig (mps_ss_t ss, void *start, void *end, void *closure)
+> {
+>   MPS_SCAN_BEGIN (ss)
+>   {
+>     for (mps_word_t *p = start; p < (mps_word_t *) end; ++p)
+>       {
+>
+> That is indeed a problem. sizeof(mps_word_t) is 8, so we come from a
+> 16-byte aligned sp and go in steps of 8, and land in the middle of
+> register stuff in jmp_buf.
+>
+> Nice! And what a shit to make jmp_buf int[]. I can't believe it.
+> So wie have to make two rounds through the area, or is there something
+> better? Can we force an alignment on the jmp_buf?
+
+Perhaps something like this:
+
+diff --git a/mps/code/ss.h b/mps/code/ss.h
+index f05ff67b629..68d39c487dd 100644
+--- a/mps/code/ss.h
++++ b/mps/code/ss.h
+@@ -25,8 +25,8 @@ #define ss_h
+ 
+ typedef struct StackContextStruct {
+   jmp_buf jumpBuffer;
+-} StackContextStruct;
+-
++} StackContextStruct
++__attribute__ ((aligned (sizeof (void*))));
+ 
+ /* StackHot -- capture a hot stack pointer
+  *
+@@ -41,6 +41,7 @@ #define ss_h
+ #define STACK_CONTEXT_BEGIN(arena) \
+   BEGIN \
+     StackContextStruct _sc; \
++    AVER(WordIsAligned((Word)&_sc, sizeof (Word))); \
+     STACK_CONTEXT_SAVE(&_sc); \
+     AVER(arena->stackWarm == NULL); \
+     StackHot(&arena->stackWarm); \
+
+================================================================================
+Date: 2026-12-17T10:28:22+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: ADE workflow and Emacs
+Message-ID: <865wwsntmx.fsf@gnu.org>
+In-Reply-To: <877bh8pcwk.romacs@thanosapollo.org> (message from Thanos Apollo
+ on Thu, 17 Dec 2026 09:46:51 +0200)
+References: <877bis35nn.fsf@gmail.com> <86o6anrjbp.fsf@gnu.org>
+ <87tskf3nea.romacs@thanosapollo.org> <86mrq7riq7.fsf@gnu.org>
+ <87qzfj3mfc.romacs@thanosapollo.org> <86ik0vreud.fsf@gnu.org>
+ <87o6an3ijt.romacs@thanosapollo.org> <86wlpaps0g.fsf@gnu.org>
+ <87jyla3954.romacs@thanosapollo.org> <86pkv2pp4a.fsf@gnu.org>
+ <m2v74ud1om.fsf@gmail.com> <87h5ge37hd.romacs@thanosapollo.org>
+ <m2ld5qczs7.fsf@gmail.com> <87ecbi33a1.romacs@thanosapollo.org>
+ <86cxr2pjge.fsf@gnu.org> <87bj6m31fc.romacs@thanosapollo.org>
+ <86bj6mpfox.fsf@gnu.org> <8733ry2xwv.romacs@thanosapollo.org>
+ <867bhapcbx.fsf@gnu.org> <87wlpa1g15.romacs@thanosapollo.org>
+ <864icdpfzs.fsf@gnu.org> <877bh8pcwk.romacs@thanosapollo.org>
+
+> From: Thanos Apollo <public@thanosapollo.org>
+> Cc: gerd.moellmann@gmail.com, emacs-devel@gnu.org,
+> Date: Thu, 17 Dec 2026 09:46:51 +0200
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > I would appreciate bug reports about those.  And if you have patches
+> > not generated by LLM, then those as well.
+> 
+> Thanks, I'll try to put together some individual hand-written bug
+> reports during the holidays.
+> 
+> In the meantime, I've published some of my benchmarks, along with
+> instructions to reproduce them:
+> 
+>   https://thanosapollo.org/posts/romacs-over-9000/
+> 
+> 
+> The first one might be of particular interest given our earlier
+> discussion about invisible text :)
+
+Please file a performance bug about that.
+
+================================================================================
+Date: 2026-12-17T10:29:22+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m25wwsdzm5.fsf@gmail.com>
+In-Reply-To: <87jyl846af.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <m2v74ubdc6.fsf@gmail.com>
+ <877bha9rhz.fsf@gmail.com> <m2h5gdc17c.fsf@gmail.com>
+ <m2cxr1bypb.fsf@gmail.com> <87wlp994p4.fsf@gmail.com>
+ <m28q1pbwnf.fsf@gmail.com> <m2zeu5aamb.fsf@gmail.com>
+ <87fqvx8vcf.fsf@gmail.com> <86v74tnzti.fsf@gnu.org>
+ <m2jyl99x2j.fsf@gmail.com> <86ld5pnrmj.fsf@gnu.org>
+ <87wlp95gyl.fsf@gmail.com> <m2ld5pm8qo.fsf@gmail.com>
+ <87bj6k5nmm.fsf@gmail.com> <m2zeu4l3eb.fsf@gmail.com>
+ <875wws5n0d.fsf@gmail.com> <m2v74sl2jk.fsf@gmail.com>
+ <87qzfg4781.fsf@gmail.com> <m2qzfgl1sp.fsf@gmail.com>
+ <87jyl846af.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> Perhaps something like this:
+>
+> diff --git a/mps/code/ss.h b/mps/code/ss.h
+> index f05ff67b629..68d39c487dd 100644
+> --- a/mps/code/ss.h
+> +++ b/mps/code/ss.h
+> @@ -25,8 +25,8 @@ #define ss_h
+>  
+>  typedef struct StackContextStruct {
+>    jmp_buf jumpBuffer;
+> -} StackContextStruct;
+> -
+> +} StackContextStruct
+> +__attribute__ ((aligned (sizeof (void*))));
+>  
+>  /* StackHot -- capture a hot stack pointer
+>   *
+> @@ -41,6 +41,7 @@ #define ss_h
+>  #define STACK_CONTEXT_BEGIN(arena) \
+>    BEGIN \
+>      StackContextStruct _sc; \
+> +    AVER(WordIsAligned((Word)&_sc, sizeof (Word))); \
+>      STACK_CONTEXT_SAVE(&_sc); \
+>      AVER(arena->stackWarm == NULL); \
+>      StackHot(&arena->stackWarm); \
+
+I did this to try it out quickly:
+
+modified   mps/code/ss.h
+@@ -24,7 +24,7 @@ #define ss_h
+ #include <setjmp.h>
+ 
+ typedef struct StackContextStruct {
+-  jmp_buf jumpBuffer;
++  jmp_buf jumpBuffer __attribute__((aligned(8)));
+ } StackContextStruct;
+ 
+And it did the trick. mps_ap_fill:
+
+    0x1030681d4 <+252>: bl     0x10305fc70               ; ArenaEnter at global.c:552
+    0x1030681d8 <+256>: b      0x1030681dc               ; <+260> at mpsi.c:1099:3
+    0x1030681dc <+260>: add    x0, sp, #0x10
+    0x1030681e0 <+264>: bl     0x10315c6d4               ; symbol stub for: _setjmp
+    0x1030681e4 <+268>: b      0x1030681e8               ; <+272> at mpsi.c:1099:23
+
+1.5 karma point for you! :-)
+
+================================================================================
+Date: 2026-12-17T11:09:21+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [ELPA] Add denote-data package
+Message-ID: <87pkv0dxrl.fsf@posteo.net>
+In-Reply-To: <jwvbj6mfvqf.fsf-monnier+emacs@gnu.org>
+References: <CAAcn-+Hbj+oKXxyuyRP7SkeQxyPo-Do2_Fe9HBLyNLONSTPypA@mail.gmail.com>
+ <87a4mah54u.fsf@posteo.net>
+ <CAAcn-+FGUUnNMZvg2C4c+b0fmqkcBoVsMem_r6E0tT9tQ3DxKQ@mail.gmail.com>
+ <875wwygslx.fsf@posteo.net>
+ <CAAcn-+FdSn_DdSCtQ9UgP0CF7sFCO2y5rgJG5T-ekRUjvdg_jA@mail.gmail.com>
+ <jwvy09rhop7.fsf-monnier+emacs@gnu.org> <87a4m6g804.fsf@posteo.net>
+ <jwvbj6mfvqf.fsf-monnier+emacs@gnu.org>
+
+Stefan Monnier via "Emacs development discussions."
+<emacs-devel@gnu.org> writes:
+
+>>> FWIW, I've been resisting the urge to learn `(cl-)loop` because I don't
+>>> want to impose it on others.
+>>
+>> Give in, give in!  But seriously, I think it is a very useful construct
+>> that allows the programmer to express declarative but efficient
+>> iteration.  I would be happy to see cl-loop or something like loopy be
+>> recognized as a core construct some day, perhaps leaning less on CL'isms
+>> and more on pcase and other little languages in Elisp.
+>
+> The more constructs we use, the less accessible becomes our code to
+> outsiders.  We already got a fair bit of pushback for the Pcase pattern
+> sublanguage (in contrast to the generalized-variables sublanguage, which
+> didn't elicit much reaction at all), even though IME a larger fraction
+> of programmers understand it more quickly (and even appreciate it).
+> Common Lisp has had `loop` forever, yet it still elicits the same kind
+> of resistance over there, so IMO it's not something that can be improved
+> by simply using it more until people are used to it.
+
+IIRC the main disagreement that people have there is that it is an
+orthogonal, fixed, non-compositional language.  I cannot easily add a
+new construct or modify the existing syntax.  I think that "iterate"[0]
+or our loopy package does a better job in that respect, but of course as
+every function and every macro, it is a little more language than
+before.
+
+[0] https://iterate.common-lisp.dev/
+
+> Also, we already have a powerful general looping construct (without the
+> need for any complicated new sublanguage) with `named-let`  🙂
+
+It is convenient, because Elisp doesn't have "native" support for local
+functions, but it doesn't provide the same utility as cl-loop.  In the
+example above, I still have to deal with the (marginal) annoyance of
+operating on the physical structure of the list and
+filtering+constructing a new list which I think that cl-loop abstracts
+over nicely:
+
+(cl-loop for k being the hash-keys of table
+	 when (f k) collect i)
+
+as opposed to
+
+(named-let rec ((list (hash-table-keys table)) (acc '()))
+  (if (null list) (nreverse acc)
+    (let ((head (f (car list))))
+      (rec (cdr list) (if head (cons head acc) acc)))))
+
+For me the argument of having an iteration language is the same as the
+argument for having a destructuring language or configuration macros: It
+allows us to separate concerns of representations from the actual
+problem statements by enriching our vocabulary with higher level
+primitives that allow us to express common patterns concisely.
+
+================================================================================
+Date: 2026-12-17T11:18:07+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <87tskcjjmo.fsf@gmail.com>
+In-Reply-To: <m2o6aketfb.fsf@fclr.net>
+References: <m2o6aketfb.fsf@fclr.net>
+
+>>>>> On Wed, 16 Dec 2026 17:45:28 -0500, Maximilian Cook <maximilian@fclr.net> said:
+
+    Maximilian> I've been messing around with 'eww-search-prefix' recently, and I'm
+    Maximilian> wondering why 'eww-search-prefix' defaults to
+    Maximilian> "https://duckduckgo.com/html/?q=" as opposed to
+    Maximilian> "https://lite.duckduckgo.com/lite/?q=".
+
+    Maximilian> It seems like DuckDuckGo was selected in 2013
+    Maximilian> (<https://lists.gnu.org/archive/html/emacs-devel/2013-06/msg00952.html>),
+    Maximilian> so DuckDuckGo's lite version may not have existed at the time.  However,
+    Maximilian> I believe the latter is more friendly to EWW as its presentation is
+    Maximilian> cleaner (although icons would no longer be present in search results).
+    Maximilian> If there's any interest in changing the default value, I've included a
+    Maximilian> patch.  (I haven't submitted a patch before, so forgive me if I'm making
+    Maximilian> a mistake somehow.)
+
+At the risk of opening yet-another-can-of-worms: doesnʼt ddg have a
+'noai' version? We could make that the default, and have 'lite' as an
+option in the defcustom.
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-17T11:22:41+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: ELPA: changing package minimum emacs version requirements?
+Message-ID: <87ld5odx5b.fsf@posteo.net>
+In-Reply-To: <86wlp9nxm1.fsf@sdf.org>
+References: <86bj6tpjf7.fsf@sdf.org> <87pkv8gqgw.fsf@posteo.net>
+ <864ichpgoi.fsf@sdf.org> <87pkv5eybv.fsf@posteo.net>
+ <86wlp9nxm1.fsf@sdf.org>
+
+tusharhero--- via "Emacs development discussions." <emacs-devel@gnu.org>
+writes:
+
+> Philip Kaludercic <philipk@posteo.net> writes:
+>
+>
+> [...]
+>
+>>>>> We are going to be doing this for emureader' next major release, because
+>>>>> we will require canvas support. And we hope people on older emacs
+>>>>> versions are still able to use 0.4.1 (soon to be released).
+>>>>
+>>>> The best you can do right now is to tell users to download an old
+>>>> tarball from elpa.gnu.org and install it using M-x package-install-file.
+>>>> Alternatively, you can continue supporting both the canvas and
+>>>> non-canvas frontend (in which case you would then be testing for
+>>>> capabilities to see if you can use canvas or not, instead of just
+>>>> checking the version) to avoid having to bump the minimum version.
+>>>>
+>>>
+>>> I don't think it would be possible to have both of them working at the
+>>> same time. (Not technically impossible but a lot of work and probably a
+>>> lot of bugs.).
+>>
+>> What is the issue?  They don't have to work at the same time, you'd just
+>> keep both implementations in separate files and then load them
+>> conditionally depending on what features are available -- or are the
+>> differences too great between the two?
+>>
+>
+> We have a dynamic module, there are going to be C changes as well.  So I
+> think the differences are going to be too great.
+
+I'd have to take a look at the sources to judge this for myself, but
+since I have no real experiences with modules, I don't think I'd be much
+help.  You probably know better, my only tip would be to take a look at
+the seq package on GNU ELPA to see how that package deals with having
+two implementations for different versions of Emacs.  If you don't think
+that that kind of an approach would work for you, then my point is moot.
+
+>>> So, I think we will have to accept that it will be a little inconvenient
+>>> for older emacs users until ELPA and package.el support this.
+>>
+>> I think this is not a good idea until there is at least an official
+>> supported build of Emacs with support for Canvas images.  We have
+>> doom-game as a package on ELPA, which is already somewhat critical since
+>> I've incompatible packages tend to confuse many people.
+>
+> I don't think we have many options here. Do we have to wait until Emacs 32
+> to release the canvas version?
+
+Honestly, I think that would be better.  You could re-direct people to
+use package-vc to install the canvas version for now, but since Emacs 32
+hasn't been released yet, the only people you'd be picking up would be
+people who are building Emacs from the master branch anyway -- which I
+still think are a minority that a general package ought not to cater to
+at the expense of all other users.
+
+================================================================================
+Date: 2026-12-17T14:03:51+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3: compiling MPS with -O0
+Message-ID: <m25wwsdpoo.fsf@gmail.com>
+In-Reply-To: <m25wwsdzm5.fsf@gmail.com>
+References: <87ld8r9bgo.fsf@athena.silentflame.com> <877bha9rhz.fsf@gmail.com>
+ <m2h5gdc17c.fsf@gmail.com> <m2cxr1bypb.fsf@gmail.com>
+ <87wlp994p4.fsf@gmail.com> <m28q1pbwnf.fsf@gmail.com>
+ <m2zeu5aamb.fsf@gmail.com> <87fqvx8vcf.fsf@gmail.com>
+ <86v74tnzti.fsf@gnu.org> <m2jyl99x2j.fsf@gmail.com>
+ <86ld5pnrmj.fsf@gnu.org> <87wlp95gyl.fsf@gmail.com>
+ <m2ld5pm8qo.fsf@gmail.com> <87bj6k5nmm.fsf@gmail.com>
+ <m2zeu4l3eb.fsf@gmail.com> <875wws5n0d.fsf@gmail.com>
+ <m2v74sl2jk.fsf@gmail.com> <87qzfg4781.fsf@gmail.com>
+ <m2qzfgl1sp.fsf@gmail.com> <87jyl846af.fsf@gmail.com>
+ <m25wwsdzm5.fsf@gmail.com>
+
+Gerd Möllmann <gerd.moellmann@gmail.com> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> Perhaps something like this:
+>>
+>> diff --git a/mps/code/ss.h b/mps/code/ss.h
+>> index f05ff67b629..68d39c487dd 100644
+>> --- a/mps/code/ss.h
+>> +++ b/mps/code/ss.h
+>> @@ -25,8 +25,8 @@ #define ss_h
+>>  
+>>  typedef struct StackContextStruct {
+>>    jmp_buf jumpBuffer;
+>> -} StackContextStruct;
+>> -
+>> +} StackContextStruct
+>> +__attribute__ ((aligned (sizeof (void*))));
+>>  
+>>  /* StackHot -- capture a hot stack pointer
+>>   *
+>> @@ -41,6 +41,7 @@ #define ss_h
+>>  #define STACK_CONTEXT_BEGIN(arena) \
+>>    BEGIN \
+>>      StackContextStruct _sc; \
+>> +    AVER(WordIsAligned((Word)&_sc, sizeof (Word))); \
+>>      STACK_CONTEXT_SAVE(&_sc); \
+>>      AVER(arena->stackWarm == NULL); \
+>>      StackHot(&arena->stackWarm); \
+>
+> I did this to try it out quickly:
+>
+> modified   mps/code/ss.h
+> @@ -24,7 +24,7 @@ #define ss_h
+>  #include <setjmp.h>
+>  
+>  typedef struct StackContextStruct {
+> -  jmp_buf jumpBuffer;
+> +  jmp_buf jumpBuffer __attribute__((aligned(8)));
+>  } StackContextStruct;
+>  
+> And it did the trick. mps_ap_fill:
+>
+>     0x1030681d4 <+252>: bl     0x10305fc70               ; ArenaEnter at global.c:552
+>     0x1030681d8 <+256>: b      0x1030681dc               ; <+260> at mpsi.c:1099:3
+>     0x1030681dc <+260>: add    x0, sp, #0x10
+>     0x1030681e0 <+264>: bl     0x10315c6d4               ; symbol stub for: _setjmp
+>     0x1030681e4 <+268>: b      0x1030681e8               ; <+272> at mpsi.c:1099:23
+>
+> 1.5 karma point for you! :-)
+
+And to round off the picture, this is why doing the setjmp in StackScan
+changed things: the local variable holding the jmp_buf was aligned, by
+happenstance. I thought that would be interesting.
+
+(lldb) disas -n StackScan
+bootstrap-emacs`StackScan:
+    0x1052b356c <+0>:   sub    sp, sp, #0x110
+    0x1052b3570 <+4>:   stp    x28, x27, [sp, #0xf0]
+    0x1052b3574 <+8>:   stp    x29, x30, [sp, #0x100]
+    0x1052b3578 <+12>:  add    x29, sp, #0x100
+    0x1052b357c <+16>:  stur   x0, [x29, #-0x18]
+    0x1052b3580 <+20>:  stur   x1, [x29, #-0x20]
+    0x1052b3584 <+24>:  stur   x2, [x29, #-0x28]
+    0x1052b3588 <+28>:  stur   x3, [x29, #-0x30]
+    0x1052b358c <+32>:  b      0x1052b3590               ; <+36> at ss.c:59:20
+    0x1052b3590 <+36>:  ldur   x0, [x29, #-0x18]
+    0x1052b3594 <+40>:  bl     0x105273840               ; ScanStateCheck at trace.c:35
+    0x1052b3598 <+44>:  subs   w8, w0, #0x0
+    0x1052b359c <+48>:  cset   w8, ne
+    0x1052b35a0 <+52>:  tbnz   w8, #0x0, 0x1052b35a8     ; <+60> at ss.c:59:3
+    0x1052b35a4 <+56>:  b      0x1052b35b4               ; <+72> at ss.c:59:3
+    0x1052b35a8 <+60>:  b      0x1052b35ac               ; <+64> at ss.c:59:3
+    0x1052b35ac <+64>:  b      0x1052b35b0               ; <+68> at ss.c:59:3
+    0x1052b35b0 <+68>:  b      0x1052b35d0               ; <+100> at ss.c:59:3
+    0x1052b35b4 <+72>:  adrp   x0, 186
+    0x1052b35b8 <+76>:  add    x0, x0, #0xbb             ; "../mps/code/ss.c"
+    0x1052b35bc <+80>:  mov    w1, #0x3b                 ; =59 
+    0x1052b35c0 <+84>:  adrp   x2, 182
+    0x1052b35c4 <+88>:  add    x2, x2, #0x55d            ; "TypeCheck ScanState: ss"
+    0x1052b35c8 <+92>:  bl     0x10522fc98               ; mps_lib_assert_fail at mpsliban.c:86
+    0x1052b35cc <+96>:  b      0x1052b35d0               ; <+100> at ss.c:59:3
+    0x1052b35d0 <+100>: b      0x1052b35d4               ; <+104> at ss.c:61:11
+    0x1052b35d4 <+104>: ldur   x8, [x29, #-0x18]
+    0x1052b35d8 <+108>: ldr    x8, [x8, #0x20]
+    0x1052b35dc <+112>: str    x8, [sp, #0x8]
+    0x1052b35e0 <+116>: b      0x1052b35e4               ; <+120> at ss.c:63:8
+    0x1052b35e4 <+120>: ldr    x8, [sp, #0x8]
+    0x1052b35e8 <+124>: ldr    x8, [x8, #0xc10]
+    0x1052b35ec <+128>: subs   x8, x8, #0x0
+    0x1052b35f0 <+132>: cset   w8, ne
+    0x1052b35f4 <+136>: subs   w8, w8, #0x0
+    0x1052b35f8 <+140>: cset   w8, ne
+    0x1052b35fc <+144>: tbnz   w8, #0x0, 0x1052b3604     ; <+152> at ss.c:63:3
+    0x1052b3600 <+148>: b      0x1052b3610               ; <+164> at ss.c:63:3
+    0x1052b3604 <+152>: b      0x1052b3608               ; <+156> at ss.c:63:3
+    0x1052b3608 <+156>: b      0x1052b360c               ; <+160> at ss.c:63:3
+    0x1052b360c <+160>: b      0x1052b362c               ; <+192> at ss.c:63:3
+    0x1052b3610 <+164>: adrp   x0, 186
+    0x1052b3614 <+168>: add    x0, x0, #0xbb             ; "../mps/code/ss.c"
+    0x1052b3618 <+172>: mov    w1, #0x3f                 ; =63 
+    0x1052b361c <+176>: adrp   x2, 179
+    0x1052b3620 <+180>: add    x2, x2, #0xe7c            ; "arena->stackWarm != NULL"
+    0x1052b3624 <+184>: bl     0x10522fc98               ; mps_lib_assert_fail at mpsliban.c:86
+    0x1052b3628 <+188>: b      0x1052b362c               ; <+192> at ss.c:63:3
+    0x1052b362c <+192>: b      0x1052b3630               ; <+196> at ss.c:64:13
+    0x1052b3630 <+196>: ldr    x8, [sp, #0x8]
+    0x1052b3634 <+200>: ldr    x8, [x8, #0xc10]
+    0x1052b3638 <+204>: str    x8, [sp]
+    0x1052b363c <+208>: ldr    x8, [sp]
+    0x1052b3640 <+212>: cbz    x8, 0x1052b3648           ; <+220> at ss.c
+    0x1052b3644 <+216>: b      0x1052b365c               ; <+240> at ss.c:72:3
+    0x1052b3648 <+220>: add    x0, sp, #0x10
+    0x1052b364c <+224>: mov    x8, x0
+    0x1052b3650 <+228>: str    x8, [sp]
+    0x1052b3654 <+232>: bl     0x10532c864               ; symbol stub for: _setjmp
+    0x1052b3658 <+236>: b      0x1052b365c               ; <+240> at ss.c:72:3
+    0x1052b365c <+240>: b      0x1052b3660               ; <+244> at ss.c:72:8
+    0x1052b3660 <+244>: ldr    x8, [sp]
+    0x1052b3664 <+248>: ldur   x9, [x29, #-0x20]
+    0x1052b3668 <+252>: subs   x8, x8, x9
+    0x1052b366c <+256>: cset   w8, lo
+    0x1052b3670 <+260>: subs   w8, w8, #0x0
+    0x1052b3674 <+264>: cset   w8, ne
+    0x1052b3678 <+268>: tbnz   w8, #0x0, 0x1052b3680     ; <+276> at ss.c:72:3
+    0x1052b367c <+272>: b      0x1052b368c               ; <+288> at ss.c:72:3
+    0x1052b3680 <+276>: b      0x1052b3684               ; <+280> at ss.c:72:3
+    0x1052b3684 <+280>: b      0x1052b3688               ; <+284> at ss.c:72:3
+    0x1052b3688 <+284>: b      0x1052b36a8               ; <+316> at ss.c:72:3
+    0x1052b368c <+288>: adrp   x0, 186
+    0x1052b3690 <+292>: add    x0, x0, #0xbb             ; "../mps/code/ss.c"
+    0x1052b3694 <+296>: mov    w1, #0x48                 ; =72 
+    0x1052b3698 <+300>: adrp   x2, 186
+    0x1052b369c <+304>: add    x2, x2, #0xcc             ; "warmest < stackCold"
+    0x1052b36a0 <+308>: bl     0x10522fc98               ; mps_lib_assert_fail at mpsliban.c:86
+    0x1052b36a4 <+312>: b      0x1052b36a8               ; <+316> at ss.c:72:3
+    0x1052b36a8 <+316>: b      0x1052b36ac               ; <+320> at ss.c:74:24
+    0x1052b36ac <+320>: ldur   x0, [x29, #-0x18]
+    0x1052b36b0 <+324>: ldr    x1, [sp]
+    0x1052b36b4 <+328>: ldur   x2, [x29, #-0x20]
+    0x1052b36b8 <+332>: ldur   x3, [x29, #-0x28]
+    0x1052b36bc <+336>: ldur   x4, [x29, #-0x30]
+    0x1052b36c0 <+340>: bl     0x105277314               ; TraceScanArea at trace.c:1647
+    0x1052b36c4 <+344>: ldp    x29, x30, [sp, #0x100]
+    0x1052b36c8 <+348>: ldp    x28, x27, [sp, #0xf0]
+    0x1052b36cc <+352>: add    sp, sp, #0x110
+    0x1052b36d0 <+356>: ret
+
+================================================================================
+Date: 2026-12-17T14:40:34+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: 2 crashes + 1 error and 2 don't know whether it is bug
+Message-ID: <jwvcxr0do69.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <8633rxpfvv.fsf@gnu.org>
+References: <VI1PR09MB2496F54771B749E301876B3896412@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <jwv5wxi4bzw.fsf-monnier+emacs@gnu.org> <86ld6dbfw4.fsf@gnu.org>
+ <86jylxbejr.fsf@gnu.org>
+ <VI1PR09MB249671ED31A5684A5D1A009796402@VI1PR09MB2496.eurprd09.prod.outlook.com>
+ <861p7ltq9g.fsf@gnu.org> <jwva4m9l1xc.fsf-monnier+emacs@gnu.org>
+ <86jylds1pf.fsf@gnu.org> <jwvy09tjjxy.fsf-monnier+emacs@gnu.org>
+ <86h5ghrxju.fsf@gnu.org> <jwvh5gftrm7.fsf-monnier+emacs@gnu.org>
+ <865wwur9e1.fsf@gnu.org> <jwvh5gefx8v.fsf-monnier+emacs@gnu.org>
+ <86qzfippam.fsf@gnu.org> <jwv7bha5lm7.fsf-monnier+emacs@gnu.org>
+ <8633rxpfvv.fsf@gnu.org>
+
+>> > Yes, and I think that's what we do.  Try this example from the test
+>> > suite:
+>> >
+>> >   (with-temp-buffer
+>> >     (insert (propertize "aaaa" 'face 'bold) "bbb")
+>> >     ;; Replacing _at_the_end_ of the face property -- part of replaced
+>> >     ;; text should have the property.
+>> >     (replace-region-contents 4 7 "foo" 0 nil t)
+>> >     (should (eq (get-text-property 4 'face) 'bold))
+>> >     (should-not (eq (get-text-property 5 'face) 'bold)))
+>> >
+>> > As you see, part of the replacement text gets the property, and the
+>> > rest doesn't.  Exactly as in the replaced text.
+>> 
+>> Hmm... why should the "f" be bold but the "oo" not?
+> Because the last "a" had the face and "bbb" didn't?
+
+And why does that make sense?  IOW, how would you document this
+behavior and in what kind of circumstances would it be desired?
+In this specific case, I guess you could say that each char is replaced
+"one for one" since the replaced and replacement strings have the same
+length, but:
+
+>> I see that if we replace the "abb" with "foobar" instead of "foo", it
+>> seems that "foob" gets the bold and the "ar" doesn't.
+>> I can't think of a good justification why that should be.
+
+here the length changes, so the behavior is harder to explain/justify
+and it's harder to imagine scenarios where it's desirable.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-17T14:53:18+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 930c9894cba: ; * src/fns.c (Fdelete): Doc fix.
+Message-ID: <jwv1p7gdnh5.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261217093445.077BAC20607@vcs2.savannah.gnu.org>
+References: <179750008466.25626.12304330966286151014@vcs2.savannah.gnu.org>
+ <20261217093445.077BAC20607@vcs2.savannah.gnu.org>
+
+> @@ -2135,6 +2135,10 @@ by altering the list structure.
+>  If SEQ is not a list, deletion is never performed destructively;
+>  instead this function creates and returns a new vector or string.
+>  
+> +Also, when SEQ is a list and the function removes elements only
+> +at the very beginning of that list, the original list is not modified;
+> +instead the function returns the remaining tail of the original list.
+> +
+>  Write `(setq foo (delete element foo))' to be sure of correctly
+>  changing the value of a sequence `foo'.  See also `remove', which
+>  does not modify the argument.  */)
+
+BTW, this part of the behavior is in general inherent to the rest of
+the semantics: in the case where all list elements get removed, we have
+to return nil and no amount of list mutation can change a cons into
+a nil.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-17T15:30:02+01:00
+From: Augusto Stoffel <arstoffel@gmail.com>
+Subject: Re: master 930c9894cba: ; * src/fns.c (Fdelete): Doc fix.
+Message-ID: <87sdzwrndh.fsf@gmail.com>
+In-Reply-To: <jwv1p7gdnh5.fsf-monnier+emacs@gnu.org>
+References: <179750008466.25626.12304330966286151014@vcs2.savannah.gnu.org>
+ <20261217093445.077BAC20607@vcs2.savannah.gnu.org>
+ <jwv1p7gdnh5.fsf-monnier+emacs@gnu.org>
+
+On Thu, 17 Dec 2026, Stefan Monnier wrote:
+
+>> @@ -2135,6 +2135,10 @@ by altering the list structure.
+>>  If SEQ is not a list, deletion is never performed destructively;
+>>  instead this function creates and returns a new vector or string.
+>>  
+>> +Also, when SEQ is a list and the function removes elements only
+>> +at the very beginning of that list, the original list is not modified;
+>> +instead the function returns the remaining tail of the original list.
+>> +
+>>  Write `(setq foo (delete element foo))' to be sure of correctly
+>>  changing the value of a sequence `foo'.  See also `remove', which
+>>  does not modify the argument.  */)
+>
+> BTW, this part of the behavior is in general inherent to the rest of
+> the semantics: in the case where all list elements get removed, we have
+> to return nil and no amount of list mutation can change a cons into
+> a nil.
+>
+>
+> === Stefan
+
+Incidentally, map.el incurs in this kind of confusion.  IMO it needs
+urgently to be fixed, since occasionally people use it.  Whatever that
+package does,
+
+  (define-error 'map-not-inplace "Cannot modify map in-place")
+
+should not exist.
+
+================================================================================
+Date: 2026-12-17T15:39:54+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: master 930c9894cba: ; * src/fns.c (Fdelete): Doc fix.
+Message-ID: <86ld5om0n9.fsf@gnu.org>
+In-Reply-To: <87sdzwrndh.fsf@gmail.com> (message from Augusto Stoffel on Thu, 
+ 17 Dec 2026 15:30:02 +0100)
+References: <179750008466.25626.12304330966286151014@vcs2.savannah.gnu.org>
+ <20261217093445.077BAC20607@vcs2.savannah.gnu.org>
+ <jwv1p7gdnh5.fsf-monnier+emacs@gnu.org> <87sdzwrndh.fsf@gmail.com>
+
+> From: Augusto Stoffel <arstoffel@gmail.com>
+> Cc: emacs-devel@gnu.org,  Eli Zaretskii <eliz@gnu.org>
+> Date: Thu, 17 Dec 2026 15:30:02 +0100
+> 
+> 
+> On Thu, 17 Dec 2026, Stefan Monnier wrote:
+> 
+> >> @@ -2135,6 +2135,10 @@ by altering the list structure.
+> >>  If SEQ is not a list, deletion is never performed destructively;
+> >>  instead this function creates and returns a new vector or string.
+> >>  
+> >> +Also, when SEQ is a list and the function removes elements only
+> >> +at the very beginning of that list, the original list is not modified;
+> >> +instead the function returns the remaining tail of the original list.
+> >> +
+> >>  Write `(setq foo (delete element foo))' to be sure of correctly
+> >>  changing the value of a sequence `foo'.  See also `remove', which
+> >>  does not modify the argument.  */)
+> >
+> > BTW, this part of the behavior is in general inherent to the rest of
+> > the semantics: in the case where all list elements get removed, we have
+> > to return nil and no amount of list mutation can change a cons into
+> > a nil.
+> >
+> >
+> > === Stefan
+> 
+> Incidentally, map.el incurs in this kind of confusion.  IMO it needs
+> urgently to be fixed, since occasionally people use it.  Whatever that
+> package does,
+> 
+>   (define-error 'map-not-inplace "Cannot modify map in-place")
+> 
+> should not exist.
+
+Please elaborate, because I don't think I understand what you are
+saying here.  "Incurs in confusion" is confusing.
+
+================================================================================
+Date: 2026-12-17T17:23:13+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <87ecbfev0w.fsf@posteo.net>
+In-Reply-To: <87tskcjjmo.fsf@gmail.com>
+References: <m2o6aketfb.fsf@fclr.net> <87tskcjjmo.fsf@gmail.com>
+
+Robert Pluim <rpluim@gmail.com> writes:
+
+>>>>>> On Wed, 16 Dec 2026 17:45:28 -0500, Maximilian Cook <maximilian@fclr.net> said:
+>
+>     Maximilian> I've been messing around with 'eww-search-prefix' recently, and I'm
+>     Maximilian> wondering why 'eww-search-prefix' defaults to
+>     Maximilian> "https://duckduckgo.com/html/?q=" as opposed to
+>     Maximilian> "https://lite.duckduckgo.com/lite/?q=".
+>
+>     Maximilian> It seems like DuckDuckGo was selected in 2013
+>     Maximilian> (<https://lists.gnu.org/archive/html/emacs-devel/2013-06/msg00952.html>),
+>     Maximilian> so DuckDuckGo's lite version may not have existed at the time.  However,
+>     Maximilian> I believe the latter is more friendly to EWW as its presentation is
+>     Maximilian> cleaner (although icons would no longer be present in search results).
+>     Maximilian> If there's any interest in changing the default value, I've included a
+>     Maximilian> patch.  (I haven't submitted a patch before, so forgive me if I'm making
+>     Maximilian> a mistake somehow.)
+>
+> At the risk of opening yet-another-can-of-worms: doesnʼt ddg have a
+> 'noai' version? We could make that the default, and have 'lite' as an
+> option in the defcustom.
+
+Yes, there is https://noai.duckduckgo.com/ (or the query parameter
+kbg=-1), but that wouldn't make a difference since the chat bot only
+loads with Javascript IIUC and the HTML version of the page we are using
+now doesn't display images where you could filter out AI generated images.
+
+================================================================================
+Date: 2026-12-17T17:23:46+01:00
+From: Pedro Andres Aranda Gutierrez <paaguti@gmail.com>
+Subject: [PATCH] color: Add digits-per-component to color-name-darken/lighten
+Message-ID: <180CD6B2-56EB-4C4F-BA38-7F4C6F11DDC1@gmail.com>
+In-Reply-To: 
+References: 
+
+Hi,
+
+With the talk about the diff colours, I found that color-name-darken/lighten were missing the optional parameter the rest of the color-name related functions use.
+
