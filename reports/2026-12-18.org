@@ -1,0 +1,85 @@
+#+TITLE: Emacs-devel Daily Report — 18 de diciembre de 2026
+#+LANGUAGE: es
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/reports/2026-12-18.org][Informe Org en GitHub]] · [[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-18.txt][Correos originales]]
+
+Periodo original: 17 de diciembre, 18:15 — 18 de diciembre, 18:15 (UTC+1). 16 mensajes, siete hilos.
+
+* 1. IGC: prueba independiente del escaneo de registros
+Helmut Eller ha publicado una prueba de MPS denominada =scstest= para comprobar el escaneo de la pila sin depender de Emacs. Gerd Möllmann confirma que la compilación funciona y que las pruebas pasan en las variantes cool y hot de xca6ll.
+
+#+begin_src sh
+make -f xca6ll.gmk scstest
+xca6ll/cool/scstest
+xca6ll/hot/scstest
+#+end_src
+
+El correo escribe xca6ll.gmp; se ha normalizado a .gmk siguiendo la nomenclatura habitual de MPS, sin ejecutar el comando.
+
+La prueba busca 16 valores aleatorios y comunica su dirección y profundidad. Helmut explica que las profundidades menores corresponden a valores encontrados en jmp_buf. En la salida de Gerd aparecen los 16 valores en ambas variantes; cool termina explícitamente con “Conclusion: Failed to find any defects.” La salida de hot no incluye esa última línea en el archivo, aunque Gerd confirma el éxito de ambas.
+
+El avance es importante porque permite comprobar el mecanismo de captura y reconocimiento de raíces conservadoras sin involucrar al compilador nativo de Elisp. En relación con el problema de alineación investigado ayer, un registro guardado fuera de los límites de palabra que examina el escáner puede pasar inadvertido; una prueba específica reduce la dependencia de fallos intermitentes durante la compilación de Emacs.
+
+Estado: prueba publicada y validada por Gerd; no se confirma en estos mensajes un merge definitivo de IGC ni que la prueba falle con la versión anterior sin corregir.
+
+* 2. ELPA: revisión del protocolo para múltiples versiones
+Philip Kaludercic anuncia que prepara un informe wishlist para centralizar las propuestas de revisión del protocolo ELPA. Actualmente solo se expone un tarball por paquete, por lo que elevar la versión mínima de Emacs impide que usuarios de versiones antiguas obtengan automáticamente la última versión compatible desde ese protocolo.
+
+Una posible evolución sería anunciar varias versiones con sus requisitos y seleccionar la compatible; es una explicación de diseño, no una especificación acordada. Philip remite a [[https://yhetil.org/emacs-devel/878qcvyoig.fsf@posteo.net/][un hilo anterior]].
+
+Estado: preparación de un informe; no se anuncia implementación ni número de bug.
+
+* 3. project.el: contexto de proyecto local al buffer
+Dmitry Gutov identifica el [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=66317#53][bug 66317, mensaje 53]] como antecedente del commit 18e2853b7df2c0f18eb6e5bc56b03af3943735d7 en master. El cambio en project-any-command establece project-current-directory-override de forma local al buffer, siguiendo el arreglo de project-switch-project (32ed6e610f4a29a6adebc89a7b37d1b4beb54ec1).
+
+El cambio afecta a lisp/progmodes/project.el: ocho inserciones y tres eliminaciones. Conceptualmente, el contexto queda asociado al buffer en lugar de depender únicamente de una vinculación dinámica temporal; el correo no incluye el diff completo ni describe todos los escenarios del bug. Sean Whitton confirma que la referencia le resulta útil.
+
+Estado: incorporado en master según la notificación de commit citada.
+
+* 4. Manual: depuración de crashes con ASLR y PIE
+Paul Eggert confirma que ha actualizado el nodo Crashing del manual en master. Las instrucciones antiguas, apropiadas alrededor del año 2000, ya no reflejaban la complejidad introducida por ASLR (aleatorización del espacio de direcciones) y PIE (ejecutables independientes de posición). Eli Zaretskii confirma el cherry-pick a la rama de lanzamiento.
+
+En términos generales, una dirección virtual de ejecución puede variar entre procesos; un desplazamiento relativo al módulo permite resolver símbolos con el binario correspondiente. El parche adjunto no está incluido en el archivo diario, por lo que no se reproduce el nuevo procedimiento exacto.
+
+Estado: aplicado en master y rama de lanzamiento.
+
+* 5. color.el: precisión hexadecimal configurable
+Juri Linkov pide enviar los parches al gestor de errores. Eli propone simplificar la modificación de color-name-darken y color-name-lighten: conservar la conversión existente y añadir digits-per-component a los argumentos de color-rgb-to-hex.
+
+#+begin_src emacs-lisp
+(apply 'color-rgb-to-hex
+       (append (apply 'color-hsl-to-rgb
+                      (apply 'color-lighten-hsl
+                             (append
+                              (apply 'color-rgb-to-hsl
+                                     (color-name-to-rgb name))
+                              (list percent))))
+               (list digits-per-component)))
+#+end_src
+
+La cadena es nombre → RGB → HSL → ajuste de luminosidad → RGB → hexadecimal. Pedro A. Aranda acepta la simplificación y se compromete a actualizar NEWS. Eli recomienda submit-emacs-patch para registrar el parche en el bug tracker.
+
+Estado: revisión aceptada por el autor; no se confirma commit.
+
+* 6. EWW: DuckDuckGo Lite
+Maximilian Cook aclara que Lite es una variante reducida de la interfaz HTML, sin mapas, imágenes ni IA según su interpretación, adecuada para navegadores sin CSS complejo como EWW. Continúa la propuesta de cambiar eww-search-prefix a https://lite.duckduckgo.com/lite/?q=.
+
+Estado: propuesta; no consta incorporación.
+
+* 7. Código como comunicación
+Amy Pillow discrepa de Richard Stallman y distingue entre programa ejecutable, cuya finalidad es realizar una tarea, y código fuente, que considera un medio de comunicación entre especialidades de ingeniería. Es un debate de filosofía de desarrollo, no un cambio técnico ni una decisión del proyecto. Este mensaje carece de In-Reply-To y References; se relaciona con el hilo por asunto y cita explícita.
+
+* Balance
+| Componente | Mensajes | Estado |
+|------------+----------+--------|
+| IGC/MPS | 5 | scstest validado |
+| ELPA | 1 | Wishlist en preparación |
+| project.el | 3 | Cambio en master |
+| Manual | 2 | Master y rama de lanzamiento |
+| color.el | 3 | Revisión pendiente de commit |
+| EWW | 1 | Propuesta |
+| Código como comunicación | 1 | Debate |
+
+Se han leído los 16 mensajes del archivo recuperado, sin recalcular el periodo. Se han agrupado por Message-ID, In-Reply-To y References, salvo el mensaje sin referencias indicado. No se han ejecutado pruebas ni inspeccionado los adjuntos ausentes del archivo.
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/reports/2026-12-18.org][Abrir informe Org en GitHub]]
