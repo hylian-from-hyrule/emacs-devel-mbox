@@ -1,0 +1,427 @@
+emacs-devel messages from 2026-12-18T18:15:00+01:00 to 2026-12-19T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-18T19:41:29+01:00
+From: Angelo Graziosi <angelo.g0@libero.it>
+Subject: Why to rebuild Emacs at each OS upgrade
+Message-ID: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+In-Reply-To: 
+References: 
+
+I build Emacs master on different OSs. On GNU/Linux I often build Emacs 
+on a machine and uses the binaries on another machine with the same OS. 
+Today there was the upgrade of Mint 22.3 to 27 on a machine and Emacs 
+stopped to start because it does not find a .so library. I know about 
+this issue but _why_ it occurs? Could we build Emacs statically? Is 
+there a configure flag to avoid this rebuilding?
+
+On that machine I have Brave Browser installed and it continues to work 
+also after the upgrade.
+
+Rebuilding Emacs just because the OS upgraded is a bit annoying.. also 
+because I now seeing the build failed.. :-(
+
+Let's see what occurred..
+
+
+Ciao,
+   Angelo.
+
+
+PS. Maybe there was a long thread about this issue, please, stop to 
+resume/restart another long thread....
+
+================================================================================
+Date: 2026-12-18T19:47:49+01:00
+From: tomas@tuxteam.de
+Subject: Re: code as communication.
+Message-ID: <ayV/1a+VHGB4Iyjm@tuxteam.de>
+In-Reply-To: <ea-mime-6b256641-74b1-7897c21b@app.mailo.com>
+References: <ea-mime-6b256641-74b1-7897c21b@app.mailo.com>
+
+On Fri, Dec 18, 2026 at 05:58:41PM +0100, Amy Pillow wrote:
+
+[...]
+
+> In my opinion, this view of code is misguided and wrong at the most
+> basic level [...]
+
+My take, too.
+
+  "Programming is the art of telling another human being what one
+   wants the computer to do"
+   -- Donald Ervin Knuth
+
+Cheers
+-- 
+t
+
+================================================================================
+Date: 2026-12-19T07:25:12+01:00
+From: <tomas@tuxteam.de>
+Subject: Re: Why to rebuild Emacs at each OS upgrade
+Message-ID: <ayYjSH6CJhZQfFus@tuxteam.de>
+In-Reply-To: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+References: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+
+On Fri, Dec 18, 2026 at 07:41:29PM +0100, Angelo Graziosi wrote:
+> I build Emacs master on different OSs. On GNU/Linux I often build Emacs on a
+> machine and uses the binaries on another machine with the same OS. Today
+> there was the upgrade of Mint 22.3 to 27 on a machine and Emacs stopped to
+> start because it does not find a .so library. I know about this issue but
+> _why_ it occurs? Could we build Emacs statically? Is there a configure flag
+> to avoid this rebuilding?
+
+This isn't as easy as it sounds. Libc, for one, likes to bind some features
+lately (name resolver, character converion...), i.e. it looks up things up
+at program start. Things like dlopen() won't work. And so on. There might
+be other libraries similar to libc.
+
+Besides, it isn't really better. Should one of your (now statically bound)
+libs have a vulnerability, you'll have to chase each and every one of your
+statically bound applications instead of "just" upgrading your OS.
+
+If you want to go this path, perhaps you'll have more luck replacing the
+GNU libc by something lighter, like musl [1].
+
+Cheers
+--
+t
+
+================================================================================
+Date: 2026-12-19T08:51:10+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Why to rebuild Emacs at each OS upgrade
+Message-ID: <86y09llndd.fsf@gnu.org>
+In-Reply-To: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it> (message from
+ Angelo Graziosi on Fri, 18 Dec 2026 19:41:29 +0100)
+References: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+
+> Date: Fri, 18 Dec 2026 19:41:29 +0100
+> From: Angelo Graziosi <angelo.g0@libero.it>
+> 
+> I build Emacs master on different OSs. On GNU/Linux I often build Emacs 
+> on a machine and uses the binaries on another machine with the same OS. 
+> Today there was the upgrade of Mint 22.3 to 27 on a machine and Emacs 
+> stopped to start because it does not find a .so library.
+
+Which library was missing, specifically? can you show the exact error
+message?
+
+Whether a reasonable solution exists depends on what library went AWOL
+as result of the system upgrade, and also how exactly you upgrade your
+system.
+
+> I know about this issue but _why_ it occurs? Could we build Emacs
+> statically? Is there a configure flag to avoid this rebuilding?
+
+Static linking might be possible, but it has its own problems.  For
+starters, some packages don't have static libraries at all.
+
+================================================================================
+Date: 2026-12-19T09:42:02+01:00
+From: Angelo Graziosi <angelo.g0@libero.it>
+Subject: Re: Why to rebuild Emacs at each OS upgrade
+Message-ID: <cb186b29-b2dd-4664-a48e-68c4edf2f353@libero.it>
+In-Reply-To: <86y09llndd.fsf@gnu.org>
+References: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+ <86y09llndd.fsf@gnu.org>
+
+Il 19/12/2026 08:51, Eli Zaretskii ha scritto:
+>> Date: Fri, 18 Dec 2026 19:41:29 +0100
+>> From: Angelo Graziosi <angelo.g0@libero.it>
+>>
+>> I build Emacs master on different OSs. On GNU/Linux I often build Emacs
+>> on a machine and uses the binaries on another machine with the same OS.
+>> Today there was the upgrade of Mint 22.3 to 27 on a machine and Emacs
+>> stopped to start because it does not find a .so library.
+> 
+> Which library was missing, specifically? can you show the exact error
+> message?
+> 
+libxml2.so.2: now it has libxml2.so.16... I could symlink that (as I did 
+in the past) but now I preferred to rebuild Emacs.. and it is already 
+running... I am not sure it is always that library which breaks the things.
+
+I just wonder why Brave and other apps installed there did non need to 
+be rebuilt/updated..
+
+Anyway, thanks.
+
+================================================================================
+Date: 2026-12-19T11:28:05+01:00
+From: =?UTF-8?Q?Johan_Myr=C3=A9en?= <johan.myreen@gmail.com>
+Subject: Re: Why to rebuild Emacs at each OS upgrade
+Message-ID: <CA+TD5hhPkc4zmoyfwXUeOAznAyF_h1HKE+z=0K204Ur1ev9udw@mail.gmail.com>
+In-Reply-To: <cb186b29-b2dd-4664-a48e-68c4edf2f353@libero.it>
+References: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+ <86y09llndd.fsf@gnu.org> <cb186b29-b2dd-4664-a48e-68c4edf2f353@libero.it>
+
+On Sat, 19 Dec 2026 at 10:43, Angelo Graziosi <angelo.g0@libero.it> wrote:
+
+> libxml2.so.2: now it has libxml2.so.16... I could symlink that (as I did
+> in the past) but now I preferred to rebuild Emacs.. and it is already
+> running... I am not sure it is always that library which breaks the things.
+>
+
+To me, this looks like a problem with the Linux distribution. It should
+update the /usr/lib/libxml2.so symlink to point to the correct version when
+the library is updated.
+
+What does 'ldd /path/to/emacs | grep libxml2' say?
+
+================================================================================
+Date: 2026-12-19T12:29:19+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <87cxqxjypc.fsf@gmail.com>
+In-Reply-To: <jwvld5m36c5.fsf-monnier+emacs@gnu.org>
+References: <m2o6aketfb.fsf@fclr.net> <87tskcjjmo.fsf@gmail.com>
+ <jwvld5m36c5.fsf-monnier+emacs@gnu.org>
+
+>>>>> On Fri, 18 Dec 2026 11:25:19 -0500, Stefan Monnier via "Emacs development discussions." <emacs-devel@gnu.org> said:
+
+    >> At the risk of opening yet-another-can-of-worms: doesnʼt ddg have a
+    >> 'noai' version? We could make that the default, and have 'lite' as an
+    >> option in the defcustom.
+
+    Stefan> What would be the advantage of `noai.ddg` over `lite.ddg`?
+
+I have a vague recollection that 'noai' meant "donʼt show me ai
+results, and donʼt feed your ai on my searches", but Iʼm not certain
+about the second clause.
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-19T13:39:42+01:00
+From: Andreas Schwab <schwab@linux-m68k.org>
+Subject: Re: Why to rebuild Emacs at each OS upgrade
+Message-ID: <87jyl5v3zl.fsf@igel.home>
+In-Reply-To: <CA+TD5hhPkc4zmoyfwXUeOAznAyF_h1HKE+z=0K204Ur1ev9udw@mail.gmail.com>
+References: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+ <86y09llndd.fsf@gnu.org>
+ <cb186b29-b2dd-4664-a48e-68c4edf2f353@libero.it>
+ <CA+TD5hhPkc4zmoyfwXUeOAznAyF_h1HKE+z=0K204Ur1ev9udw@mail.gmail.com>
+
+On Dez 19 2026, Johan Myréen wrote:
+
+> To me, this looks like a problem with the Linux distribution. It should
+> update the /usr/lib/libxml2.so symlink to point to the correct version when
+> the library is updated.
+
+That's exactly what it did.  But of course, it's totally besides the
+point, because libxml2.so is only used by the link editor.  The whole
+point of changing the soname of the runtime library is because the ABI
+has changed, and only recompilation can update that.
+
+-- 
+Andreas Schwab, schwab@linux-m68k.org
+
+================================================================================
+Date: 2026-12-19T15:10:14+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <87bj6hcqez.fsf@posteo.net>
+In-Reply-To: <87cxqxjypc.fsf@gmail.com>
+References: <m2o6aketfb.fsf@fclr.net> <87tskcjjmo.fsf@gmail.com>
+ <jwvld5m36c5.fsf-monnier+emacs@gnu.org> <87cxqxjypc.fsf@gmail.com>
+
+Robert Pluim <rpluim@gmail.com> writes:
+
+>>>>>> On Fri, 18 Dec 2026 11:25:19 -0500, Stefan Monnier via "Emacs development discussions." <emacs-devel@gnu.org> said:
+>
+>     >> At the risk of opening yet-another-can-of-worms: doesnʼt ddg have a
+>     >> 'noai' version? We could make that the default, and have 'lite' as an
+>     >> option in the defcustom.
+>
+>     Stefan> What would be the advantage of `noai.ddg` over `lite.ddg`?
+>
+> I have a vague recollection that 'noai' meant "donʼt show me ai
+> results, and donʼt feed your ai on my searches", but Iʼm not certain
+> about the second clause.
+
+Kind of, see https://duckduckgo.com/duckduckgo-help-pages/ai-features/about-noaiduckduckgocom
+
+        Searching on noai.duckduckgo.com works the same as search on
+        duckduckgo.com, except all AI features are turned off and
+        AI-generated images are filtered out of results by default
+
+I don't think we should make that decision for users.
+
+> Robert
+
+================================================================================
+Date: 2026-12-19T15:56:44+01:00
+From: Robert Pluim <rpluim@gmail.com>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <874ic9jp3n.fsf@gmail.com>
+In-Reply-To: <87bj6hcqez.fsf@posteo.net>
+References: <m2o6aketfb.fsf@fclr.net> <87tskcjjmo.fsf@gmail.com>
+ <jwvld5m36c5.fsf-monnier+emacs@gnu.org> <87cxqxjypc.fsf@gmail.com>
+ <87bj6hcqez.fsf@posteo.net>
+
+>>>>> On Sat, 19 Dec 2026 14:10:14 +0000, Philip Kaludercic <philipk@posteo.net> said:
+
+    Philip> Robert Pluim <rpluim@gmail.com> writes:
+    >>>>>>> On Fri, 18 Dec 2026 11:25:19 -0500, Stefan Monnier via "Emacs development discussions." <emacs-devel@gnu.org> said:
+    >> 
+    >> >> At the risk of opening yet-another-can-of-worms: doesnʼt ddg have a
+    >> >> 'noai' version? We could make that the default, and have 'lite' as an
+    >> >> option in the defcustom.
+    >> 
+    Stefan> What would be the advantage of `noai.ddg` over `lite.ddg`?
+    >> 
+    >> I have a vague recollection that 'noai' meant "donʼt show me ai
+    >> results, and donʼt feed your ai on my searches", but Iʼm not certain
+    >> about the second clause.
+
+    Philip> Kind of, see https://duckduckgo.com/duckduckgo-help-pages/ai-features/about-noaiduckduckgocom
+
+    Philip>         Searching on noai.duckduckgo.com works the same as search on
+    Philip>         duckduckgo.com, except all AI features are turned off and
+    Philip>         AI-generated images are filtered out of results by default
+
+    Philip> I don't think we should make that decision for users.
+
+But we can offer it in the defcustom, and have 'lite' as the default.
+
+Robert
+--
+
+================================================================================
+Date: 2026-12-19T16:23:20+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <87y09lb8gp.fsf@posteo.net>
+In-Reply-To: <874ic9jp3n.fsf@gmail.com>
+References: <m2o6aketfb.fsf@fclr.net> <87tskcjjmo.fsf@gmail.com>
+ <jwvld5m36c5.fsf-monnier+emacs@gnu.org> <87cxqxjypc.fsf@gmail.com>
+ <87bj6hcqez.fsf@posteo.net> <874ic9jp3n.fsf@gmail.com>
+
+Robert Pluim <rpluim@gmail.com> writes:
+
+>>>>>> On Sat, 19 Dec 2026 14:10:14 +0000, Philip Kaludercic <philipk@posteo.net> said:
+>
+>     Philip> Robert Pluim <rpluim@gmail.com> writes:
+>     >>>>>>> On Fri, 18 Dec 2026 11:25:19 -0500, Stefan Monnier via "Emacs development discussions." <emacs-devel@gnu.org> said:
+>     >> 
+>     >> >> At the risk of opening yet-another-can-of-worms: doesnʼt ddg have a
+>     >> >> 'noai' version? We could make that the default, and have 'lite' as an
+>     >> >> option in the defcustom.
+>     >> 
+>     Stefan> What would be the advantage of `noai.ddg` over `lite.ddg`?
+>     >> 
+>     >> I have a vague recollection that 'noai' meant "donʼt show me ai
+>     >> results, and donʼt feed your ai on my searches", but Iʼm not certain
+>     >> about the second clause.
+>
+>     Philip> Kind of, see https://duckduckgo.com/duckduckgo-help-pages/ai-features/about-noaiduckduckgocom
+>
+>     Philip>         Searching on noai.duckduckgo.com works the same as search on
+>     Philip>         duckduckgo.com, except all AI features are turned off and
+>     Philip>         AI-generated images are filtered out of results by default
+>
+>     Philip> I don't think we should make that decision for users.
+>
+> But we can offer it in the defcustom, and have 'lite' as the default.
+
+True, I forgot that; but there does come a point where we should also
+ask ourselves how willing we are to "endorse" DDG.  Is there any GNU/FSF
+stance that we could rely on here?
+
+================================================================================
+Date: 2026-12-19T16:41:22+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <875wwpffcd.fsf@localhost>
+In-Reply-To: <87a4mg9v6c.romacs@thanosapollo.org>
+References: <877bis35nn.fsf@gmail.com> <861p8haw7h.fsf@gmail.com>
+ <86zev5jamu.fsf@gnu.org> <864idca2zs.fsf@gmail.com>
+ <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support> <86fqwdijoj.fsf@gnu.org>
+ <87a4mhwkuu.romacs@thanosapollo.org> <87ecbsn2zk.fsf@posteo.net>
+ <87a4mg9v6c.romacs@thanosapollo.org>
+
+Thanos Apollo <public@thanosapollo.org> writes:
+
+> Agreed, implementing the harness itself in Emacs Lisp makes no sense;
+> each harness has to live out of process under an external supervisor
+> talking to Emacs over a socket or MCP relay.
+
+I disagree.
+While some parts of harness indeed make more sense to implement outside
+Emacs for practical reasons, as you name them, it is important to keep
+harness flexible - I want to be able to customize most aspect of it.
+Elisp is ideal tool for such customization - I can alter Elisp harness in
+place, without restart, or add custom code configuration. IMHO, nothing,
+maybe except DeepSeek harness (so I heard) comes close.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-19T17:05:32+01:00
+From: Thanos Apollo <public@thanosapollo.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87jyl5i7cj.romacs@thanosapollo.org>
+In-Reply-To: <875wwpffcd.fsf@localhost>
+References: <877bis35nn.fsf@gmail.com> <86zev5jamu.fsf@gnu.org>
+ <864idca2zs.fsf@gmail.com> <86o6bkj6fu.fsf@gnu.org>
+ <87y0anrffj.fsf@web.de> <E1xW1NX-00DJRD-EK@fencepost.gnu.org>
+ <87a4mxpfh6.fsf@web.de> <874id5pfby.fsf@web.de>
+ <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support>
+ <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support>
+ <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support>
+ <86fqwdijoj.fsf@gnu.org> <87a4mhwkuu.romacs@thanosapollo.org>
+ <87ecbsn2zk.fsf@posteo.net> <87a4mg9v6c.romacs@thanosapollo.org>
+ <875wwpffcd.fsf@localhost>
+
+Ihor Radchenko <yantar92@posteo.net> writes:
+
+> Thanos Apollo <public@thanosapollo.org> writes:
+>
+>> Agreed, implementing the harness itself in Emacs Lisp makes no sense;
+>> each harness has to live out of process under an external supervisor
+>> talking to Emacs over a socket or MCP relay.
+>
+> I disagree.
+> While some parts of harness indeed make more sense to implement outside
+> Emacs for practical reasons, as you name them, it is important to keep
+> harness flexible - I want to be able to customize most aspect of it.
+> Elisp is ideal tool for such customization - I can alter Elisp harness in
+> place, without restart, or add custom code configuration. IMHO, nothing,
+> maybe except DeepSeek harness (so I heard) comes close.
+
+I suspect we might be using the term "harness" to mean different things,
+and operating at a different scale.
+
+By harness I mean the agent loop, tools, context management etc.
+Looking at my logs, I've spawned 427 subagents today, with up to 33
+running concurrently.  Given its concurrency model, I don't think Elisp
+is the right tool for the job.
+
+As for customization, I agree entirely.  That's what I've used elisp for
+in Romacs[1].  IMHO the point of an ADE is to let you bring your own
+harnesses and glue them together (either with elisp or X tool).
+
+[1] https://github.com/romacs-org/romacs/tree/master/lisp/agents
+
+-- 
+Thanos Apollo ☧
+https://thanosapollo.org
+
