@@ -1,0 +1,64 @@
+#+TITLE: Emacs-devel Daily Report — 19 de diciembre de 2026
+#+LANGUAGE: es
+#+DATE: 2026-12-19
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/reports/2026-12-19.org][Informe Org]] · [[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-19.txt][Correos originales]]
+
+Periodo del archivo: 18 de diciembre, 18:15 → 19 de diciembre, 18:15 (Madrid). 13 mensajes, cuatro hilos. La discusión principal es la compatibilidad binaria de Emacs tras actualizar Linux; también destaca el desacuerdo sobre la arquitectura de agentes en Emacs Lisp.
+
+* 1. Emacs y las actualizaciones de Linux: ABI y SONAME
+Angelo Graziosi informa de que su compilación de master deja de arrancar tras actualizar Mint: falta libxml2.so.2 y el sistema dispone de libxml2.so.16. Recompilar Emacs resuelve el problema. Pregunta por el enlace estático y por qué Brave sigue funcionando.
+Tomas señala las dificultades de enlazar estáticamente glibc (resolución de nombres, conversiones de caracteres y carga dinámica), y el coste de tener que reconstruir aplicaciones cuando una biblioteca incorporada contiene una vulnerabilidad. Sugiere explorar musl. Eli pide identificar la biblioteca concreta y advierte que algunos paquetes no ofrecen bibliotecas estáticas.
+Johan Myréen propone revisar el enlace libxml2.so y ejecutar:
+#+begin_src sh
+ldd /ruta/a/emacs | grep libxml2
+#+end_src
+Andreas Schwab aclara que libxml2.so es el nombre empleado por el enlazador durante la compilación, mientras que el SONAME identifica la ABI requerida en ejecución. Actualizar el enlace genérico no resuelve la dependencia antigua.
+
+** Explicación técnica adicional
+Al enlazar con -lxml2, el enlazador encuentra libxml2.so y normalmente registra el SONAME de la biblioteca en DT_NEEDED del ELF. El cargador busca ese nombre en ejecución. Si cambia de libxml2.so.2 a libxml2.so.16, el ejecutable anterior no se adapta automáticamente. Crear un enlace simbólico entre ambas versiones no garantiza compatibilidad y puede provocar errores o corrupción. Recompilar contra las nuevas cabeceras y biblioteca es la solución comprobada en este caso; alternativamente, una biblioteca de compatibilidad auténtica podría conservar la ABI anterior.
+#+begin_src sh
+readelf -d /ruta/a/emacs | grep NEEDED
+readelf -d /ruta/a/libxml2.so.16 | grep SONAME
+#+end_src
+Estos comandos son ejemplos adicionales, no pruebas ejecutadas. No se conoce el motivo concreto por el que Brave sigue funcionando: podría usar dependencias diferentes o empaquetadas de otra forma. No se identifica una opción de configure que garantice portabilidad entre versiones de distribución.
+Estado: incidencia resuelta para Angelo mediante recompilación; sin cambio propuesto en Emacs.
+
+* 2. EWW: DuckDuckGo Lite frente a No AI
+Robert Pluim recuerda que la variante noai podría desactivar resultados de IA y quizá impedir el uso de búsquedas para IA, pero expresa incertidumbre sobre esto último. Philip Kaludercic remite a [[https://duckduckgo.com/duckduckgo-help-pages/ai-features/about-noaiduckduckgocom][la documentación de DuckDuckGo]], según la cual se desactivan funciones de IA y se filtran por defecto imágenes generadas por IA. No queda acreditada la afirmación sobre entrenamiento.
+Philip no quiere imponer esa elección. Robert propone ofrecer No AI como opción del defcustom y mantener Lite como valor predeterminado. Philip acepta considerar la opción, pero pregunta si existe una postura de GNU/FSF que oriente hasta qué punto respaldar a DuckDuckGo.
+#+begin_src elisp
+(setq eww-search-prefix "https://lite.duckduckgo.com/lite/?q=")
+#+end_src
+Ejemplo de configuración de la propuesta, no cambio confirmado.
+Estado: debate abierto; no consta incorporación del parche ni respuesta sobre la postura GNU/FSF.
+
+* 3. Agentes: harness externo frente a Emacs Lisp
+En el hilo de vibe-spell, Ihor Radchenko discrepa de Thanos Apollo sobre ejecutar el harness fuera de Emacs bajo un supervisor externo conectado por socket o relay MCP. Ihor admite que algunas partes pueden ser más prácticas fuera del editor, pero defiende Elisp por permitir modificar el comportamiento en caliente, sin reiniciar, y añadir código de configuración. Menciona DeepSeek como posible excepción comparable, de oídas.
+Thanos distingue el bucle del agente, herramientas y gestión de contexto de la personalización. Comunica 427 subagentes lanzados durante el día y hasta 33 simultáneos. Considera que el modelo de concurrencia de Elisp no es apropiado para esa escala, pero coincide en usarlo como capa de integración. En su visión de un ADE, el usuario puede aportar sus propios harnesses y componerlos mediante Elisp u otras herramientas.
+[[https://github.com/romacs-org/romacs/tree/master/lisp/agents][Código de integración de agentes de Romacs citado por Thanos]].
+
+** Comparación arquitectónica (análisis adicional)
+| Capa | Harness externo | Harness en Elisp |
+|------+-----------------+-----------------|
+| Bucle y herramientas | Supervisor independiente | Integración directa |
+| Concurrencia | Procesos o workers externos | Condicionada por el modelo de ejecución de Emacs |
+| Personalización | API o capa Elisp | Modificación en caliente |
+| Aislamiento | Posible separación de procesos | Comparte el proceso del editor |
+Una arquitectura híbrida puede dejar la ejecución concurrente y el contexto en procesos externos, y mantener en Elisp la configuración, presentación y composición. Es una interpretación, no una decisión acordada. Las cifras de Thanos son observaciones de sus logs, no benchmarks comparativos.
+Estado: desacuerdo arquitectónico abierto; no consta decisión sobre la admisión de vibe-spell en ELPA.
+
+* 4. Código como comunicación
+Tomas coincide con Amy Pillow y cita a Donald Knuth para defender que programar también comunica a otras personas lo que se desea que haga el ordenador. No se anuncia ningún cambio técnico.
+
+* Balance
+| Hilo | Mensajes | Estado |
+|------+----------+--------|
+| ABI y enlace de Emacs | 6 | Recompilación exitosa |
+| EWW | 4 | Propuesta en debate |
+| vibe-spell / agentes | 2 | Debate arquitectónico |
+| Código como comunicación | 1 | Debate |
+| Total | 13 | |
+No hay mensajes nuevos sobre IGC, MPS o redisplay de Romacs en este archivo; esto no implica ausencia de actividad fuera de su periodo. Se ha leído el archivo completo, agrupando por Message-ID, In-Reply-To y References, sin recalcular el intervalo. No se han ejecutado comandos ni verificado independientemente las afirmaciones de los participantes.
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/reports/2026-12-19.org][Abrir informe Org]] · [[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-19.txt][Fuente original]]
