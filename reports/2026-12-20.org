@@ -1,0 +1,51 @@
+#+TITLE: Emacs-devel Daily Report — 20 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo del archivo: 19 de diciembre, 18:15 → 20 de diciembre, 18:15 (CET).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-20.txt][Correos originales]]
+
+* Resumen
+Seis mensajes, dos familias de conversación. El asunto principal es la revisión de contribuciones generadas por LLM: se discuten la comprensión del código, la confianza en sus autores y los criterios de admisión. También se aclara el comportamiento del enlazado dinámico tras una actualización de Linux.
+
+* 1. Compatibilidad binaria tras actualizar Linux
+Benjamin Riefenstahl responde a Angelo Graziosi. Una actualización mayor puede implicar cambios de ABI; recompilar una aplicación enlazada contra una versión anterior es entonces normal. El enlazador registra la dependencia de la biblioteca (habitualmente su SONAME), y el paquete puede proporcionar enlaces de compatibilidad si realmente conserva la ABI. Benjamin considera que el comportamiento descrito es el esperado.
+
+Como explicación técnica adicional, DT_NEEDED identifica la dependencia del ejecutable ELF; no basta con actualizar el enlace genérico de desarrollo. Se puede inspeccionar con:
+
+#+begin_src sh
+readelf -d /ruta/a/emacs | grep NEEDED
+ldd /ruta/a/emacs
+#+end_src
+
+No se recomienda crear enlaces entre versiones incompatibles sin comprobar la ABI. No hay parche propuesto ni nueva solución distinta de la recompilación.
+
+* 2. ELPA y revisión de código generado por LLM
+** Joel Reicher: criterios de revisión
+Responde a Ihor Radchenko, quien preguntaba si los parches total o parcialmente generados por LLM deberían revisarse con reglas más estrictas. Joel defiende al menos una actitud diferente: considera que un autor humano intenta comprender su código y que sus errores pueden seguir patrones previsibles, mientras que los defectos de un LLM pueden ser artefactos inesperados de lagunas en las instrucciones y pruebas. Es una valoración, no un resultado experimental. En el contexto citado, Stallman defendía rechazar cambios difíciles de comprender incluso bajo presión por resolver un problema.
+
+** Amy Pillow: procedencia y confianza
+Acepta una revisión diferenciada, pero cuestiona la ausencia de intencionalidad: señala la influencia de usuarios, instrucciones de sistema, clasificadores y entrenamiento. Considera que revelar los prompts no elimina toda incertidumbre sobre la procedencia. En una segunda respuesta cita el incidente de xz-utils como ejemplo de abuso de confianza en la cadena de suministro. Expresa una opinión negativa sobre las intenciones de empresas de IA; el archivo no aporta pruebas que permitan generalizar esa acusación.
+
+** Philip Kaludercic: calidad observable y criterios de admisión
+Pregunta cómo distinguir comprensión real de simulada en la práctica. Según su experiencia revisando contribuciones Elisp, considera que los LLM, especialmente en entornos agénticos, pueden superar al programador medio; no presenta benchmarks. Señala una posible debilidad en el diseño de interfaces para la TUI bidimensional de Emacs. En su respuesta final plantea que, si un colaborador asistido por LLM o un agente autónomo se comporta como otro colaborador sin causar problemas, resulta difícil establecer un criterio general y justo de exclusión. Deja expresamente aparte las cuestiones éticas y legales.
+
+** Tomas: evaluación colectiva
+Cuestiona la visión individualista de la inteligencia y propone considerar la evaluación por grupos humanos capaces de deliberar y preparar preguntas. Philip responde que la comunidad de desarrolladores de Emacs sería, en cierto sentido, quien evalúa las contribuciones. Coincide en no reducir al ser humano a una máquina de procesamiento de datos y sugiere trasladar la discusión filosófica a emacs-tangents.
+
+** Implicaciones técnicas (análisis adicional)
+La discusión distingue tres dimensiones: corrección observable del parche (pruebas y revisión), comprensibilidad y mantenibilidad, y confianza/procedencia en la cadena de suministro. Superar pruebas no demuestra por sí solo ausencia de defectos o comportamiento malicioso. Una revisión de invariantes, efectos secundarios y casos límite puede ser útil con independencia del origen del código. No se acuerda una política nueva ni la admisión de vibe-spell.
+
+* 3. Agrupación de mensajes
+Cinco mensajes pertenecen a la familia vibe-spell/chatbot intentionality. Joel responde a un mensaje anterior al periodo; Amy inicia una rama con cabeceras de respuesta vacías, vinculada por cita explícita a Joel. Philip responde a Amy; la segunda intervención de Amy y la de Tomas responden a Philip; Philip cierra respondiendo a Tomas. El mensaje de Benjamin constituye una familia separada, con padre fuera del archivo.
+
+| Familia | Mensajes | Estado |
+|---------+----------+--------|
+| ABI y enlazado dinámico | 1 | Comportamiento explicado |
+| Vibe-spell / revisión LLM | 5 | Debate abierto |
+| Total | 6 | |
+
+* 4. Seguimiento
+No hay mensajes nuevos sobre IGC, MPS, redisplay de Romacs o EWW en este archivo. Esto no implica ausencia de actividad fuera de él. No se presentan nuevos parches, commits ni benchmarks en los seis mensajes.
+
+* Alcance
+Archivo completo leído sin recalcular el periodo. Los comandos ELF y las implicaciones de revisión son explicaciones adicionales propias; no se han ejecutado comandos ni verificado independientemente las opiniones de los participantes.
