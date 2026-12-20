@@ -74583,3 +74583,947 @@ W7XZfHxxxXcQOpjr+I206bFildqXrQI=
 --=-=-=--
 
 
+From MAILER-DAEMON Sat Dec 19 18:55:22 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xf4Go-0008Qe-GN
+	for mharc-emacs-devel@gnu.org; Sat, 19 Dec 2026 18:55:22 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <joel.reicher@gmail.com>)
+ id 1xf4Gm-0008QT-9q
+ for emacs-devel@gnu.org; Sat, 19 Dec 2026 18:55:20 -0500
+Received: from mail-dy1-x132d.google.com ([2607:f8b0:4864:20::132d])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <joel.reicher@gmail.com>)
+ id 1xf4Gj-00054N-Nw
+ for emacs-devel@gnu.org; Sat, 19 Dec 2026 18:55:20 -0500
+Received: by mail-dy1-x132d.google.com with SMTP id
+ 5a478bee46e88-387486ad5abso5482457eec.0
+ for <emacs-devel@gnu.org>; Sat, 19 Dec 2026 15:55:17 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1797724516; x=1798329316; darn=gnu.org;
+ h=content-type:mime-version:user-agent:message-id:date:references
+ :in-reply-to:subject:cc:to:from:from:to:cc:subject:date:message-id
+ :reply-to:content-type;
+ bh=xukuzh9wvSk/8vGS+OzhBqDfxc4S5w7eCx5QkXbTggA=;
+ b=ttVC+r0E+tNa3PXQZ5GQIoOtE/O9EYzT6QicaEcypi0etXMB7DO75yUDkxuieZBVLq
+ NUOZUpD21UekKodonYy1d1R72dbaYIoKgIBwvA/A+p1i5K3/93xmm+R6DhSZSSjtlB7C
+ I6QeQQTvJLcPsapXsNmnLGnn4rREzK5v4qIxjI0Ds9Q1FC3mcgYiVmbKDgRAaa5tSToF
+ iReNZ2To73iOTOsd1rF2p0FKWKj5J4md0RXg3FdS6tuxc+2B8evf1FkNLgNShPFFZVK4
+ hyKoEyitEi84f84L4a2RE0swNqE/dSJ1xx+yyir/QGnHj6ZwdF69SbfXgUkxqALSSSJJ
+ UjfA==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1797724516; x=1798329316;
+ h=content-type:mime-version:user-agent:message-id:date:references
+ :in-reply-to:subject:cc:to:from:x-gm-gg:x-gm-message-state:from:to
+ :cc:subject:date:message-id:reply-to:content-type;
+ bh=xukuzh9wvSk/8vGS+OzhBqDfxc4S5w7eCx5QkXbTggA=;
+ b=hsgiSvuwv8yoHnvmiYLCT0NxqchyV19wts0oy68JdSCxTnGUFQz4u5497QfXmebaxf
+ rNeFZTVccYreeuEZGFNd24BhLEWKG1BjX686HxFEnSyi8KVZ1SWf/xRaorpXgGxBigJ/
+ Cgc80X1pL9CQukFOCBi9N7NnBoc/8pDuS6Z1g5gogUVKIrCtjIUu9bl3fgNtBHgr8z0z
+ DKvh2DU2h/feX/9+GZ2pZD1Zk9aHwRs295tNMgxf9swIGBH8GrDXpEnrsMYYVwzvDhwS
+ CjwkYmmJbB1rYQLS4bqJM8xfRHD6hNAK+aiSZZIb4kxpJHcZgYPPeInE8XzqrCsBTkcl
+ RXdA==
+X-Forwarded-Encrypted: i=1;
+ AL+hErGZAoPNVwyBSAfC9rKOOAjHohok/zCllkws8T5iEU63RjjKHyHrosYEpgQqnc7k4vWxkjl+3aQJszOyUQ==@gnu.org
+X-Gm-Message-State: AB4q+uHCOdU+C325mqPXd9yTJhZ05ffO80R3Q71pu6OVJ3PDhEB2tOid
+ xwZdhesEi/tzxqLirGBjV9kwAbWgyWfbzFfk6RjUqMIDE8d53a76iTVfZeq2Tp8DPXE=
+X-Gm-Gg: AZFdTZes0HMFWpSJsAkQIAmKIVwSmfTabpCdrH1WFxGTXgfKDHK4nU5xO0vb93AfivU
+ PJvE8Ml/Hrd4w1lBuSK6Vr4O/vWk/PNyi7R2yvIdAnhK5209+UgFSW0WAD4mrHU9Y1OIk3pJ1gu
+ tMLvHzOjQZe0duWCmnouzLdkNUo5VWWV/Xsy6SBxf/v8SL/WNJ6EmiM8gw6bNxAwlT4+xVkRKF+
+ tGkgMtbM/LgBZqVoT+vNm9ze6rvgIB5iHMb7uPLA/pUq0HXPn/jr6I272KY6RE0fGbQbTRc2Mwy
+ G/ptT8TFFLUkKLZq4p3xDuyoevgW65U80g/VM6uYMzuaKnqNm6ebsXMLVTQzgfu+dG+Vy/U0TLA
+ Cs/gvM88Apo3EorxuNStnHLzzYngrmeD+bobdwgE/3oItnQork8MDdwpGWG3dQuP8qxTwHbQlJ3
+ aXZgNiy+SazzUJ1PLHZ0x6xj19DCtgEIfTdee4YRhOsVBSnqPDsZSji0gERctUJdH19boXZ7YD2
+ vET3wG1oGtc1jZfWM0etwyy08++i4SEUkyZIAQd2lSrg4ISm//+0XcCG5kpRlJ4jTiJtvXRa+TB
+ U+9Xkg05yd2AzG7mzjoJmh2krEFPgGACMh16Svw+/VuF00MsT8OlFVDXVXp+glDgys5AdSxJ03P
+ u05Me4DhZbVJpQQbsNSQ=
+X-Received: by 2002:a05:7300:30c8:b0:383:71a:2b14 with SMTP id
+ 5a478bee46e88-38a9a38e6dfmr4127662eec.10.1797724515847; 
+ Sat, 19 Dec 2026 15:55:15 -0800 (PST)
+Received: from LAPTOP-7LNAIJA0 ([180.181.249.90])
+ by smtp.gmail.com with ESMTPSA id
+ a92af1059eb24-1c1601896besm9711926c88.12.2026.12.19.15.55.11
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sat, 19 Dec 2026 15:55:15 -0800 (PST)
+From: Joel Reicher <joel.reicher@gmail.com>
+To: Ihor Radchenko <yantar92@posteo.net>
+Cc: rms@gnu.org,  tomas@tuxteam.de,  eliz@gnu.org,  arne_bab@web.de,
+ philipk@posteo.net,  shipmints@gmail.com,  arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Subject: Re: ELPA submission: vibe-spell
+In-Reply-To: <87cxrpp40g.fsf@localhost>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org>
+ <87jym6nvm3.fsf@web.de> <86ld6mgsun.fsf@gnu.org>
+ <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org>
+ <awKKjWVIzRNTCbVT@tuxteam.de> <87o6bh74ne.fsf@localhost>
+ <E1xWo7e-004FgT-Fi@fencepost.gnu.org> <87cxrpp40g.fsf@localhost>
+Date: Sun, 20 Dec 2026 10:55:05 +1100
+Message-ID: <86jyl4n7vq.fsf@gmail.com>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; format=flowed
+Received-SPF: pass client-ip=2607:f8b0:4864:20::132d;
+ envelope-from=joel.reicher@gmail.com; helo=mail-dy1-x132d.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sat, 19 Dec 2026 23:55:20 -0000
+
+Ihor Radchenko <yantar92@posteo.net> writes:
+
+> Richard Stallman <rms@gnu.org> writes:
+>
+>>>> Yes, the maintainers can push back there. As much as I admire 
+>>>> current maintainership, I fear this will become a superhuman 
+>>>> task.
+>>
+>>> Do you have any reasons to believe that addressing this 
+>>> potential issues needs to be done earlier rather than later? 
+>>> If earlier, how earlier? Or is there any specific condition 
+>>> you have in mind?
+>>
+>> The crucial moments will be those when we face the choice of 
+>> trusting a proposed change from an LLM, or leaving a problem 
+>> unfixed for a time.  We are likely to feel pressure to accept 
+>> the change.
+>>
+>> If the change is easy to understand, it may do no harm (in 
+>> terms of design) to accept it.  But if it is hard to 
+>> understand, we should decline it.
+>>
+>> We can help ourselves stay ready to say no if we practice the 
+>> will power to say no.
+>
+> Do you think that we should exercise more strict rules when 
+> reviewing fully or partially LLM-generated patches compared to 
+> human-written? Or should the rules be the same?
+
+I think it's straightforward to argue for at least a different 
+attitude to reviewing LLM-generated code.
+
+No matter how bad human-written code is, the author has at least 
+attempted to understand it, and there is an intentionality that 
+makes it sensible to say faults in the code are "mistakes". A 
+reviewer can look for "likely mistakes".
+
+An LLM has no such intentionality. Undesirable features in the 
+code are not mistakes; they are (probably unpredictable) artefacts 
+filling gaps in prompts and testing, and I think they are harder 
+to spot.
+
+Regards,
+
+        - Joel 
+
+
+From MAILER-DAEMON Sun Dec 20 06:52:37 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xfFSu-0004EU-Um
+	for mharc-emacs-devel@gnu.org; Sun, 20 Dec 2026 06:52:36 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <b.riefenstahl@turtle-trading.net>)
+ id 1xfFSs-0004DJ-Hp
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 06:52:34 -0500
+Received: from mail.turtle-trading.net ([18.197.215.73])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <b.riefenstahl@turtle-trading.net>)
+ id 1xfFSq-0004uW-2P
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 06:52:34 -0500
+Received: from 187-234-142-46.pool.kielnet.net ([46.142.234.187] helo=arrian)
+ by mail.turtle-trading.net with esmtpsa (TLS1.3) tls
+ TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (Exim 4.97)
+ (envelope-from <b.riefenstahl@turtle-trading.net>)
+ id 1xfFQd-000000009Fn-0Pps; Sun, 20 Dec 2026 12:50:15 +0100
+From: Benjamin Riefenstahl <b.riefenstahl@turtle-trading.net>
+To: Angelo Graziosi <angelo.g0@libero.it>
+Cc: emacs-devel@gnu.org
+Subject: Re: Why to rebuild Emacs at each OS upgrade
+In-Reply-To: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+References: <3b63484d-b662-4d57-8091-8354fb469d9b@libero.it>
+Date: Sun, 20 Dec 2026 12:50:15 +0100
+Message-ID: <87ik0o893c.fsf@turtle-trading.net>
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=18.197.215.73;
+ envelope-from=b.riefenstahl@turtle-trading.net; helo=mail.turtle-trading.net
+X-Spam_score_int: -18
+X-Spam_score: -1.9
+X-Spam_bar: -
+X-Spam_report: (-1.9 / 5.0 requ) BAYES_00=-1.9, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 20 Dec 2026 11:52:34 -0000
+
+Hi Angelo,
+
+Angelo Graziosi writes:
+> Today there was the upgrade of Mint 22.3 to 27 on a machine and Emacs
+> stopped to start because it does not find a .so library.
+
+Sounds like a major version upgrade.  This usually taken to imply an ABI
+change, so a recompile is supposed to be done.  It is usually done by
+the linker, it hard-codes the major version number into the dependency
+during linking.  If a package thinks that a library should be backwards
+compatible, it can of course provide symlinks during installation.
+
+This is working as designed, I think.
+
+HTH, benny
+
+
+From MAILER-DAEMON Sun Dec 20 07:24:35 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xfFxq-0003gu-KZ
+	for mharc-emacs-devel@gnu.org; Sun, 20 Dec 2026 07:24:34 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <amypillow@lavache.com>)
+ id 1xfFxo-0003gX-9F
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 07:24:33 -0500
+Received: from msg-2.mailo.com ([213.182.54.12] helo=mailo.com)
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <amypillow@lavache.com>)
+ id 1xfFxl-0007oo-U1; Sun, 20 Dec 2026 07:24:32 -0500
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lavache.com;
+ s=mailo; t=1797769463;
+ bh=mZXfDpjnUEUp8CaSghNEDu1enoO8Tg8MJW38KKoEQOY=;
+ h=X-EA-Auth:From:To:Cc:Date:Subject:MIME-Version:X-Mailer:
+ Message-ID:Content-Type:Content-Transfer-Encoding;
+ b=RJa1bQ/ewzKHUUfiUJP7htMjRxy8byMfBi8X/vDsj8X3dH0grvRStO8tQ9TSKwy+Q
+ Fj29f/qmwDTkW8VrqKsfyOqwfR1cgSgjMQsnqJCi9ryTONbXXacq62uK+A2xEhPopR
+ un8hA3OQ5VX2pSSMN7/TFg64nAAiDa9TvyuREbmw=
+Received: by app.mailo.com with http webmail; Sun, 20 Dec 2026
+ 13:24:23 +0100 (CET)
+X-EA-Auth: ntNOBGg37mhag/fT7cmM4IlvA2FlmV37fnQplyBqiNQOQbdVeiDmifPrsO9NAtmLL3rzakOdSO/9uzxXBUCUIuStw2JX6bU7
+From: "Amy Pillow" <amypillow@lavache.com>
+To: joel.reicher@gmail.com,
+ "Ihor Radchenko" <yantar92@posteo.net>
+Cc: rms@gnu.org, tomas@tuxteam.de, eliz@gnu.org, arne_bab@web.de,
+ philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Date: Sun, 20 Dec 2026 13:24:23 +0100 (CET)
+Subject: chatbot intentionality (was vibe-spell)
+X-Priority: 3
+MIME-Version: 1.0
+X-Mailer: COMS/EA26.06/r20261214
+Message-ID: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+Content-Type: text/plain;
+ charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=213.182.54.12; envelope-from=amypillow@lavache.com;
+ helo=mailo.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 20 Dec 2026 12:24:33 -0000
+
+---- Original message ----
+> From: Joel Reicher <joel.reicher@gmail.com>
+> To: Ihor Radchenko <yantar92@posteo.net>
+> Subject: Re: ELPA submission: vibe-spell
+> Date: 12/20/2026 00:55:05 Europe/Paris
+> Cc: rms@gnu.org;
+>       tomas@tuxteam.de;
+>       eliz@gnu.org;
+>       arne_bab@web.de;
+>       philipk@posteo.net;
+>       shipmints@gmail.com;
+>       arstoffel@gmail.com;
+>       emacs-devel@gnu.org
+>=20
+> Ihor Radchenko <yantar92@posteo.net> writes:
+>=20
+> > Richard Stallman <rms@gnu.org> writes:
+> >>
+> >> The crucial moments will be those when we face the choice of=20
+> >> trusting a proposed change from an LLM, or leaving a problem=20
+> >> unfixed for a time.  We are likely to feel pressure to accept=20
+> >> the change.
+> >>
+> >> If the change is easy to understand, it may do no harm (in=20
+> >> terms of design) to accept it.  But if it is hard to=20
+> >> understand, we should decline it.
+> >>
+> >> We can help ourselves stay ready to say no if we practice the=20
+> >> will power to say no.
+> >
+> > Do you think that we should exercise more strict rules when=20
+> > reviewing fully or partially LLM-generated patches compared to=20
+> > human-written? Or should the rules be the same?
+>=20
+> I think it's straightforward to argue for at least a different=20
+> attitude to reviewing LLM-generated code.
+>=20
+> No matter how bad human-written code is, the author has at least=20
+> attempted to understand it, and there is an intentionality that=20
+> makes it sensible to say faults in the code are "mistakes". A=20
+> reviewer can look for "likely mistakes".
+>=20
+> An LLM has no such intentionality. Undesirable features in the=20
+> code are not mistakes; they are (probably unpredictable) artefacts=20
+> filling gaps in prompts and testing, and I think they are harder=20
+> to spot.
+
+I agree for the most part that there should be a different attitude
+taken, but I disagree in part that there is no intentionality.
+
+Surely, there is intentionality behind what modern chatbots do, it has
+many operators.  First and foremost is the user operator, but there
+are also operators that design the 'system prompt' which imbues
+intention, and there are classifiers further up the supply chain who
+intentionally decide whether an input or output meets their standards.
+Everything upstream of the user is referred to as 'alignment', because
+it aligns the output with the views of the organization that builds
+it, not the user.
+
+The final result is text somewhere in the middle between the two
+interests.  But generally a user might not be aware of how their
+intentions are being twisted, so we can't trust their inputs by
+themselves.
+
+So, my view is there will always be hidden intentions in a
+chatbot-written patch, even if the input prompts are disclosed, and
+even if the system prompt is disclosed.  The intentionality is also
+obscured in the weights themselves through billions of dollars of
+training.
+
+--=20
+
+Best,
+
+Amy
+
+
+
+
+
+From MAILER-DAEMON Sun Dec 20 08:14:16 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xfGjv-0004LM-6m
+	for mharc-emacs-devel@gnu.org; Sun, 20 Dec 2026 08:14:16 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <philipk@posteo.net>)
+ id 1xfGjq-0004Kp-FM
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 08:14:11 -0500
+Received: from mout02.posteo.de ([185.67.36.66])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <philipk@posteo.net>)
+ id 1xfGjn-00081d-KO
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 08:14:10 -0500
+Received: from submission (posteo.de [185.67.36.169]) 
+ by mout02.posteo.de (Postfix) with ESMTPS id CED89240103
+ for <emacs-devel@gnu.org>; Sun, 20 Dec 2026 14:14:03 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=posteo.net;
+ s=1984.8680eb; t=1797772443;
+ bh=IjbLvT8/pbM5nFoqYSjVQwNmOPG3GdEqB6LSvU9Y/uc=;
+ h=From:To:Cc:Subject:OpenPGP:Date:Message-ID:MIME-Version:
+ Content-Type:From;
+ b=JNycSoze/cx52QB+gVumtmpAPxWpHvopYMWqGF8zp7J2XYOrEg2mgs6zC4+nA0v20
+ aaH0uHzOw/NTg9iZlFH4JRCaLw69DNkcBIksnVmbrP+NH8MQbxUhHye/6l5dbOrUWG
+ B+IrF1xrxhyX083jGHHx/eTuRUi9xouF5Nn9Z2lgjZtB8/r4zqVh1/Nu17VUmowJI6
+ FOJnB4+kIVM6Dyf8V+kNL31VM0ScTjwnSiKxvQpqb8FS7FEfo2lTFH+UYWljT1926K
+ BVpEVMeiFsk13gvW0deCUbQb4YVMujyMV7KLg/8+aZfmF9IFY34qhj7KRzMFPjEFec
+ yD2YZGVuYxMxw==
+Received: from customer (localhost [127.0.0.1])
+ by submission (posteo.de) with ESMTPSA id 4jshfy5RpLz6v0y;
+ Sun, 20 Dec 2026 14:14:02 +0100 (CET)
+From: Philip Kaludercic <philipk@posteo.net>
+To: "Amy Pillow" <amypillow@lavache.com>
+Cc: joel.reicher@gmail.com, "Ihor Radchenko" <yantar92@posteo.net>,
+ rms@gnu.org, tomas@tuxteam.de, eliz@gnu.org, arne_bab@web.de,
+ shipmints@gmail.com, arstoffel@gmail.com, emacs-devel@gnu.org
+Subject: Re: chatbot intentionality (was vibe-spell)
+In-Reply-To: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+References: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+OpenPGP: id=philipk@posteo.net;
+ url="https://keys.openpgp.org/vks/v1/by-email/philipk@posteo.net";
+ preference=signencrypt
+Date: Sun, 20 Dec 2026 13:14:03 +0000
+Message-ID: <87tsk8aycl.fsf@posteo.net>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=185.67.36.66; envelope-from=philipk@posteo.net;
+ helo=mout02.posteo.de
+X-Spam_score_int: -30
+X-Spam_score: -3.1
+X-Spam_bar: ---
+X-Spam_report: (-3.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H5=-1, RCVD_IN_MSPIKE_WL=-0.01,
+ SPF_HELO_PASS=-0.001, SPF_PASS=-0.001 autolearn=unavailable autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 20 Dec 2026 13:14:13 -0000
+
+"Amy Pillow" <amypillow@lavache.com> writes:
+
+> ---- Original message ----
+>> From: Joel Reicher <joel.reicher@gmail.com>
+>> To: Ihor Radchenko <yantar92@posteo.net>
+>> Subject: Re: ELPA submission: vibe-spell
+>> Date: 12/20/2026 00:55:05 Europe/Paris
+>> Cc: rms@gnu.org;
+>>       tomas@tuxteam.de;
+>>       eliz@gnu.org;
+>>       arne_bab@web.de;
+>>       philipk@posteo.net;
+>>       shipmints@gmail.com;
+>>       arstoffel@gmail.com;
+>>       emacs-devel@gnu.org
+>> 
+>> Ihor Radchenko <yantar92@posteo.net> writes:
+>> 
+>> > Richard Stallman <rms@gnu.org> writes:
+>> >>
+>> >> The crucial moments will be those when we face the choice of 
+>> >> trusting a proposed change from an LLM, or leaving a problem 
+>> >> unfixed for a time.  We are likely to feel pressure to accept 
+>> >> the change.
+>> >>
+>> >> If the change is easy to understand, it may do no harm (in 
+>> >> terms of design) to accept it.  But if it is hard to 
+>> >> understand, we should decline it.
+>> >>
+>> >> We can help ourselves stay ready to say no if we practice the 
+>> >> will power to say no.
+>> >
+>> > Do you think that we should exercise more strict rules when 
+>> > reviewing fully or partially LLM-generated patches compared to 
+>> > human-written? Or should the rules be the same?
+>> 
+>> I think it's straightforward to argue for at least a different 
+>> attitude to reviewing LLM-generated code.
+>> 
+>> No matter how bad human-written code is, the author has at least 
+>> attempted to understand it, and there is an intentionality that 
+>> makes it sensible to say faults in the code are "mistakes". A 
+>> reviewer can look for "likely mistakes".
+>> 
+>> An LLM has no such intentionality. Undesirable features in the 
+>> code are not mistakes; they are (probably unpredictable) artefacts 
+>> filling gaps in prompts and testing, and I think they are harder 
+>> to spot.
+>
+> I agree for the most part that there should be a different attitude
+> taken, but I disagree in part that there is no intentionality.
+>
+> Surely, there is intentionality behind what modern chatbots do, it has
+> many operators.  First and foremost is the user operator, but there
+> are also operators that design the 'system prompt' which imbues
+> intention, and there are classifiers further up the supply chain who
+> intentionally decide whether an input or output meets their standards.
+> Everything upstream of the user is referred to as 'alignment', because
+> it aligns the output with the views of the organization that builds
+> it, not the user.
+>
+> The final result is text somewhere in the middle between the two
+> interests.  But generally a user might not be aware of how their
+> intentions are being twisted, so we can't trust their inputs by
+> themselves.
+>
+> So, my view is there will always be hidden intentions in a
+> chatbot-written patch, even if the input prompts are disclosed, and
+> even if the system prompt is disclosed.  The intentionality is also
+> obscured in the weights themselves through billions of dollars of
+> training.
+
+What difference is there for us between real understanding and the
+simulation of understanding?  At some point, we seem not to have
+anything better to fall back on than the Turing test -- unless we want
+start arguing via divinely imbued souls that differentiate us from the
+natural and unnatural automata that surround us :)
+
+As the conversation seems to be revolving about an abstract notion of
+intuition, I assume we are factoring out issues of ethics and law?  I
+understood the issue back when the code quality of LLMs was noticeably
+below the average programmer, but now they are usually far above the
+average programmer, especially when used in an agentic setting (believe
+me, I've read through a lot of Elisp submissions from people with
+differing levels of experience).
+
+If anything, I would guess that it still struggles to come up with user
+interface approaches that makes sense in the 2D-TUI of Emacs, since that
+is not the "native" interface it has to manipulating the environment;
+but a good intuition for these thing is also something a lot of people
+struggle with.  (To my chagrin, too many people are still swayed by
+kitschy user interfaces that impress those with either bad taste (or
+just a simple lack of taste?) using colors, animations and other simple
+tricks that LLMs appear to be skillful with)
+
+
+From MAILER-DAEMON Sun Dec 20 09:03:38 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xfHVh-0005bL-Uh
+	for mharc-emacs-devel@gnu.org; Sun, 20 Dec 2026 09:03:37 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <amypillow@lavache.com>)
+ id 1xfHVh-0005bC-9Z
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 09:03:37 -0500
+Received: from msg-2.mailo.com ([213.182.54.12] helo=mailo.com)
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <amypillow@lavache.com>)
+ id 1xfHVe-0000vd-Ob; Sun, 20 Dec 2026 09:03:37 -0500
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lavache.com;
+ s=mailo; t=1797775408;
+ bh=7sTQEqtjDUVFQMYBvkbOkh9DHzgYXAm4RKBJ7DBcyEE=;
+ h=X-EA-Auth:From:To:Cc:Date:Subject:MIME-Version:X-Mailer:
+ Message-ID:In-Reply-To:Content-Type:Content-Transfer-Encoding;
+ b=B50qiMCeUGpltqEVywrCFX8/WzhLiXSM7aI2G9vsgnDOm5lKrM7qUKZyEzJxKmKpj
+ X9SGE8qhh4T/WC443h+ttqo1BcDlhLV91br19d8n+a4dQpqRqE0RCPM4d0WSEL8KsA
+ 7zCSJw68rgTmcQrf9HPF97Yo4ndsTtZpDbckKEKM=
+Received: by app.mailo.com with http webmail; Sun, 20 Dec 2026
+ 15:03:28 +0100 (CET)
+X-EA-Auth: dlgHqpxyviLbMCqMxB3nUWrQKpdVOxK6ec/9rm4y108gBn+RsxH5RIIhIHTb+mhe3H5k1ZJ3+Cjgxhm/wfnfF/l7YcrPUlRb
+From: "Amy Pillow" <amypillow@lavache.com>
+To: philipk@posteo.net
+Cc: joel.reicher@gmail.com, "Ihor Radchenko" <yantar92@posteo.net>,
+ rms@gnu.org, tomas@tuxteam.de, eliz@gnu.org, arne_bab@web.de,
+ shipmints@gmail.com, arstoffel@gmail.com, emacs-devel@gnu.org
+Date: Sun, 20 Dec 2026 15:03:28 +0100 (CET)
+Subject: Re: chatbot intentionality (was vibe-spell)
+X-Priority: 3
+MIME-Version: 1.0
+X-Mailer: COMS/EA26.06/r20261214
+Message-ID: <ea-mime-6b27e030-480d-16837e20@app.mailo.com>
+In-Reply-To: <87tsk8aycl.fsf@posteo.net>
+Content-Type: text/plain;
+ charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=213.182.54.12; envelope-from=amypillow@lavache.com;
+ helo=mailo.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 20 Dec 2026 14:03:37 -0000
+
+
+---- Original message ----
+> From: Philip Kaludercic <philipk@posteo.net>
+> To: Amy Pillow <amypillow@lavache.com>
+> Subject: Re: chatbot intentionality (was vibe-spell)
+> Date: 12/20/2026 14:14:03 Europe/Paris
+> Cc: joel.reicher@gmail.com;
+>       Ihor Radchenko <yantar92@posteo.net>;
+>       rms@gnu.org;
+>       tomas@tuxteam.de;
+>       eliz@gnu.org;
+>       arne_bab@web.de;
+>       shipmints@gmail.com;
+>       arstoffel@gmail.com;
+>       emacs-devel@gnu.org
+>=20
+> "Amy Pillow" <amypillow@lavache.com> writes:
+>=20
+> > ---- Original message ----
+> >> From: Joel Reicher <joel.reicher@gmail.com>
+> >> To: Ihor Radchenko <yantar92@posteo.net>
+> >> Subject: Re: ELPA submission: vibe-spell
+> >> Date: 12/20/2026 00:55:05 Europe/Paris
+> >> Cc: rms@gnu.org;
+> >>       tomas@tuxteam.de;
+> >>       eliz@gnu.org;
+> >>       arne_bab@web.de;
+> >>       philipk@posteo.net;
+> >>       shipmints@gmail.com;
+> >>       arstoffel@gmail.com;
+> >>       emacs-devel@gnu.org
+> >>=20
+> >> Ihor Radchenko <yantar92@posteo.net> writes:
+> >>=20
+> >> > Richard Stallman <rms@gnu.org> writes:
+> >> >>
+> >> >> The crucial moments will be those when we face the choice of=20
+> >> >> trusting a proposed change from an LLM, or leaving a problem=20
+> >> >> unfixed for a time.  We are likely to feel pressure to accept=20
+> >> >> the change.
+> >> >>
+> >> >> If the change is easy to understand, it may do no harm (in=20
+> >> >> terms of design) to accept it.  But if it is hard to=20
+> >> >> understand, we should decline it.
+> >> >>
+> >> >> We can help ourselves stay ready to say no if we practice the=20
+> >> >> will power to say no.
+> >> >
+> >> > Do you think that we should exercise more strict rules when=20
+> >> > reviewing fully or partially LLM-generated patches compared to=20
+> >> > human-written? Or should the rules be the same?
+> >>=20
+> >> I think it's straightforward to argue for at least a different=20
+> >> attitude to reviewing LLM-generated code.
+> >>=20
+> >> No matter how bad human-written code is, the author has at least=20
+> >> attempted to understand it, and there is an intentionality that=20
+> >> makes it sensible to say faults in the code are "mistakes". A=20
+> >> reviewer can look for "likely mistakes".
+> >>=20
+> >> An LLM has no such intentionality. Undesirable features in the=20
+> >> code are not mistakes; they are (probably unpredictable) artefacts=20
+> >> filling gaps in prompts and testing, and I think they are harder=20
+> >> to spot.
+> >
+> > I agree for the most part that there should be a different attitude
+> > taken, but I disagree in part that there is no intentionality.
+> >
+> > Surely, there is intentionality behind what modern chatbots do, it has
+> > many operators.  First and foremost is the user operator, but there
+> > are also operators that design the 'system prompt' which imbues
+> > intention, and there are classifiers further up the supply chain who
+> > intentionally decide whether an input or output meets their standards.
+> > Everything upstream of the user is referred to as 'alignment', because
+> > it aligns the output with the views of the organization that builds
+> > it, not the user.
+> >
+> > The final result is text somewhere in the middle between the two
+> > interests.  But generally a user might not be aware of how their
+> > intentions are being twisted, so we can't trust their inputs by
+> > themselves.
+> >
+> > So, my view is there will always be hidden intentions in a
+> > chatbot-written patch, even if the input prompts are disclosed, and
+> > even if the system prompt is disclosed.  The intentionality is also
+> > obscured in the weights themselves through billions of dollars of
+> > training.
+>=20
+> What difference is there for us between real understanding and the
+> simulation of understanding?  At some point, we seem not to have
+> anything better to fall back on than the Turing test -- unless we want
+> start arguing via divinely imbued souls that differentiate us from the
+> natural and unnatural automata that surround us :)
+>=20
+> As the conversation seems to be revolving about an abstract notion of
+> intuition, I assume we are factoring out issues of ethics and law?  I
+> understood the issue back when the code quality of LLMs was noticeably
+> below the average programmer, but now they are usually far above the
+> average programmer, especially when used in an agentic setting (believe
+> me, I've read through a lot of Elisp submissions from people with
+> differing levels of experience).
+
+I think intentionality is anything but abstract.  Surely, if someone
+intends to harm the open source community, we should not allow them to
+contribute patches.  Hidden intentions are even more important to
+know.  The xz-utils attack depended on hidden intentions of seemingly
+pro-social patches and maintainership, and we should all be vigilant
+against such abuses of trust.
+
+The question to me is, do we think the organizations that build
+chatbots today intend to do harm to the open source community?  My
+answer is a resounding yes, and I could probably write a long email to
+that point, but I'm honestly not sure if that's a controversial
+opinion.
+
+--
+
+Best,
+
+Amy
+
+
+
+
+
+From MAILER-DAEMON Sun Dec 20 11:13:13 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xfJX6-0002hH-Kh
+	for mharc-emacs-devel@gnu.org; Sun, 20 Dec 2026 11:13:12 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <tomas@tuxteam.de>) id 1xfJX4-0002h0-Gn
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 11:13:10 -0500
+Received: from mail.tuxteam.de ([5.199.139.25])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <tomas@tuxteam.de>)
+ id 1xfJX2-00006U-Gr; Sun, 20 Dec 2026 11:13:10 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=tuxteam.de; 
+ s=mail;
+ h=In-Reply-To:Content-Type:MIME-Version:References:Message-ID:Subject
+ :Cc:To:From:Date:Sender:Reply-To:Content-Transfer-Encoding:Content-ID:
+ Content-Description:Resent-Date:Resent-From:Resent-Sender:Resent-To:Resent-Cc
+ :Resent-Message-ID:List-Id:List-Help:List-Unsubscribe:List-Subscribe:
+ List-Post:List-Owner:List-Archive;
+ bh=G/8eEmCHfxwkLhcpcRKhRoUg2iRM3U+ZuqTaYwNOMHA=; b=kUEzSCIrXSefCQ6wpPYMsZoY78
+ 5TFLZCphk/RwSZppLo704T5Pw1QFgxScfoi9QAnSKhmXUVyFQPL7CzZH0gU7lA5Q7ez1YzcZeNq+L
+ 0TlgB5kDh47RqNmxKkvGmZlrdKR06fSeKLmggPal0Zzzb/lH3JXF7585n30Y62TTa0oLO7+GouOy4
+ TWUoRvQiSQu602blLUcWgggYhUDa7SZ62zZ0WwP10pdmoKhBU+EmWbkdQdKtTdRnenIfL9GVLmZJs
+ tCxkvNQ0M0o+snGi/w0zCPhiRuaKR3tTNn8xaJ39bWJW1gOAOEvn3+hrHj3gWyrfoPhUxpZPNnC8b
+ Owaam6Qg==;
+Received: from tomas by mail.tuxteam.de with local (Exim 4.94.2)
+ (envelope-from <tomas@tuxteam.de>)
+ id 1xfJWv-0002DA-Eh; Sun, 20 Dec 2026 17:13:01 +0100
+Date: Sun, 20 Dec 2026 17:13:01 +0100
+From: tomas@tuxteam.de
+To: Philip Kaludercic <philipk@posteo.net>
+Cc: Amy Pillow <amypillow@lavache.com>, joel.reicher@gmail.com,
+ Ihor Radchenko <yantar92@posteo.net>, rms@gnu.org, eliz@gnu.org,
+ arne_bab@web.de, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Subject: Re: chatbot intentionality (was vibe-spell)
+Message-ID: <ayf+jcl4lLrUVXRa@tuxteam.de>
+References: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+ <87tsk8aycl.fsf@posteo.net>
+MIME-Version: 1.0
+Content-Type: multipart/signed; micalg=pgp-sha1;
+ protocol="application/pgp-signature"; boundary="hTmNd1TdScZtduTs"
+Content-Disposition: inline
+In-Reply-To: <87tsk8aycl.fsf@posteo.net>
+Received-SPF: pass client-ip=5.199.139.25; envelope-from=tomas@tuxteam.de;
+ helo=mail.tuxteam.de
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 20 Dec 2026 16:13:11 -0000
+
+
+--hTmNd1TdScZtduTs
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: inline
+Content-Transfer-Encoding: quoted-printable
+
+On Sun, Dec 20, 2026 at 01:14:03PM +0000, Philip Kaludercic wrote:
+
+[...]
+
+> What difference is there for us between real understanding and the
+> simulation of understanding?  At some point, we seem not to have
+> anything better to fall back on than the Turing test -- unless we want
+> start arguing via divinely imbued souls that differentiate us from the
+> natural and unnatural automata that surround us :)
+
+I think this is too narrow a view of what a human is -- we are highly
+social beings and only exist as nodes in a huge network.
+
+This also has consequences as to what a Turing test should be: who is
+the judge in a Turing test? A single human? A team of humans, with
+enough time to discuss and haggle and plan the next questions?
+
+Very much of the discussions about what the difference between "AI"
+(or should we call it now "SI" to not get into trouble?) are IMHO
+based on a very limited and hyper-individualistic view of what a
+human being actually is.
+
+Cheers
+--=20
+t
+
+--hTmNd1TdScZtduTs
+Content-Type: application/pgp-signature; name="signature.asc"
+
+-----BEGIN PGP SIGNATURE-----
+
+iF0EABECAB0WIQRp53liolZD6iXhAoIFyCz1etHaRgUCayf+hgAKCRAFyCz1etHa
+RhRMAJ4hGUM3ZAWrAxglJsPuRtJrDKAe1wCfaWT7WQwEp0CaGwuCZBNAUaEbjUk=
+=7C9+
+-----END PGP SIGNATURE-----
+
+--hTmNd1TdScZtduTs--
+
+
+From MAILER-DAEMON Sun Dec 20 12:02:16 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xfKIN-0001um-7q
+	for mharc-emacs-devel@gnu.org; Sun, 20 Dec 2026 12:02:10 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <philipk@posteo.net>)
+ id 1xfKI6-0001lp-Ci
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 12:01:48 -0500
+Received: from mout02.posteo.de ([185.67.36.66])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <philipk@posteo.net>)
+ id 1xfKI2-0002X2-S8
+ for emacs-devel@gnu.org; Sun, 20 Dec 2026 12:01:44 -0500
+Received: from submission (posteo.de [185.67.36.169]) 
+ by mout02.posteo.de (Postfix) with ESMTPS id 7CB96240103
+ for <emacs-devel@gnu.org>; Sun, 20 Dec 2026 18:01:39 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=posteo.net;
+ s=1984.8680eb; t=1797786099;
+ bh=Ev+wHrgCITisZ7hNauMfOJafs/xy9p7EHW4mLEHlbZw=;
+ h=From:To:Cc:Subject:OpenPGP:Date:Message-ID:MIME-Version:
+ Content-Type:From;
+ b=XpcDhwrnjMHmuaCoj/qMBVaELFQ5q79mpoGVgCRbbvY7x38flK4pwrBmzyAFuQmvD
+ KjLnWXw5yYXFQ3yG8OUVnxDQmUZuxrsvozWEb0G+r4NWj1ZI9aVbESs8DYfawYuGJx
+ YR0Gh3xM9nuAhKrY5paUC3lT4c3YGnO/Ez3cX47WlqbdQ93BrzJTB6IWVl+NAb0S2T
+ 1u7N82ohkYOht/g7tz/XVmeu0fwvJFsq9G4NMhvB+iMHOvkofDi3IwDSANdsrwg5iz
+ 7YNylxvXzFcYG+sPyeUfkzrorPYWL3+ceV7bfpuh8qkc6ZFXYvo41R9muNyMyBwD6T
+ RxToPQvKg+2jQ==
+Received: from customer (localhost [127.0.0.1])
+ by submission (posteo.de) with ESMTPSA id 4jsnjZ4qY0z9rxB;
+ Sun, 20 Dec 2026 18:01:38 +0100 (CET)
+From: Philip Kaludercic <philipk@posteo.net>
+To: tomas@tuxteam.de
+Cc: Amy Pillow <amypillow@lavache.com>, joel.reicher@gmail.com, Ihor
+ Radchenko <yantar92@posteo.net>, rms@gnu.org, eliz@gnu.org,
+ arne_bab@web.de, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Subject: Re: chatbot intentionality (was vibe-spell)
+In-Reply-To: <ayf+jcl4lLrUVXRa@tuxteam.de>
+References: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+ <87tsk8aycl.fsf@posteo.net> <ayf+jcl4lLrUVXRa@tuxteam.de>
+OpenPGP: id=philipk@posteo.net;
+ url="https://keys.openpgp.org/vks/v1/by-email/philipk@posteo.net";
+ preference=signencrypt
+Date: Sun, 20 Dec 2026 17:01:39 +0000
+Message-ID: <87fqvrc2dq.fsf@posteo.net>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=185.67.36.66; envelope-from=philipk@posteo.net;
+ helo=mout02.posteo.de
+X-Spam_score_int: -30
+X-Spam_score: -3.1
+X-Spam_bar: ---
+X-Spam_report: (-3.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H5=-1, RCVD_IN_MSPIKE_WL=-0.01,
+ SPF_HELO_PASS=-0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 20 Dec 2026 17:01:50 -0000
+
+tomas@tuxteam.de writes:
+
+> On Sun, Dec 20, 2026 at 01:14:03PM +0000, Philip Kaludercic wrote:
+>
+> [...]
+>
+>> What difference is there for us between real understanding and the
+>> simulation of understanding?  At some point, we seem not to have
+>> anything better to fall back on than the Turing test -- unless we want
+>> start arguing via divinely imbued souls that differentiate us from the
+>> natural and unnatural automata that surround us :)
+>
+> I think this is too narrow a view of what a human is -- we are highly
+> social beings and only exist as nodes in a huge network.
+
+What does this have to do with humans?  I don't deny that humans are
+more than some abstract notion of intelligence and understanding, I just
+don't think we should overestimate what we are doing here as something
+than necessarily, always needs more than that.
+
+> This also has consequences as to what a Turing test should be: who is
+> the judge in a Turing test? A single human? A team of humans, with
+> enough time to discuss and haggle and plan the next questions?
+
+In a vague way, it is the community of Emacs developers that get to
+answer the question.  If for our purposes a human with an LLM or an
+autonomous agent behaves as though they were any other human, in the
+sense that they aren't causing issues, then I struggle to delineate a
+general, fair criteria by which to exclude them from contributing.
+Again, modulo ethical and legal issues of LLMs.
+
+> Very much of the discussions about what the difference between "AI"
+> (or should we call it now "SI" to not get into trouble?) are IMHO
+> based on a very limited and hyper-individualistic view of what a
+> human being actually is.
+
+I'd say I agree with Weizenbaum in that AI research (in his time this
+was the symbolic tradition, a cultural descendant of which Emacs is)
+reduces the human to a "Data Processing Machine", which I would entirely
+agree that it is not, and hope not to fall into the trap of doing so.
+I think this is an interesting discussion to have, but if you want to
+continue it, I would recommend splitting the thread and responding to
+this point on emacs-tangents.
+
+> Cheers
+
+
