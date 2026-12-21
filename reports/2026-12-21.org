@@ -1,0 +1,91 @@
+#+TITLE: Emacs-devel Daily Report — 21 de diciembre de 2026
+#+LANGUAGE: es
+#+DATE: 2026-12-21
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/reports/2026-12-21.org][Informe Org]] · [[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-21.txt][Correos originales]]
+
+Periodo indicado por el archivo: 20 de diciembre, 18:15 → 21 de diciembre, 18:15 (UTC+1). 24 mensajes.
+
+* 1. IGC: acuerdo para congelar feature/igc3 antes del merge
+La noticia principal es que Helmut Eller acepta sincronizar feature/igc3 desde master y congelar después los cambios importantes durante unas semanas. Sean Whitton espera poder integrar la rama en enero de 2027, pero no es una fecha comprometida.
+
+Sean pregunta si quedan trabajos de ChangeLog u otros preparativos que sean más costosos después de integrar la rama. Helmut responde que no. La discusión anterior sobre reducir los #ifdef mediante una API común para ambos recolectores sigue sin una solución satisfactoria, pero Helmut no la considera un problema de estabilidad que provoque crashes.
+
+Eli Zaretskii aclara que le preocupan las modificaciones recientes de mecanismos fundamentales: casi un año de relativa estabilidad no garantiza que la versión actual conserve esa estabilidad. Quiere evitar una avalancha de informes de errores en master. Propone congelar los cambios importantes, permitiendo merges desde master, y esperar unas semanas sin informes de errores graves antes de integrar.
+
+Sean prefiere congelar ahora, pues prolongar las mejoras podría hacer que IGC no llegue a Emacs 32. Helmut acepta a las 16:36; Sean expresa a las 17:05 su esperanza de integrar en enero. Eli confirma a las 17:51 que esa es su propuesta si los demás están de acuerdo.
+
+Secuencia prevista: master → feature/igc3 → congelación de cambios importantes → pruebas por usuarios durante unas semanas → merge a master condicionado a la ausencia de errores graves.
+
+Estado: acuerdo sobre el siguiente paso; no consta que la sincronización, congelación efectiva o integración se hayan ejecutado todavía. Enero es una expectativa, no una garantía.
+
+* 2. IGC: regresión de compilación en macOS
+Arash Esbati comunica un fallo al compilar la revisión 77ee8c67f. El commit [[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=86cbce1f00c4b06f53a1ec942f96b4ca3d094779][86cbce1f00c — Simplify igc_realloc_ambig]] cambia la firma:
+
+#+begin_src c
+void *igc_realloc_ambig (void *block, size_t size, const char *label);
+#+end_src
+
+La implementación pasa a utilizar IGC_WITH_CLAMPED para poder llamar a xrealloc. Se actualiza tty_menu_make_room en src/term.c, pero queda una llamada con dos argumentos en nsterm.m:511:
+
+#+begin_src c
+hold_event_q.q = igc_realloc_ambig (hold_event_q.q, nbytes);
+#+end_src
+
+Clang informa: expected 3, have 2. El commit modifica src/igc.c, src/igc.h y src/term.c (21 inserciones y 41 eliminaciones).
+
+La corrección esperable es adaptar el llamador de macOS al nuevo contrato y revisar los restantes llamadores. Es una deducción, no un parche anunciado. Este error de compilación es distinto del problema anterior de alineación de jmp_buf.
+
+Estado: regresión comunicada, sin corrección confirmada en el archivo. Ilustra la necesidad de probar los backends específicos de cada plataforma antes del merge.
+
+* 3. Emacs 31.2 RC2 y mantenimiento
+Sean anuncia que pretende preparar Emacs 31.2 RC2 el 22 de diciembre. Después estará mayormente indisponible hasta fin de año; los parches pendientes de su revisión deberán esperar. Solicita voluntarios para actualizar los años de copyright a principios de enero.
+
+Estado: RC2 anunciada, no publicada todavía según el archivo.
+
+* 4. ELPA: emureader 0.5.0 esperará a Emacs 32
+Tushar acepta aplazar la publicación de 0.5.0, basada en canvas, hasta el lanzamiento de Emacs 32. Philip había sugerido package-vc para distribuir la versión experimental a quienes compilan master sin perjudicar a usuarios de versiones estables.
+
+El problema de fondo es que el protocolo actual expone un tarball por paquete, dificultando mantener versiones compatibles con distintas versiones de Emacs. Philip prepara un informe wishlist para discutir la revisión del protocolo; Tushar solicita que se le avise para participar. [[https://yhetil.org/emacs-devel/878qcvyoig.fsf@posteo.net/][Discusión anterior]].
+
+Estado: aplazamiento decidido por el autor; revisión del protocolo aún sin implementación ni identificador confirmado.
+
+* 5. EWW: ampliar las opciones de buscadores
+Maximilian Cook considera que utilizar DuckDuckGo no equivale a respaldarlo institucionalmente y pregunta por la posición de GNU/FSF. Philip distingue la compatibilidad con sistemas operativos propietarios de la selección de servicios web; considera que el argumento práctico de DDG es disponer de una interfaz utilizable en un navegador HTML.
+
+Propone añadir otros motores al tipo de la opción eww-search-prefix, mencionando [[https://wiby.me/][Wiby]] y [[https://marginalia-search.com/][Marginalia Search]]. Sean apoya disponer de dos o tres motores similares. La propuesta original de Lite sigue abierta:
+
+#+begin_src emacs-lisp
+(setq eww-search-prefix
+      "https://lite.duckduckgo.com/lite/?q=")
+#+end_src
+
+Estado: ampliación de opciones sugerida; no consta aceptación del parche, cambio del valor predeterminado ni postura oficial GNU/FSF. No se ha comprobado la compatibilidad de los nuevos motores.
+
+* 6. Revisión de código generado mediante LLM
+Joel Reicher concreta su argumento: un humano podría cometer un error ortográfico en un mensaje de error correcto, mientras que un LLM podría producir un mensaje impecable pero ajeno al escenario de error. Es un ejemplo hipotético, no evidencia experimental.
+
+Richard Stallman considera plausible la diferencia, señala que hará falta experiencia para valorar su importancia y pregunta qué examen adicional o actitud de revisión se debería adoptar.
+
+Amy Pillow defiende investigar la procedencia e intenciones de organizaciones mediante sus acciones, asociaciones, inversores y declaraciones. Philip Kaludercic coincide en que puede ser útil cuando sea posible, pero pregunta si determinar intenciones debe ser un requisito universal para aceptar contribuciones. Discrepan sobre si los intereses de empresas de IA son hostiles al software libre o simplemente independientes. No se aportan pruebas concluyentes sobre esas intenciones.
+
+Sean Whitton distingue comprensión real de imitación y cuestiona la equiparación filosófica entre ambas. Tomas destaca el papel de la sociedad civil, especula sobre posibles cambios en la relevancia del copyright y la GPL, y acepta trasladar la discusión filosófica a emacs-tangents.
+
+Como aplicación técnica propia, el ejemplo de Joel sugiere comprobar la correspondencia semántica entre cada condición de error y su diagnóstico, además de verificar formato, pruebas negativas e invariantes. No es una política acordada.
+
+Estado: debate abierto; no se establece una política nueva ni se decide la admisión de vibe-spell.
+
+* 7. Balance
+| Tema | Mensajes | Estado |
+|------+----------+--------|
+| feature/igc3: integración | 9 | Congelación acordada, merge condicionado |
+| igc_realloc_ambig | 1 | Regresión macOS abierta |
+| Emacs 31.2 | 1 | RC2 prevista para el 22 |
+| ELPA / emureader | 2 | 0.5.0 aplazada |
+| EWW | 3 | Alternativas propuestas |
+| LLM / vibe-spell | 8 | Debate abierto |
+| Total | 24 | |
+
+El agrupamiento usa Message-ID, In-Reply-To y References; el hilo de intencionalidad tiene ramas con ancestros externos al archivo y se presenta junto a vibe-spell por su relación explícita. El hilo de regresión IGC se conserva separado del de estado. No aparecen nuevos mensajes de redisplay de Romacs en este archivo.
+
+Fuente: archivo diario completo recuperado por rangos, sin recalcular el periodo. No se han compilado parches ni comprobado independientemente los estados del repositorio de GNU Emacs. Las explicaciones adicionales están identificadas como tales.
