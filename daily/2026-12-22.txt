@@ -1,0 +1,925 @@
+emacs-devel messages from 2026-12-21T18:15:00+01:00 to 2026-12-22T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-21T18:18:51+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <m2qzfak0w4.fsf@gmail.com>
+In-Reply-To: <m2y09imwdi.fsf@macmutant.fritz.box>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box>
+
+Arash Esbati <arash@gnu.org> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> branch: feature/igc3
+>> commit 86cbce1f00c4b06f53a1ec942f96b4ca3d094779
+>> Author: Helmut Eller <eller.helmut@gmail.com>
+>> Commit: Helmut Eller <eller.helmut@gmail.com>
+>>
+>>     Simplify igc_realloc_ambig
+>>     
+>>     * src/igc.h (igc_realloc_ambig): Require label paramater.
+>>     * src/term.c (tty_menu_make_room): Add label argument.
+>>     * src/igc.c (igc_realloc_ambig): Use IGC_WITH_CLAMPED so that we can use
+>>     xrealloc.
+>> ---
+>>  src/igc.c  | 49 +++++++++++++------------------------------------
+>>  src/igc.h  |  2 +-
+>>  src/term.c | 11 +++++++----
+>>  3 files changed, 21 insertions(+), 41 deletions(-)
+>>
+>> diff --git a/src/igc.c b/src/igc.c
+>> index 1d4a299bbae..99d3ad27651 100644
+>> --- a/src/igc.c
+>> +++ b/src/igc.c
+>> @@ -3994,48 +3994,25 @@ igc_xzalloc_ambig (size_t size, const char *label)
+>>  }
+>>  
+>>  void *
+>> -igc_realloc_ambig (void *block, size_t size)
+>> +igc_realloc_ambig (void *block, size_t size, const char *label)
+>> [...]
+>> diff --git a/src/igc.h b/src/igc.h
+>> index 3f39b697af6..ab38d19076d 100644
+>> --- a/src/igc.h
+>> +++ b/src/igc.h
+>> @@ -54,7 +54,7 @@ void igc_destroy_global_ref (struct module_global_reference *ref);
+>>  struct Lisp_Buffer_Local_Value *igc_make_blv (void);
+>>  struct handler *igc_make_handler (void);
+>>  void *igc_xzalloc_ambig (size_t size, const char *label);
+>> -void *igc_realloc_ambig (void *block, size_t size);
+>> +void *igc_realloc_ambig (void *block, size_t size, const char *label);
+>>  #ifdef ENABLE_CHECKING
+>>  void igc_check_freeable (void *p);
+>>  #endif
+>
+> Building the branch (77ee8c67f) on macOS fails for me with:
+>
+> nsterm.m:511:65: error: too few arguments to function call,
+>       expected 3, have 2
+>   511 |       hold_event_q.q = igc_realloc_ambig (hold_event_q.q, nbytes);
+>       |                        ~~~~~~~~~~~~~~~~~                        ^
+> ./igc.h:57:7: note: 'igc_realloc_ambig' declared here
+>    57 | void *igc_realloc_ambig (void *block, size_t size, const char *label);
+>       |       ^                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+> 1 error generated.
+>
+> Best, Arash
+
+Thanks.
+
+================================================================================
+Date: 2026-12-21T18:23:58+01:00
+From: Maximilian Cook <maximilian@fclr.net>
+Subject: Re: [PATCH] eww-search-prefix: Default to lite.duckduckgo.com
+Message-ID: <m2v74mv975.fsf@fclr.net>
+In-Reply-To: <871p7bng0k.fsf@athena.silentflame.com>
+References: <m2o6aketfb.fsf@fclr.net> <87tskcjjmo.fsf@gmail.com>
+ <jwvld5m36c5.fsf-monnier+emacs@gnu.org> <87cxqxjypc.fsf@gmail.com>
+ <87bj6hcqez.fsf@posteo.net> <874ic9jp3n.fsf@gmail.com>
+ <87y09lb8gp.fsf@posteo.net> <m2zetzuxcg.fsf@fclr.net>
+ <87pkuv9ixl.fsf@posteo.net> <871p7bng0k.fsf@athena.silentflame.com>
+
+> Yes, it would be better if there were two or three similar engines.
+
+Agreed.  I'm not terribly familiar with the no-javascript-search-engine
+landscape, so perhaps others have ideas?
+
+Unless we find another general search engine like DDG lite (since it
+uses Bing's index), it seems to me that DDG should still be the default
+among the options.
+
+-- 
+Maximilian Cook (GNU Emacs 31.1)
+
+================================================================================
+Date: 2026-12-21T18:46:55+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87h5g6zfun.fsf@localhost>
+In-Reply-To: <E1xffZh-0007rS-3j@fencepost.gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org>
+
+Richard Stallman <rms@gnu.org> writes:
+
+> What sort of different attitude or additional examination
+> might one do?
+
+https://realpython.com/review-ai-generated-code/ is one example of
+LLM-specific review recommendations.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-21T18:50:45+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <87y09i1q16.fsf@gmail.com>
+In-Reply-To: <m2qzfak0w4.fsf@gmail.com>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+
+On Mon, Dec 21 2026, Gerd Möllmann wrote:
+
+> Arash Esbati <arash@gnu.org> writes:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> branch: feature/igc3
+>>> commit 86cbce1f00c4b06f53a1ec942f96b4ca3d094779
+>>> Author: Helmut Eller <eller.helmut@gmail.com>
+>>> Commit: Helmut Eller <eller.helmut@gmail.com>
+>>>
+>>>     Simplify igc_realloc_ambig
+>>>     
+>>>     * src/igc.h (igc_realloc_ambig): Require label paramater.
+>>>     * src/term.c (tty_menu_make_room): Add label argument.
+>>>     * src/igc.c (igc_realloc_ambig): Use IGC_WITH_CLAMPED so that we can use
+>>>     xrealloc.
+>>> ---
+>>>  src/igc.c  | 49 +++++++++++++------------------------------------
+>>>  src/igc.h  |  2 +-
+>>>  src/term.c | 11 +++++++----
+>>>  3 files changed, 21 insertions(+), 41 deletions(-)
+>>>
+>>> diff --git a/src/igc.c b/src/igc.c
+>>> index 1d4a299bbae..99d3ad27651 100644
+>>> --- a/src/igc.c
+>>> +++ b/src/igc.c
+>>> @@ -3994,48 +3994,25 @@ igc_xzalloc_ambig (size_t size, const char *label)
+>>>  }
+>>>  
+>>>  void *
+>>> -igc_realloc_ambig (void *block, size_t size)
+>>> +igc_realloc_ambig (void *block, size_t size, const char *label)
+>>> [...]
+>>> diff --git a/src/igc.h b/src/igc.h
+>>> index 3f39b697af6..ab38d19076d 100644
+>>> --- a/src/igc.h
+>>> +++ b/src/igc.h
+>>> @@ -54,7 +54,7 @@ void igc_destroy_global_ref (struct module_global_reference *ref);
+>>>  struct Lisp_Buffer_Local_Value *igc_make_blv (void);
+>>>  struct handler *igc_make_handler (void);
+>>>  void *igc_xzalloc_ambig (size_t size, const char *label);
+>>> -void *igc_realloc_ambig (void *block, size_t size);
+>>> +void *igc_realloc_ambig (void *block, size_t size, const char *label);
+>>>  #ifdef ENABLE_CHECKING
+>>>  void igc_check_freeable (void *p);
+>>>  #endif
+>>
+>> Building the branch (77ee8c67f) on macOS fails for me with:
+>>
+>> nsterm.m:511:65: error: too few arguments to function call,
+>>       expected 3, have 2
+>>   511 |       hold_event_q.q = igc_realloc_ambig (hold_event_q.q, nbytes);
+>>       |                        ~~~~~~~~~~~~~~~~~                        ^
+>> ./igc.h:57:7: note: 'igc_realloc_ambig' declared here
+>>    57 | void *igc_realloc_ambig (void *block, size_t size, const char *label);
+>>       |       ^                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+>> 1 error generated.
+>>
+>> Best, Arash
+>
+> Thanks.
+
+Thanks.  Committed.
+
+================================================================================
+Date: 2026-12-21T20:26:22+01:00
+From: Arash Esbati <arash@gnu.org>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <m2tsk6mo4h.fsf@macmutant.fritz.box>
+In-Reply-To: <87y09i1q16.fsf@gmail.com>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Mon, Dec 21 2026, Gerd Möllmann wrote:
+>
+>> Thanks.
+>
+> Thanks.  Committed.
+
+Thanks for the quick fix.  Now the build is successful.  I started Emacs
+from the src/ directory to write this message, and upon:
+
+  M-x gnus RET
+
+it crashes.  I see this in the shell where I started Emacs (line break
+added for legibility):
+
+  ../mps/code/root.c:294: Emacs fatal error: assertion failed:
+                                  AddrIsAligned(limit, sizeof(Word))
+
+And this is what macOS report says:
+
+--8<---------------cut here---------------start------------->8---
+Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+0   libsystem_kernel.dylib        	       0x185d7d5e8 __pthread_kill + 8
+1   libsystem_pthread.dylib       	       0x185db88d8 pthread_kill + 296
+2   libsystem_c.dylib             	       0x185c87388 raise + 32
+3   emacs                         	       0x1004affb0 terminate_due_to_signal + 220
+4   emacs                         	       0x1004b089c emacs_abort + 20
+5   emacs                         	       0x1003f9e68 ns_term_shutdown + 132
+6   emacs                         	       0x1002c7760 shut_down_emacs + 360
+7   emacs                         	       0x1004aff74 terminate_due_to_signal + 160
+8   emacs                         	       0x1003cc80c igc_assert_fail + 108
+9   emacs                         	       0x100429d70 RootCreateArea + 472
+10  emacs                         	       0x100429ec8 mps_root_create_area + 128
+11  emacs                         	       0x1003cc950 root_create + 80
+12  emacs                         	       0x1003c9294 igc_record_xmalloc_ambig + 92
+13  emacs                         	       0x10035fe00 base64_encode_string_1 + 220
+14  emacs                         	       0x1003f4f30 svg_load_image + 1528
+15  emacs                         	       0x1003f1f90 svg_load + 936
+16  emacs                         	       0x1003ecc68 lookup_image + 1332
+17  emacs                         	       0x1003ec6a8 Fimage_size + 60
+18  emacs                         	       0x100353544 funcall_subr + 444
+19  emacs                         	       0x10039b5f4 exec_byte_code + 1548
+20  emacs                         	       0x10039b600 exec_byte_code + 1560
+21  emacs                         	       0x10034e184 Ffuncall + 412
+22  emacs                         	       0x10034ab5c Ffuncall_interactively + 88
+23  emacs                         	       0x1003533f0 funcall_subr + 104
+24  emacs                         	       0x10034e184 Ffuncall + 412
+25  emacs                         	       0x10034bf48 Fcall_interactively + 5076
+26  emacs                         	       0x100353544 funcall_subr + 444
+27  emacs                         	       0x10039b5f4 exec_byte_code + 1548
+28  emacs                         	       0x10034e184 Ffuncall + 412
+29  emacs                         	       0x10034ab5c Ffuncall_interactively + 88
+30  emacs                         	       0x1003533f0 funcall_subr + 104
+31  emacs                         	       0x10034e184 Ffuncall + 412
+32  emacs                         	       0x1003526b8 Fapply + 976
+33  emacs                         	       0x10034c14c Fcall_interactively + 5592
+34  emacs                         	       0x100353544 funcall_subr + 444
+35  emacs                         	       0x10039b5f4 exec_byte_code + 1548
+36  emacs                         	       0x10034e184 Ffuncall + 412
+37  emacs                         	       0x1002cb67c command_loop_1 + 1412
+38  emacs                         	       0x1003509b4 internal_condition_case + 88
+39  emacs                         	       0x1002cb0e4 command_loop_2 + 52
+40  emacs                         	       0x100350118 internal_catch + 84
+41  emacs                         	       0x1004b038c command_loop.cold.1 + 88
+42  emacs                         	       0x1002ca900 command_loop + 152
+43  emacs                         	       0x1002ca7c4 recursive_edit_1 + 184
+44  emacs                         	       0x1002caaac Frecursive_edit + 404
+45  emacs                         	       0x1002c9910 main + 8532
+46  dyld                          	       0x1859ed4e4 start + 6992
+--8<---------------cut here---------------end--------------->8---
+
+HTH.  Best, Arash
+
+================================================================================
+Date: 2026-12-21T20:52:21+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <m2mrpyjtsa.fsf@gmail.com>
+In-Reply-To: <m2tsk6mo4h.fsf@macmutant.fritz.box>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+
+Arash Esbati <arash@gnu.org> writes:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Mon, Dec 21 2026, Gerd Möllmann wrote:
+>>
+>>> Thanks.
+>>
+>> Thanks.  Committed.
+>
+> Thanks for the quick fix.  Now the build is successful.  I started Emacs
+> from the src/ directory to write this message, and upon:
+>
+>   M-x gnus RET
+>
+> it crashes.  I see this in the shell where I started Emacs (line break
+> added for legibility):
+>
+>   ../mps/code/root.c:294: Emacs fatal error: assertion failed:
+>                                   AddrIsAligned(limit, sizeof(Word))
+>
+> And this is what macOS report says:
+>
+> Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+> 0   libsystem_kernel.dylib        	       0x185d7d5e8 __pthread_kill + 8
+> 1   libsystem_pthread.dylib       	       0x185db88d8 pthread_kill + 296
+> 2   libsystem_c.dylib             	       0x185c87388 raise + 32
+> 3   emacs                         	       0x1004affb0 terminate_due_to_signal + 220
+> 4   emacs                         	       0x1004b089c emacs_abort + 20
+> 5   emacs                         	       0x1003f9e68 ns_term_shutdown + 132
+> 6   emacs                         	       0x1002c7760 shut_down_emacs + 360
+> 7   emacs                         	       0x1004aff74 terminate_due_to_signal + 160
+> 8   emacs                         	       0x1003cc80c igc_assert_fail + 108
+> 9   emacs                         	       0x100429d70 RootCreateArea + 472
+> 10  emacs                         	       0x100429ec8 mps_root_create_area + 128
+> 11  emacs                         	       0x1003cc950 root_create + 80
+> 12  emacs                         	       0x1003c9294 igc_record_xmalloc_ambig + 92
+> 13  emacs                         	       0x10035fe00 base64_encode_string_1 + 220
+
+I can't reproduce this, but it looks to me like the SAFE_ALLOCA in
+base64_encode_string_1, which lands in igc_record_xmalloc_ambig with a
+size that is not a multiple of sizeof (void *), it's for a string.
+
+This hits the assertion here:
+
+static igc_root_list *
+root_create_ambig (struct igc *gc, void *start, void *end,
+		   const char *label)
+{
+  size_t align = alignof (void *);
+  igc_assert (addr_is_aligned (start, align));
+  igc_assert (addr_is_aligned (end, align));
+  ^^^^^^^^^^^^
+
+Not sure why the assertion is right.
+
+It comes from
+
+898bbc7d9f950cc4105d4a0ea8602ea59df5ad84
+Author:     Helmut Eller <eller.helmut@gmail.com>
+AuthorDate: Sun Nov 22 19:10:52 2026 +0100
+Commit:     Helmut Eller <eller.helmut@gmail.com>
+CommitDate: Sun Nov 22 19:10:52 2026 +0100
+
+Parent:     c56303dbaf9 Support building MPS with Linux/i386/Clang
+Merged:     emacs-20 emacs-23 emacs-30 trypatch
+Contained:  feature/igc3
+Follows:    emacs-31.1.90 (9804)
+
+Relax some alignment requirements for Clang/Linux/i386
+
+* src/igc.c (root_create_ambig, root_create_lisp): 8-byte alignment is
+not required on 32-bit machines as these roots contain no objects; only
+references.
+
+================================================================================
+Date: 2026-12-21T21:20:37+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <87ecba1j3e.fsf@gmail.com>
+In-Reply-To: <m2mrpyjtsa.fsf@gmail.com>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+ <m2mrpyjtsa.fsf@gmail.com>
+
+On Mon, Dec 21 2026, Gerd Möllmann wrote:
+
+> Arash Esbati <arash@gnu.org> writes:
+>
+>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>
+>>> On Mon, Dec 21 2026, Gerd Möllmann wrote:
+>>>
+>>>> Thanks.
+>>>
+>>> Thanks.  Committed.
+>>
+>> Thanks for the quick fix.  Now the build is successful.  I started Emacs
+>> from the src/ directory to write this message, and upon:
+>>
+>>   M-x gnus RET
+>>
+>> it crashes.  I see this in the shell where I started Emacs (line break
+>> added for legibility):
+>>
+>>   ../mps/code/root.c:294: Emacs fatal error: assertion failed:
+>>                                   AddrIsAligned(limit, sizeof(Word))
+>>
+>> And this is what macOS report says:
+>>
+>> Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+>> 0   libsystem_kernel.dylib        	       0x185d7d5e8 __pthread_kill + 8
+>> 1   libsystem_pthread.dylib       	       0x185db88d8 pthread_kill + 296
+>> 2   libsystem_c.dylib             	       0x185c87388 raise + 32
+>> 3   emacs                         	       0x1004affb0 terminate_due_to_signal + 220
+>> 4   emacs                         	       0x1004b089c emacs_abort + 20
+>> 5   emacs                         	       0x1003f9e68 ns_term_shutdown + 132
+>> 6   emacs                         	       0x1002c7760 shut_down_emacs + 360
+>> 7   emacs                         	       0x1004aff74 terminate_due_to_signal + 160
+>> 8   emacs                         	       0x1003cc80c igc_assert_fail + 108
+>> 9   emacs                         	       0x100429d70 RootCreateArea + 472
+>> 10  emacs                         	       0x100429ec8 mps_root_create_area + 128
+>> 11  emacs                         	       0x1003cc950 root_create + 80
+>> 12  emacs                         	       0x1003c9294 igc_record_xmalloc_ambig + 92
+>> 13  emacs                         	       0x10035fe00 base64_encode_string_1 + 220
+>
+> I can't reproduce this, but it looks to me like the SAFE_ALLOCA in
+> base64_encode_string_1, which lands in igc_record_xmalloc_ambig with a
+> size that is not a multiple of sizeof (void *), it's for a string.
+>
+> This hits the assertion here:
+>
+> static igc_root_list *
+> root_create_ambig (struct igc *gc, void *start, void *end,
+> 		   const char *label)
+> {
+>   size_t align = alignof (void *);
+>   igc_assert (addr_is_aligned (start, align));
+>   igc_assert (addr_is_aligned (end, align));
+>   ^^^^^^^^^^^^
+>
+> Not sure why the assertion is right.
+
+(I think it's the equivalent assertion in ../mps/code/root.c:294 that
+failed.  Maybe Arash didn't compile with igc_debug.)
+
+The size of roots must be a multiple word size.  The problem comes from
+a change in igc_xzalloc_ambig that used to round up the size to the next
+word.
+
+While rounding up will usually work, I'm not sure it's always right.
+E.g. if someone tries to allocate an array of structs where the struct
+size is not a multiple of the word size it would quietly create
+unaligned structs and scan_ambig wouldn't work.  It would be clearer if
+the caller of igc_xzalloc_ambig would do the rounding.  Though, that's
+probably too much to ask.
+
+In this case, the igc_it comes from a SAFE_ALLOCA in base64_encode_string_1
+where SAFE_ALLOCA could be replaced by SAFE_ALLOCA_NOPRO.
+
+Helmut
+
+================================================================================
+Date: 2026-12-21T21:53:41+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <878q1i1hka.fsf@gmail.com>
+In-Reply-To: <m2tsk6mo4h.fsf@macmutant.fritz.box>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+
+On Mon, Dec 21 2026, Arash Esbati wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> On Mon, Dec 21 2026, Gerd Möllmann wrote:
+>>
+>>> Thanks.
+>>
+>> Thanks.  Committed.
+>
+> Thanks for the quick fix.  Now the build is successful.  I started Emacs
+> from the src/ directory to write this message, and upon:
+>
+>   M-x gnus RET
+>
+> it crashes.  I see this in the shell where I started Emacs (line break
+> added for legibility):
+>
+>   ../mps/code/root.c:294: Emacs fatal error: assertion failed:
+>                                   AddrIsAligned(limit, sizeof(Word))
+>
+> And this is what macOS report says:
+
+Thanks.  Should be fixed by e3f0f8d4951.
+
+Helmut
+
+================================================================================
+Date: 2026-12-21T22:48:38+01:00
+From: Arash Esbati <arash@gnu.org>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <m2cxqupao9.fsf@macmutant.fritz.box>
+In-Reply-To: <878q1i1hka.fsf@gmail.com>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+ <878q1i1hka.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> Thanks.  Should be fixed by e3f0f8d4951.
+
+Thanks, it is fixed.  In your other mail, you wrote:
+
+> (I think it's the equivalent assertion in ../mps/code/root.c:294 that
+> failed.  Maybe Arash didn't compile with igc_debug.)
+
+Indeed, I didn't compile with igc_debug.  I simply did:
+
+ 'configure --without-compress-install --without-native-compilation
+ --with-mps=yes 'CFLAGS=-fno-common ''
+
+I'm also attaching a small patch touching the docstrings in igc.el, no
+changes content-wise. 
+
+HTH.  Best, Arash
+
+================================================================================
+Date: 2026-12-21T23:23:48+01:00
+From: Jeff Walsh <fejfighter@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <CALohuRB7vU=WpO-Nc4tEu=j7g+V3-2hrCtmgUu7nF57zOf_F-Q@mail.gmail.com>
+In-Reply-To: <m2cxqupao9.fsf@macmutant.fritz.box>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box>
+ <m2qzfak0w4.fsf@gmail.com> <87y09i1q16.fsf@gmail.com>
+ <m2tsk6mo4h.fsf@macmutant.fritz.box>
+ <878q1i1hka.fsf@gmail.com> <m2cxqupao9.fsf@macmutant.fritz.box>
+
+I have attached a couple of minor patches for fixing up the build on PGTK,
+and I noticed the same function was missed for xterm.
+
+GNU paperwork is signed, Eli has previously confirmed. even though these
+are probably small enough to not worry.
+
+Thanks,
+Jeff Walsh
+
+On Tue, 22 Dec 2026 at 08:49, Arash Esbati <arash@gnu.org> wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+> > Thanks.  Should be fixed by e3f0f8d4951.
+>
+> Thanks, it is fixed.  In your other mail, you wrote:
+>
+> > (I think it's the equivalent assertion in ../mps/code/root.c:294 that
+> > failed.  Maybe Arash didn't compile with igc_debug.)
+>
+> Indeed, I didn't compile with igc_debug.  I simply did:
+>
+>  'configure --without-compress-install --without-native-compilation
+>  --with-mps=yes 'CFLAGS=-fno-common ''
+>
+> I'm also attaching a small patch touching the docstrings in igc.el, no
+> changes content-wise.
+>
+> HTH.  Best, Arash
+>
+>
+
+================================================================================
+Date: 2026-12-22T00:44:23+01:00
+From: "Amy Pillow" <amypillow@lavache.com>
+Subject: Re: chatbot intentionality (was vibe-spell)
+Message-ID: <ea-mime-6b29b9d7-515f-3aff9e64@app.mailo.com>
+In-Reply-To: <ayjj9V8EQeqJssT3@tuxteam.de>
+References: 
+
+---- Original message ----
+> From: tomas@tuxteam.de
+> To: Philip Kaludercic <philipk@posteo.net>
+> Subject: Re: chatbot intentionality (was vibe-spell)
+> Date: 12/21/2026 09:31:49 Europe/Paris
+> Cc: Amy Pillow <amypillow@lavache.com>;
+>       joel.reicher@gmail.com;
+>       Ihor Radchenko <yantar92@posteo.net>;
+>       rms@gnu.org;
+>       eliz@gnu.org;
+>       arne_bab@web.de;
+>       shipmints@gmail.com;
+>       arstoffel@gmail.com;
+>       emacs-devel@gnu.org
+> 
+> On Mon, Dec 21, 2026 at 07:38:02AM +0000, Philip Kaludercic wrote:
+> 
+> [...]
+> 
+> > > I honestly don't see things that way, I see the free software movement
+> > > as pushing directly against big tech, and by Newton's law, they must
+> > > be pushing directly against us, not orthogonally.
+> 
+> Funny physical analogy which kind of rubs me the wrong way, but...
+> 
+> > If that were so, they would be pushing against us in equivalent force,
+> > which would be negligible.
+> 
+> ...never underestimate the power of civil society (that's "us" in
+> this case). If you look at the checkered history of Microsoft vs.
+> Free Software you'll find a couple of nuggets.
+> 
+> My take (and I think here I align totally with Amy) is that the
+> landscape of challenges we face currently is totally different from
+> that of those "back then". Perhaps copyright is just about to lose its
+> significance (and thus the GPL, as a copyright hacking device).
+
+Yes, corny metaphor aside, that is exactly what I was trying to say,
+that we must align ourselves against big tech companies.  As they
+change their strategies to control and wall in their users, we must
+work to support alternatives that reduce those harms and promote
+freedom.  I mean, if not us, who else?
+
+-- 
+
+Best,
+
+Amy
+
+================================================================================
+Date: 2026-12-22T04:37:25+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <m2ik0mj896.fsf@gmail.com>
+In-Reply-To: <87ecba1j3e.fsf@gmail.com>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+ <m2mrpyjtsa.fsf@gmail.com> <87ecba1j3e.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Mon, Dec 21 2026, Gerd Möllmann wrote:
+>
+>> Arash Esbati <arash@gnu.org> writes:
+>>
+>>> Helmut Eller <eller.helmut@gmail.com> writes:
+>>>
+>>>> On Mon, Dec 21 2026, Gerd Möllmann wrote:
+>>>>
+>>>>> Thanks.
+>>>>
+>>>> Thanks.  Committed.
+>>>
+>>> Thanks for the quick fix.  Now the build is successful.  I started Emacs
+>>> from the src/ directory to write this message, and upon:
+>>>
+>>>   M-x gnus RET
+>>>
+>>> it crashes.  I see this in the shell where I started Emacs (line break
+>>> added for legibility):
+>>>
+>>>   ../mps/code/root.c:294: Emacs fatal error: assertion failed:
+>>>                                   AddrIsAligned(limit, sizeof(Word))
+>>>
+>>> And this is what macOS report says:
+>>>
+>>> Thread 0 Crashed::  Dispatch queue: com.apple.main-thread
+>>> 0   libsystem_kernel.dylib        	       0x185d7d5e8 __pthread_kill + 8
+>>> 1   libsystem_pthread.dylib       	       0x185db88d8 pthread_kill + 296
+>>> 2   libsystem_c.dylib             	       0x185c87388 raise + 32
+>>> 3   emacs                         	       0x1004affb0 terminate_due_to_signal + 220
+>>> 4   emacs                         	       0x1004b089c emacs_abort + 20
+>>> 5   emacs                         	       0x1003f9e68 ns_term_shutdown + 132
+>>> 6   emacs                         	       0x1002c7760 shut_down_emacs + 360
+>>> 7   emacs                         	       0x1004aff74 terminate_due_to_signal + 160
+>>> 8   emacs                         	       0x1003cc80c igc_assert_fail + 108
+>>> 9   emacs                         	       0x100429d70 RootCreateArea + 472
+>>> 10  emacs                         	       0x100429ec8 mps_root_create_area + 128
+>>> 11  emacs                         	       0x1003cc950 root_create + 80
+>>> 12  emacs                         	       0x1003c9294 igc_record_xmalloc_ambig + 92
+>>> 13  emacs                         	       0x10035fe00 base64_encode_string_1 + 220
+>>
+>> I can't reproduce this, but it looks to me like the SAFE_ALLOCA in
+>> base64_encode_string_1, which lands in igc_record_xmalloc_ambig with a
+>> size that is not a multiple of sizeof (void *), it's for a string.
+>>
+>> This hits the assertion here:
+>>
+>> static igc_root_list *
+>> root_create_ambig (struct igc *gc, void *start, void *end,
+>> 		   const char *label)
+>> {
+>>   size_t align = alignof (void *);
+>>   igc_assert (addr_is_aligned (start, align));
+>>   igc_assert (addr_is_aligned (end, align));
+>>   ^^^^^^^^^^^^
+>>
+>> Not sure why the assertion is right.
+>
+> (I think it's the equivalent assertion in ../mps/code/root.c:294 that
+> failed.  Maybe Arash didn't compile with igc_debug.)
+
+Right, sorry. It was already too late in the evening for me when I wrote
+that :-).
+
+>
+> The size of roots must be a multiple word size.  The problem comes from
+> a change in igc_xzalloc_ambig that used to round up the size to the next
+> word.
+>
+> While rounding up will usually work, I'm not sure it's always right.
+> E.g. if someone tries to allocate an array of structs where the struct
+> size is not a multiple of the word size it would quietly create
+> unaligned structs and scan_ambig wouldn't work.  It would be clearer if
+> the caller of igc_xzalloc_ambig would do the rounding.  Though, that's
+> probably too much to ask.
+
+Agree.
+
+>
+> In this case, the igc_it comes from a SAFE_ALLOCA in base64_encode_string_1
+> where SAFE_ALLOCA could be replaced by SAFE_ALLOCA_NOPRO.
+>
+> Helmut
+
+================================================================================
+Date: 2026-12-22T06:31:14+01:00
+From: tomas@tuxteam.de
+Subject: Re: chatbot intentionality (was vibe-spell)
+Message-ID: <ayoLIts9a6UbpNAH@tuxteam.de>
+In-Reply-To: <87o6aflz0j.fsf@athena.silentflame.com>
+References: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+ <87tsk8aycl.fsf@posteo.net> <87o6aflz0j.fsf@athena.silentflame.com>
+
+On Mon, Dec 21, 2026 at 10:16:28AM +0000, Sean Whitton wrote:
+> Philip Kaludercic [20/Dec  1:14pm GMT] wrote:
+> > What difference is there for us between real understanding and the
+> > simulation of understanding?  At some point, we seem not to have
+> > anything better to fall back on than the Turing test -- unless we want
+> > start arguing via divinely imbued souls that differentiate us from the
+> > natural and unnatural automata that surround us :)
+> 
+> You're falling into a classic philosophical pitfall here: antirealism.
+> 
+> If you accept that understanding is something that can be imitated, it's
+> entailed that there is a distinction between real understanding and an
+> imitation of real understanding, and it follows that any given instance
+> is only one of those (or neither).
+> 
+> So you have to either:
+> - deny that understanding can ever be imitated (not really plausible)
+> - say that the LLMs have real understanding (also not really plausible
+>   but probably a bit more plausible)
+> - say that LLMs only imitate understanding.
+
+Or that we haven't (yet?) understood what "understanding" is.
+
+> (I haven't been reading this thread, I just have a built-in positivism
+> klaxon from my academic training.)
+
+Positivism, like Newton, is nice and all, but so 1850s. Since then, things
+have happened. From Popper to Kuhn to... (gasp!) Gödel and Turing.
+
+As classical phisics, I wouldn't say it is wrong, but it ain't complete
+either.
+
+To put it in sloppy words (which I stole elsewhere), truth is not a
+product, it is a process.
+
+The same happens IMO to sofware -- to make the link to the current
+discussion.
+
+Cheers
+-- 
+t
+
+================================================================================
+Date: 2026-12-22T06:32:17+01:00
+From: tomas@tuxteam.de
+Subject: Re: chatbot intentionality (was vibe-spell)
+Message-ID: <ayoLYdRxT3aiIIR2@tuxteam.de>
+In-Reply-To: <ea-mime-6b29b9d7-515f-3aff9e64@app.mailo.com>
+References: <ayjj9V8EQeqJssT3@tuxteam.de>
+ <ea-mime-6b29b9d7-515f-3aff9e64@app.mailo.com>
+
+On Tue, Dec 22, 2026 at 12:44:23AM +0100, Amy Pillow wrote:
+
+[...]
+
+> Yes, corny metaphor aside, that is exactly what I was trying to say,
+> that we must align ourselves against big tech companies.  As they
+> change their strategies to control and wall in their users, we must
+> work to support alternatives that reduce those harms and promote
+> freedom.  I mean, if not us, who else?
+
+Thanks for confirming. Yes, that is the way I see it, too.
+
+Cheers
+-- 
+t
+
+================================================================================
+Date: 2026-12-22T08:36:24+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <874ic522dj.fsf@gmail.com>
+In-Reply-To: <m2cxqupao9.fsf@macmutant.fritz.box>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+ <878q1i1hka.fsf@gmail.com> <m2cxqupao9.fsf@macmutant.fritz.box>
+
+On Mon, Dec 21 2026, Arash Esbati wrote:
+
+> Helmut Eller <eller.helmut@gmail.com> writes:
+>
+>> Thanks.  Should be fixed by e3f0f8d4951.
+>
+> Thanks, it is fixed.  In your other mail, you wrote:
+>
+>> (I think it's the equivalent assertion in ../mps/code/root.c:294 that
+>> failed.  Maybe Arash didn't compile with igc_debug.)
+>
+> Indeed, I didn't compile with igc_debug.  I simply did:
+>
+>  'configure --without-compress-install --without-native-compilation
+>  --with-mps=yes 'CFLAGS=-fno-common ''
+>
+> I'm also attaching a small patch touching the docstrings in igc.el, no
+> changes content-wise. 
+>
+> HTH.  Best, Arash
+
+Thanks.  Committed.
+
+================================================================================
+Date: 2026-12-22T08:37:03+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 86cbce1f00c 2/3: Simplify igc_realloc_ambig
+Message-ID: <87wlp1zrz4.fsf@gmail.com>
+In-Reply-To: <CALohuRB7vU=WpO-Nc4tEu=j7g+V3-2hrCtmgUu7nF57zOf_F-Q@mail.gmail.com>
+References: <179784810640.30112.7648518709262672073@vcs2.savannah.gnu.org>
+ <20261221101508.E08D8C20619@vcs2.savannah.gnu.org>
+ <m2y09imwdi.fsf@macmutant.fritz.box> <m2qzfak0w4.fsf@gmail.com>
+ <87y09i1q16.fsf@gmail.com> <m2tsk6mo4h.fsf@macmutant.fritz.box>
+ <878q1i1hka.fsf@gmail.com> <m2cxqupao9.fsf@macmutant.fritz.box>
+ <CALohuRB7vU=WpO-Nc4tEu=j7g+V3-2hrCtmgUu7nF57zOf_F-Q@mail.gmail.com>
+
+On Tue, Dec 22 2026, Jeff Walsh wrote:
+
+> I have attached a couple of minor patches for fixing up the build on PGTK,
+> and I noticed the same function was missed for xterm.
+
+Oops.
+
+> GNU paperwork is signed, Eli has previously confirmed. even though these are
+> probably small enough to not worry.
+
+Thanks.  Committed.
+
+================================================================================
+Date: 2026-12-22T10:09:29+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: chatbot intentionality (was vibe-spell)
+Message-ID: <87bj6d8ywm.fsf@melete.silentflame.com>
+In-Reply-To: <ayoLIts9a6UbpNAH@tuxteam.de>
+References: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+ <87tsk8aycl.fsf@posteo.net> <87o6aflz0j.fsf@athena.silentflame.com>
+ <ayoLIts9a6UbpNAH@tuxteam.de>
+
+tomas@tuxteam.de [22/Dec  6:31am +01] wrote:
+> Or that we haven't (yet?) understood what "understanding" is.
+
+That's not an alternative to what I suggested.  I made a logical point
+that doesn't require a thorough account of understanding.
+
+>> (I haven't been reading this thread, I just have a built-in positivism
+>> klaxon from my academic training.)
+>
+> Positivism, like Newton, is nice and all, but so 1850s. Since then, things
+> have happened. From Popper to Kuhn to... (gasp!) Gödel and Turing.
+
+My point is to *reject* positivism, to be clear.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2026-12-22T12:24:41+01:00
+From: Joel Reicher <joel.reicher@gmail.com>
+Subject: Re: chatbot intentionality (was vibe-spell)
+Message-ID: <868q1htv5y.fsf@gmail.com>
+In-Reply-To: <87bj6d8ywm.fsf@melete.silentflame.com>
+References: <ea-mime-6b27c8f7-3cac-7524f87e@app.mailo.com>
+ <87tsk8aycl.fsf@posteo.net> <87o6aflz0j.fsf@athena.silentflame.com>
+ <ayoLIts9a6UbpNAH@tuxteam.de> <87bj6d8ywm.fsf@melete.silentflame.com>
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+> tomas@tuxteam.de [22/Dec  6:31am +01] wrote:
+>> Or that we haven't (yet?) understood what "understanding" is.
+>
+> That's not an alternative to what I suggested.  I made a logical 
+> point that doesn't require a thorough account of understanding.
+
+I think insisting understanding cannot be analysed or directly 
+observed (whether that's true or not) is actually quite fruitful, 
+as it might turn attention towards the possession and transmission 
+of understanding instead, and the consequences that could have for 
+software freedom.
+
+I know that might not make sense without elaboration, but I'm 
+really not sure I should do so in this thread.
+
+Regards,
+
+        - Joel
+
