@@ -1,0 +1,74 @@
+#+TITLE: Emacs-devel Daily Report — 22 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo original: 21 de diciembre, 18:15 → 22 de diciembre, 18:15 (Madrid).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-22.txt][Correos originales]]
+
+* Resumen
+18 mensajes: 11 sobre IGC, 1 sobre EWW y 6 sobre vibe-spell y la revisión de LLM (uno de revisión práctica y cinco de intencionalidad). Se han corregido las regresiones de compilación de IGC en macOS, PGTK y xterm según los commits comunicados, y Arash confirma la resolución de un nuevo crash al abrir Gnus.
+
+* 1. IGC: regresión de compilación de macOS corregida
+Helmut Eller confirma la incorporación del arreglo de la llamada de nsterm.m a igc_realloc_ambig, cuya firma había adquirido un tercer argumento label en 86cbce1f00c. Arash Esbati confirma que vuelve a compilar. El cambio anterior utilizaba IGC_WITH_CLAMPED para permitir xrealloc.
+
+* 2. IGC: crash al iniciar Gnus y alineación de raíces
+Arash ejecuta M-x gnus RET desde src/ y obtiene:
+#+begin_example
+../mps/code/root.c:294: Emacs fatal error: assertion failed:
+AddrIsAligned(limit, sizeof(Word))
+#+end_example
+
+La ruta relevante del backtrace, en orden de llamadas, es:
+#+begin_example
+Fimage_size → lookup_image → svg_load → svg_load_image
+→ base64_encode_string_1 → igc_record_xmalloc_ambig
+→ root_create → mps_root_create_area → RootCreateArea
+→ igc_assert_fail
+#+end_example
+
+Gerd Möllmann no reproduce el fallo, pero identifica SAFE_ALLOCA en base64_encode_string_1 como origen probable de una reserva para una cadena cuyo tamaño no es múltiplo de sizeof(void *). Señala las comprobaciones de root_create_ambig:
+#+begin_src c
+size_t align = alignof (void *);
+igc_assert (addr_is_aligned (start, align));
+igc_assert (addr_is_aligned (end, align));
+#+end_src
+Estas proceden del cambio 898bbc7d9f950cc4105d4a0ea8602ea59df5ad84, que relajaba la exigencia de ocho bytes en sistemas de 32 bits porque las raíces contienen referencias, no objetos. Helmut precisa que la aserción que falla es la equivalente de MPS y que el tamaño de las raíces debe ser múltiplo de una palabra. Arash confirma que no compiló con igc_debug.
+
+** 2.1. Redondear el tamaño no siempre basta
+Helmut explica que igc_xzalloc_ambig antes redondeaba el tamaño a la siguiente palabra. Restaurar ese comportamiento puede ocultar errores de disposición interna: en un array de estructuras cuyo tamaño no sea múltiplo de la palabra, alinear el inicio y redondear el total no garantiza la alineación de las referencias de cada elemento. scan_ambig podría no reconocerlas. Preferiría que el llamador hiciera el redondeo explícitamente, aunque reconoce el coste de exigirlo. Gerd está de acuerdo.
+
+Ejemplo didáctico propio: con palabras de ocho bytes y una región de 13 bytes iniciada en una dirección alineada, el límite queda desalineado cinco bytes respecto a la palabra; redondear a 16 alinea el límite, pero no cambia la disposición interna de los datos.
+
+** 2.2. Corrección específica
+Helmut propone sustituir SAFE_ALLOCA por SAFE_ALLOCA_NOPRO en base64_encode_string_1, evitando tratar un buffer de bytes sin referencias Lisp como raíz conservadora. Señala el commit [[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=e3f0f8d4951][e3f0f8d4951]] como solución. Arash confirma que el crash desaparece.
+Configuración comunicada, normalizando las comillas:
+#+begin_src sh
+configure --without-compress-install --without-native-compilation \
+  --with-mps=yes CFLAGS=-fno-common
+#+end_src
+El fallo es distinto del anterior problema de alineación de jmp_buf: aquí se trata del límite de una región registrada como raíz, no de la captura de registros. No se ha inspeccionado el diff completo del arreglo.
+
+* 3. IGC: PGTK, xterm y documentación
+Jeff Walsh envía parches menores para la compilación PGTK y señala que también se había omitido la misma función en xterm. Helmut confirma su incorporación. No consta una prueba posterior independiente de esos backends. Arash envía además un parche de docstrings de igc.el sin cambios de contenido; Helmut confirma su commit. Los adjuntos no están en el archivo diario.
+
+* 4. EWW: mantener DuckDuckGo como opción predeterminada
+Maximilian Cook acepta ofrecer dos o tres buscadores similares sin JavaScript y pide sugerencias. Considera que DuckDuckGo Lite debe seguir siendo la opción predeterminada mientras no se encuentre otro buscador general comparable, aludiendo a su uso del índice de Bing. No consta decisión ni commit de eww-search-prefix.
+
+* 5. ELPA: revisión de código generado por LLM
+Ihor Radchenko responde a la petición de Richard Stallman de medidas concretas de revisión adicional enlazando [[https://realpython.com/review-ai-generated-code/][Review AI-generated code, Real Python]]. El mensaje no enumera las recomendaciones y no se ha consultado el artículo externo. Es una referencia propuesta, no una política aprobada.
+
+* 6. Intencionalidad y comprensión
+Amy Pillow y Tomas coinciden en apoyar alternativas de software libre frente a estrategias de dependencia de grandes empresas tecnológicas. Tomas cuestiona que exista una definición suficiente de comprensión y concibe el conocimiento y el software como procesos. Sean Whitton aclara que su distinción lógica entre comprensión e imitación no requiere una teoría completa de la comprensión y que rechaza el positivismo. Joel Reicher propone centrar la atención en la posesión y transmisión de la comprensión y sus consecuencias para la libertad del software, sin desarrollar aún la propuesta. No se adopta una política ni se decide la admisión de vibe-spell.
+
+* Balance
+| Componente | Mensajes | Estado |
+|------------+----------+--------|
+| IGC | 11 | macOS validado; PGTK/xterm incorporados; docstrings incorporadas |
+| EWW | 1 | Debate abierto |
+| LLM: revisión práctica | 1 | Referencia propuesta |
+| LLM: intencionalidad | 5 | Debate abierto |
+| Total | 18 | |
+
+No hay confirmación nueva de la publicación de Emacs 31.2 RC2 ni de la congelación efectiva o merge de IGC en este archivo. No equivale a ausencia de actividad externa.
+
+* Metodología y límites
+Archivo completo leído sin recalcular el periodo; agrupación por Message-ID, In-Reply-To y References, incluyendo las ramas de intencionalidad relacionadas con vibe-spell. Backtrace condensado, ejemplo de alineación propio y comando normalizado. No se han ejecutado pruebas ni inspeccionado adjuntos o repositorios externos.
