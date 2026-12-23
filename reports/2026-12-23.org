@@ -1,0 +1,88 @@
+#+TITLE: Emacs-devel Daily Report — 23 de diciembre de 2026
+#+LANGUAGE: es
+#+DATE: 2026-12-23
+
+Periodo original: 22 de diciembre, 18:15 → 23 de diciembre, 18:15 (Madrid).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-23.txt][Correos originales]].
+
+10 mensajes, cuatro familias de conversación. Destacan la publicación de Emacs 31.2 RC2 y la incorporación de org-agenda-notify a GNU ELPA.
+
+* 1. Emacs 31.2 RC2 disponible
+Sean Whitton anunció el 22 de diciembre a las 21:20 la segunda candidata a lanzamiento y solicita pruebas de compilación y uso. No es todavía la versión estable definitiva.
+
+- [[https://alpha.gnu.org/gnu/emacs/pretest/emacs-31.2-rc2.tar.xz][Código fuente]]
+- [[https://alpha.gnu.org/gnu/emacs/pretest/emacs-31.2-rc2.tar.xz.sig][Firma PGP]]
+- [[https://git.savannah.gnu.org/cgit/emacs.git/tree/etc/NEWS?h=emacs-31][NEWS de Emacs 31]]
+
+Con ambos archivos descargados:
+#+begin_src sh
+gpg --verify emacs-31.2-rc2.tar.xz.sig
+#+end_src
+Si falta la clave, el anuncio indica:
+#+begin_src sh
+gpg --keyserver keyring.debian.org --recv-keys 8DC2487E51ABDD90B5C4753F0F56D0553B6D411B
+sha256sum emacs-31.2-rc2.tar.xz
+#+end_src
+SHA256 anunciado:
+: bcb7a97752e367122738d679952807c10d8fb3592aac11c98a64072013094def
+
+Los errores deben remitirse a bug-gnu-emacs@gnu.org, preferiblemente mediante M-x report-emacs-bug. El anuncio no enumera los cambios específicos respecto a RC1. La etiqueta RC2 también figura en [[https://repo.or.cz/emacs.git/refs][el espejo público del repositorio]]. No he descargado ni verificado criptográficamente el tarball.
+
+Estado: RC2 publicada según el mantenedor; pruebas solicitadas.
+
+* 2. Org: org-agenda-notify incorporado a GNU ELPA
+Amy Pillow decide renombrar org-yaap a org-agenda-notify, un nombre que refleja su dependencia de org-agenda y su finalidad. Philip Kaludercic confirma que lo ha añadido a elpa/gnu.git. La posible integración futura en Org no está decidida; Philip explica que, si fuera segura, podría ser preferible esperar para evitar retirar posteriormente el paquete de ELPA.
+
+[[https://codeberg.org/strawburster/org-agenda-notify][Repositorio del paquete]].
+
+** 2.1. Integración de appt.el con notificaciones de escritorio
+En una continuación del mismo hilo, Amy propone conectar appt con notifications, posiblemente alojando la integración en la biblioteca notifications, de forma análoga a la integración existente entre Org agenda y appt en org-agenda.el. Se ofrece a preparar un parche.
+
+Al mismo tiempo defiende mantener el paquete independiente para usuarios que solo desean avisos de eventos de agenda sin pasar por appt. Está dispuesta a mantener ambas integraciones.
+
+Modelo conceptual (no API acordada):
+- Ruta general: Org agenda → appt → notifications → escritorio.
+- Ruta específica: Org agenda → org-agenda-notify → avisos de escritorio, sin appt.
+
+La primera permitiría reutilizar la infraestructura de citas; la segunda evita esa dependencia. No se especifican funciones nuevas ni detalles de temporización.
+
+Estado: incorporación al repositorio ELPA confirmada por Philip; disponibilidad del tarball no comprobada. Integración appt/notifications propuesta, sin parche presentado en el archivo.
+
+* 3. Fuentes: significado de «closed fonts»
+Pedro A. Aranda pregunta si el commit «Detect closed fonts and reject their use» podría impedir utilizar fuentes propietarias necesarias para determinadas personas con necesidades de accesibilidad.
+
+Eli Zaretskii aclara que se refiere a objetos de fuente cerrados mediante la primitiva close-font, no a la licencia. Emacs no rechaza fuentes válidas por su licencia. Robert Pluim confirma esta interpretación. Pedro reconoce el malentendido y sugiere aclarar el mensaje del commit.
+
+Desde el punto de vista de gestión de recursos, cerrar una fuente y reutilizar después su objeto son cuestiones de ciclo de vida, independientes de la licencia del archivo tipográfico. El correo no incluye el diff ni describe el mecanismo exacto de detección.
+
+Estado: aclaración realizada; no se confirma modificación del mensaje del commit.
+
+* 4. EWW: alternativas a DuckDuckGo
+Richard Lawrence apoya Wiby y Marginalia porque funcionan sin JavaScript y ayudan a encontrar páginas de la web pequeña que también funcionan sin él. Advierte que Marginalia recomienda su interfaz antigua para navegadores HTML por utilizar CSS menos moderno.
+
+| Buscador | Interfaz |
+| DuckDuckGo Lite | https://lite.duckduckgo.com/lite/ |
+| Wiby | https://wiby.me/ |
+| Marginalia | https://marginalia-search.com/ |
+| Marginalia antigua | https://old-search.marginalia.nu/ |
+
+Richard Stallman considera aceptable utilizar DuckDuckGo porque funciona con JavaScript bloqueado y ve útil conocer alternativas. Es su valoración en el hilo, no una política formal de GNU/FSF.
+
+La propuesta original puede probarse con:
+#+begin_src elisp
+(setq eww-search-prefix "https://lite.duckduckgo.com/lite/?q=")
+#+end_src
+Estado: debate abierto; no consta incorporación del parche ni cambio del valor predeterminado. No he probado los buscadores.
+
+* 5. Balance
+| Familia | Mensajes | Estado |
+| Emacs 31.2 | 1 | RC2 publicada |
+| Org / ELPA / appt | 3 | Paquete añadido; integración propuesta |
+| Fuentes | 4 | Aclaración |
+| EWW | 2 | Debate abierto |
+| Total | 10 | |
+
+No aparecen nuevos mensajes sobre IGC, MPS, Romacs o revisión de código generado por LLM en este archivo. No implica ausencia de actividad fuera de él.
+
+* Metodología
+Archivo completo leído sin recalcular el periodo. Agrupación por Message-ID, In-Reply-To y References, incluyendo la continuación de org-yaap con asunto nuevo y la referencia intermedia de Gmane. Las explicaciones de arquitectura y ciclo de vida son didácticas; no se han ejecutado pruebas ni inspeccionado los diffs.
