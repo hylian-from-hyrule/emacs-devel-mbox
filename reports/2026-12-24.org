@@ -1,0 +1,89 @@
+#+TITLE: Emacs-devel Daily Report — 24 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo original: 23 de diciembre, 18:15 → 24 de diciembre, 18:15 (Madrid).
+12 mensajes, 6 hilos.
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-24.txt][Correos originales]]
+
+* 1. Elisp: incompatibilidad entre encode-time y run-at-time
+La novedad técnica principal es el debate sobre el commit [[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=6e3df2a4b3e][6e3df2a4b3e]], que actualiza la documentación de current-time-list en master. Al pasar esta variable de transición a nil por defecto, los timestamps de current-time pasan de (HIGH LOW USEC PSEC) a (TICKS . HZ). Sin embargo, encode-time devuelve por defecto un entero de segundos desde la época Unix. run-at-time interpreta un número como un retraso relativo, no como una fecha absoluta.
+
+** Consecuencia práctica
+| Representación | Significado para run-at-time |
+|----------------+------------------------------|
+| 60 | Retraso de 60 segundos |
+| 1800000000 | Retraso de unos 57 años |
+| (1800000000 . 1) | Fecha absoluta |
+| Lista temporal tradicional | Fecha absoluta |
+
+Stefan Monnier propone que encode-time devuelva (SECONDS . 1). Eli Zaretskii pide la participación de Paul Eggert y expresa su preocupación por añadir otra representación temporal. Stefan aclara que no introduce un formato nuevo: es un caso particular de (TICKS . HZ), con frecuencia de un tick por segundo. También lamenta que no existan representaciones diferenciadas para tiempos absolutos y relativos.
+
+** Compatibilidad de paquetes
+Ejemplo didáctico no ejecutado, que muestra el problema potencial:
+#+begin_src emacs-lisp
+(let ((target (encode-time '(0 0 9 25 12 2026))))
+  (run-at-time target nil #'message "Aviso"))
+#+end_src
+
+La documentación citada en el hilo recomienda vincular current-time-list a un valor no nulo para conservar la representación anterior:
+#+begin_src emacs-lisp
+(let ((current-time-list t))
+  (run-at-time (encode-time '(0 0 9 25 12 2026))
+               nil #'message "Aviso"))
+#+end_src
+
+Otra alternativa ilustrativa es convertir explícitamente el timestamp a una lista mediante (time-convert target 'list), evitando depender del formato predeterminado. Referencia de contexto: [[https://doc.emacsen.de/elisp/time-of-day.html][Time of Day]].
+
+Estado: documentación modificada en master según el correo; cambio de encode-time propuesto, no aprobado. Paul Eggert todavía no responde en el archivo.
+
+* 2. ELPA: abierto el bug #82473
+Philip Kaludercic comunica a Tushar que ya existe el informe [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82473][#82473]] para continuar la discusión sobre los requisitos mínimos de Emacs de los paquetes. El contexto es la dificultad de distribuir versiones compatibles con distintas generaciones de Emacs mediante el protocolo actual. El hilo anterior está en [[https://yhetil.org/emacs-devel/878qcvyoig.fsf@posteo.net/][este enlace]].
+
+Estado: informe anunciado; no se confirma una especificación ni implementación nueva. No se ha inspeccionado el contenido del bug por separado.
+
+* 3. Debbugs: diferencia entre cerrar y archivar
+Björn A. Lindqvist pregunta por qué no puede responder al bug [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=81417][#81417]], relativo a texto UTF-8 interpretado como Latin-1 al pegar desde Emacs PGTK en Chromium bajo Wayland. Quería añadir un [[https://community.brave.app/t/clipboard-corrupts-accented-utf-8-characters-from-emacs-into-brave-under-native-wayland/655984/3][enlace a una solución temporal en Brave]].
+
+Eli aclara que se puede responder a bugs cerrados, pero no a los archivados sin desarchivarlos previamente. Remite a admin/notes/bugtracker. Björn considera redundante este paso; Eli defiende el archivado como mecanismo para evitar mensajes innecesarios, equivocados o spam. Debbugs se desarrolla fuera del proyecto Emacs y las propuestas deben dirigirse a help-debbugs@gnu.org.
+
+| Estado | Admite respuestas |
+|--------+-------------------|
+| Abierto | Sí |
+| Cerrado, no archivado | Sí |
+| Archivado | Requiere desarchivar |
+
+Estado: funcionamiento aclarado; no se anuncia cambio del gestor ni corrección nueva del portapapeles. El mensaje reenviado de octubre no se cuenta como correo independiente.
+
+* 4. Fuentes: aclaración de mensajes de commit
+Pedro A. Aranda había sugerido aclarar el título del commit sobre fuentes cerradas. Eli responde que no se puede modificar retroactivamente el mensaje de un commit existente. Técnicamente, Git permite reescribir la historia, pero ello crea un commit con otro identificador y puede afectar a sus descendientes; no es una edición in situ. Pedro explica que el contexto de las discusiones anteriores motivó su interpretación.
+
+Estado: no se anuncia modificación. El cambio se refiere a recursos tipográficos cerrados, no a licencias.
+
+* 5. EWW: mantenimiento de la lista de buscadores
+Richard Stallman considera útil informar de más buscadores que funcionen sin JavaScript, pero advierte del coste de mantener esa lista si los servicios desaparecen o empiezan a requerir JS. Es una consideración adicional para la propuesta de DuckDuckGo Lite y otras alternativas en eww-search-prefix.
+
+Estado: debate abierto; no se confirma parche ni cambio predeterminado.
+
+* 6. Mantenimiento anual
+Philip Kaludercic se ofrece voluntario para actualizar los años de copyright a principios de enero, respondiendo a la solicitud de Sean Whitton.
+
+Estado: voluntario identificado; trabajo aún no confirmado.
+
+* Balance
+| Hilo | Mensajes | Estado |
+|------+----------+--------|
+| current-time-list | 3 | Debate de compatibilidad |
+| ELPA | 1 | Bug #82473 anunciado |
+| Debbugs | 4 | Comportamiento aclarado |
+| Fuentes | 2 | Aclaración |
+| EWW | 1 | Debate abierto |
+| Copyright | 1 | Voluntario |
+| Total | 12 | |
+
+No aparecen nuevos mensajes sobre IGC, MPS, Romacs o Emacs 31.2 RC2 en este archivo. Esto no implica ausencia de actividad fuera de él.
+
+* Conclusión
+La transición de los timestamps muestra cómo un cambio de representación puede alterar la semántica de una API consumidora sin producir un error de tipos. Para los autores de paquetes que programan temporizadores, conviene revisar las llamadas a run-at-time que reciben resultados de encode-time y explicitar la representación absoluta.
+
+Se ha leído el archivo completo y agrupado por Message-ID, In-Reply-To y References, sin recalcular el periodo. Los ejemplos y la explicación de Git son elaboraciones propias; no se han ejecutado pruebas ni verificado independientemente los commits de Emacs.
