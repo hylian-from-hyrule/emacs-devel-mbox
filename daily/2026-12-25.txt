@@ -1,0 +1,261 @@
+emacs-devel messages from 2026-12-24T18:15:00+01:00 to 2026-12-25T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-24T23:19:30+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+Message-ID: <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+
+Juri Linkov [2026-12-24 02:47:12] wrote:
+>     Resurrect tab-line-auto-hscroll-buffer (bug#82524)
+[...]
+>  (defun tab-line-auto-hscroll (strings hscroll)
+> +  (unless (buffer-live-p tab-line-auto-hscroll-buffer)
+> +    (setq tab-line-auto-hscroll-buffer
+> +          (generate-new-buffer " *tab-line-hscroll*" t)))
+>    (with-current-buffer tab-line-auto-hscroll-buffer
+
+Should we use `with-work-buffer` here?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-25T03:57:15+01:00
+From: Paul Eggert <eggert@cs.ucla.edu>
+Subject: Re: master 6e3df2a4b3e: ; Fix the documentation of 'current-time-list'
+Message-ID: <948a2b7a-bab1-41e6-8c7c-2421a50d1908@cs.ucla.edu>
+In-Reply-To: <jwvfqvm3dht.fsf-monnier+emacs@gnu.org>
+References: <179811442082.4475.3895382246461498054@vcs2.savannah.gnu.org>
+ <20261224121341.3FA9BC2062D@vcs2.savannah.gnu.org>
+ <jwvy09e3g11.fsf-monnier+emacs@gnu.org> <86zetuenhy.fsf@gnu.org>
+ <jwvfqvm3dht.fsf-monnier+emacs@gnu.org>
+
+On 2026-12-24 07:29, Stefan Monnier wrote:
+> I suggested (SECONDS . 1) specifically because it's not a new form: it's
+> just an instance of the (TICKS . HZ) form.
+
+That suggestion makes sense to me too. It would have prevented the confusion exemplified by that bug report. Proposed patch attached, against Emacs master. I have not installed it.
+
+Although I agree it's unfortunate Emacs does not distinguish relative from absolute timestamps, as this leads to confusion in run-at-time (and presumably elsewhere), it is a giant pain to introduce a new timestamp format.
+
+================================================================================
+Date: 2026-12-25T06:40:08+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: "Crashing" node in the user manual needs to be updated
+Message-ID: <m3pkupuddz.fsf@pison.robolove.meer.net>
+In-Reply-To: 
+References: <867bh8nveb.fsf@gnu.org>
+ <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu>
+
+* Paul Eggert <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu> :
+Wrote on Fri, 18 Dec 2026 00:26:41 -0800:
+
+> Yes, that node's contents were good back in the year 2000 or so, but
+> not today: things in the GNU world have gotten more complicated with
+> ASLR and PIE. I installed the attached on master; hope it helps.
+
+Does this depend on glibc or the compiler switches? I'm still on
+glibc-2.38 and don't use PIE for emacs
+
+When testing the fix for "Survive X disconnects when built with GTK
+(bug#81124)"[1]
+
+I get:
+```
+Backtrace:
+/4/build/emacs/build-gtk/src/emacs(emacs_backtrace+0x3b)[0x60877b]
+/4/build/emacs/build-gtk/src/emacs(terminate_due_to_signal+0x6f)[0x469511]
+/4/build/emacs/build-gtk/src/emacs[0x469c17]
+/lib64/libc.so.6(+0x3caf0)[0x7f11be1ccaf0]
+/usr/lib64/libgobject-2.0.so.0(g_type_check_instance_cast+0x3a)[0x7f11c8ef0dea]
+/usr/lib64/libcanberra-gtk3.so.0(ca_gtk_context_get_for_screen+0x33)[0x7f118f78dd83]
+/usr/lib64/libcanberra-gtk3.so.0(ca_gtk_play_for_widget+0xed)[0x7f118f78ecfd]
+/usr/lib64/gtk-3.0/modules/libcanberra-gtk-module.so(+0x2d0d)[0x7f118f794d0d]
+/usr/lib64/libgdk-3.so.0(+0x238a7)[0x7f11c94b68a7]
+/usr/lib64/libglib-2.0.so.0(+0x5632e)[0x7f11c8dbe32e]
+/usr/lib64/libglib-2.0.so.0(+0x58b4e)[0x7f11c8dc0b4e]
+/usr/lib64/libglib-2.0.so.0(g_main_context_dispatch+0x19)[0x7f11c8dc3209]
+/4/build/emacs/build-gtk/src/emacs(xg_select+0x548)[0x7763c8]
+/4/build/emacs/build-gtk/src/emacs(wait_reading_process_output+0xa85)[0x6fd6a5]
+/4/build/emacs/build-gtk/src/emacs[0x5e94eb]
+/4/build/emacs/build-gtk/src/emacs[0x5f2094]
+/4/build/emacs/build-gtk/src/emacs[0x5f799a]
+/4/build/emacs/build-gtk/src/emacs[0x5f9c7e]
+/4/build/emacs/build-gtk/src/emacs(internal_condition_case+0x67)[0x68d2a7]
+/4/build/emacs/build-gtk/src/emacs(command_loop_2+0x22)[0x5dd332]
+/4/build/emacs/build-gtk/src/emacs(internal_catch+0x3c)[0x68d1fc]
+/4/build/emacs/build-gtk/src/emacs[0x5dd2cf]
+/4/build/emacs/build-gtk/src/emacs(recursive_edit_1+0x81)[0x5e6311]
+/4/build/emacs/build-gtk/src/emacs(Frecursive_edit+0xda)[0x5e663a]
+/4/build/emacs/build-gtk/src/emacs(main+0x2345)[0x474285]
+/lib64/libc.so.6(+0x27b37)[0x7f11be1b7b37]
+/lib64/libc.so.6(__libc_start_main+0x85)[0x7f11be1b7bf5]
+/4/build/emacs/build-gtk/src/emacs(_start+0x21)[0x474751]
+```
+
+The new script will only pick up non-emacs system libs.
+It doesn't handle lines (with debug) like path(fn+0xnn)[0xnn]
+
+
+[1] Despite the heroic fix by Charles G Waldmanñ Unfortunately the gtk
+build doens't last more than 5 minutes without segfaulting somewhere in
+gtk in my normal use
+
+================================================================================
+Date: 2026-12-25T07:06:57+01:00
+From: Thomas Koch <thomas@koch.ro>
+Subject: FR: fd support in network-process
+Message-ID: <47220614.21416.1798178817589@office.mailbox.org>
+In-Reply-To: 
+References: 
+
+Rau[1] is a new Wayland Window Manager in pure Elisp. While it is functional there are potential features that could not be implemented without a dynamic module due to the lack of file descriptor support in Emacs' network-process.
+
+Fd-fairy[2] is such a dynamic module, developed without previous knowledge of Rau by a different author for a different purpose.
+
+Thus there is potential use and it is possible. I do not have the necessary knowledge (ATM) to implement fd support without the help of AI. But maybe somebody is looking for an interesting project over the holidays? Google AI claims it could be done in 150-250 lines of C.
+
+[1] https://github.com/thkoch2001/rau
+[2] https://git.gay/agnes-li/fd-fairy
+
+I wish you peace and joy!
+
+================================================================================
+Date: 2026-12-25T08:25:17+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+Message-ID: <87ik0hyg6f.fsf@mail.linkov.net>
+In-Reply-To: <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+ <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+
+>>  (defun tab-line-auto-hscroll (strings hscroll)
+>> +  (unless (buffer-live-p tab-line-auto-hscroll-buffer)
+>> +    (setq tab-line-auto-hscroll-buffer
+>> +          (generate-new-buffer " *tab-line-hscroll*" t)))
+>>    (with-current-buffer tab-line-auto-hscroll-buffer
+>
+> Should we use `with-work-buffer` here?
+
+We don't use 'with-work-buffer' for better backward-compatibility
+for users who might rely on the buffer name " *tab-line-hscroll*",
+or who might replace it with another buffer in
+'tab-line-auto-hscroll-buffer'.
+
+================================================================================
+Date: 2026-12-25T17:18:51+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: [New package] org-yaap
+Message-ID: <8733rlxrj6.fsf@localhost>
+In-Reply-To: <87mrqfc1xw.fsf@amypillow@lavache.com>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+ <874icwiwbe.fsf@posteo.net> <87mrqnk2hw.fsf@amypillow@lavache.com>
+ <87ld6731ev.fsf@localhost> <87tskvid8o.fsf@amypillow@lavache.com>
+ <87mrqmcnoh.fsf@localhost> <87mrqfc1xw.fsf@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+>> The canonical Org agenda notifications are `org-agenda-to-appt'.
+>> It uses appt.el + `org-agenda-get-day-entries' to find the entries to
+>> notify users about. And org-agenda-get-day-entries is affected by the
+>> myriad of customization like, for example,
+>> `org-agenda-include-inactive-timestamps'.
+>>
+>
+> As far as I can tell, appt.el does not support desktop notifications
+> like org-yaap does; those shown by `notifications-notify'.
+
+What about extending appt.el to support them?
+
+> ... I wasn't
+> aware of the function `org-agenda-get-day-entries', and I imagine the
+> reason is its cryptic docstring:
+>
+>     (defun org-agenda-get-day-entries (file date &rest args)
+>       "Does the work for `org-diary' and `org-agenda'.
+
+Alas, the state of agenda codebase is not ideal. I am working on some
+improvements right now. But that's a large task.
+
+> It in fact returns a list of headings, but I don't see how the
+> information for each would differ from the information returned by
+> `org-element-at-point' like org-yaap is using.
+
+It is not about the information, it is mostly about filtering.
+`org-agenda-get-day-entries'. Its return value is affected by many user
+customizations.
+
+>> Simply using `org-map-entries' is much coarser and can lead to
+>> notifications that users did not anticipate or notifications being
+>> missed.
+>>
+>> So, IMHO, it is far from drop-in solution.
+>
+> The example you give, inactive timestamps are not valid in SCHEDULED or
+> DEADLINE cookies, whether or not
+> `org-agenda-include-inactive-timestamps' is active.
+
+> org-yaap is very well tested on these premises:
+>
+>     By default, you will be notified for all scheduled headings
+>     (`org-yaap-include-scheduled') and headings with a deadline
+>     (`org-yaap-include-deadline') within your agenda files.  If a
+>     heading only includes the date, you will be notified at 09:00 on
+>     that date (`org-yaap-daily-alert').  If you don't mark a heading as
+>     done, you will be repeatedly notified every 30 minutes after the
+>     heading was due (`org-yaap-overdue-alerts').
+>
+> If you have any information suggesting otherwise I would love to hear
+> about it.
+
+That was just one example of agenda customizatons.
+What about, for example, active timestamps with time?
+What about things like org-deadline-warning-days?
+Or custom org-agenda-skip-function?
+
+org-agenda code evolved over many years accommodating many, sometimes
+exotic, user needs. Users of agenda will expect the usual agenda
+customizations to be incorporated into notifications.
+
+Your org-yaap-include-scheduled/deadline basically mirrors
+org-agenda-include-deadlines, which feels redundant. By "redundant", I
+mean a situation when your package is included as a part of Org. For a
+separate package, it might be ok.
+
+One way to integrate notifications closer to standard agenda is defining
+notifications similar to custom agenda commands:
+
+(org-notify "Agenda notifications"
+ agenda ""
+ ((org-agenda-tag-filter-preset '("-TICKLER" "-CANCELLED" "-WAITING" "-HOLD" "-SOMEDAY" "-NODEADLINE"))
+  (org-agenda-skip-function '(yant/org-agenda-skip-org-ql
+			      (quote (not (todo "TICKLER" "DOING")))))))
+
+>> To be clear, I have no problem with org-yaap as a package. There is a
+>> reason why the built-in `org-agenda-to-appt' is not used by many users
+>> and why multiple other notification packages are around.
+>> However, "add it to org-agenda.el" would require more work.
+>
+> I've been maintaining this for more than half a decade, I do feel
+> capable and willing to do the work to integrate it into org-agenda, if
+> that is something the community and you are interested in.
+
+In general, improvements to agenda would be welcome, including better
+notification support. The tricky question is how to make it fit well
+with the existing agenda features.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
