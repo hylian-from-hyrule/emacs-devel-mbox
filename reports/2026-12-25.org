@@ -1,0 +1,66 @@
+#+TITLE: Emacs-devel Daily Report — 25 de diciembre de 2026
+#+LANGUAGE: es
+#+DATE: 2026-12-25
+
+Periodo: 24 de diciembre, 18:15 → 25 de diciembre, 18:15 (Madrid).
+6 mensajes, 5 hilos. [[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-25.txt][Archivo original]].
+
+* 1. Timestamps: Paul Eggert respalda la propuesta de Stefan
+Paul acepta que encode-time devuelva (SECONDS . 1), caso particular del formato existente (TICKS . HZ). Envía un parche contra master, expresamente todavía no instalado. Esto evitaría que run-at-time interpretase un timestamp entero absoluto como retraso relativo (bug #82507).
+| Valor | Interpretación en run-at-time |
+| 60 | Retraso de 60 segundos |
+| (60 . 1) | Tiempo absoluto desde la época Unix |
+Paul coincide en que distinguir tiempos absolutos y relativos sería deseable, pero introducir otro formato sería muy costoso. El parche adjunto no está en el archivo diario: no se puede revisar su diff. Estado: propuesta respaldada, pendiente de incorporación.
+
+* 2. Tab-line: compatibilidad frente a with-work-buffer
+Stefan pregunta si debería usarse with-work-buffer en el arreglo de Juri Linkov (bc75b79a07a, bug #82524).
+#+begin_src emacs-lisp
+(unless (buffer-live-p tab-line-auto-hscroll-buffer)
+  (setq tab-line-auto-hscroll-buffer
+        (generate-new-buffer " *tab-line-hscroll*" t)))
+#+end_src
+El código recrea perezosamente el buffer cuando deja de estar vivo; el segundo argumento de generate-new-buffer inhibe hooks de creación. Juri prefiere conservar el nombre y la variable porque usuarios podrían depender del nombre o sustituir el buffer. El espejo público https://repo.or.cz/emacs.git/log corrobora el commit y el valor inicial nil. Estado: arreglo incorporado; no se anuncia refactorización.
+
+* 3. GTK/X11: crashes y limitaciones del script de diagnóstico
+Madhu prueba el arreglo para sobrevivir a desconexiones X con GTK (bug #81124). Utiliza glibc 2.38 y Emacs sin PIE. Comunica que su compilación sigue sufriendo segfaults en GTK en menos de cinco minutos de uso normal. El backtrace relevante, en orden de llamadas, es:
+#+begin_example
+wait_reading_process_output
+  xg_select
+    g_main_context_dispatch
+      GLib / GDK
+        libcanberra-gtk-module
+          ca_gtk_play_for_widget
+            ca_gtk_context_get_for_screen
+              g_type_check_instance_cast
+#+end_example
+No demuestra que el arreglo de desconexión sea la causa. Madhu pregunta si el nuevo procedimiento del manual Crashing depende de glibc o de opciones de compilación. Señala que el script no maneja líneas como path(fn+0xnn)[0xnn] y en su caso solo recoge bibliotecas del sistema ajenas a Emacs. ASLR aleatoriza direcciones y PIE permite relocalizar el ejecutable principal; para simbolizar direcciones se necesitan los desplazamientos adecuados y símbolos del binario correspondiente. Esta última explicación es contextual, no diagnóstico confirmado. Estado: problemas comunicados, sin respuesta ni corrección nueva.
+
+* 4. Propuesta: descriptores de archivo en network-process
+Thomas Koch presenta [[https://github.com/thkoch2001/rau][Rau]], gestor de ventanas Wayland en Elisp, y [[https://git.gay/agnes-li/fd-fairy][fd-fairy]], módulo dinámico independiente que demuestra utilidad de trabajar con descriptores. Solicita soporte nativo en network-process para evitar depender de módulos en ciertas funcionalidades.
+Como contexto técnico, Wayland usa sockets Unix y puede transferir descriptores mediante sendmsg/recvmsg y SCM_RIGHTS, por ejemplo para compartir buffers de memoria. El correo no concreta si la API propuesta cubriría transferencia, adopción de descriptores existentes o ambas. Una implementación debería definir propiedad, cierre, errores e integración con el bucle de eventos. La estimación de 150–250 líneas de C procede de una IA y no está validada. Estado: petición de funcionalidad, sin parche ni compromiso.
+
+* 5. Org: notificaciones coherentes con la agenda
+Ihor Radchenko propone ampliar appt.el con notificaciones de escritorio. La ruta canónica org-agenda-to-appt usa org-agenda-get-day-entries, cuyo filtrado respeta numerosas personalizaciones. El paquete de Amy Pillow (org-yaap, renombrado org-agenda-notify) usa org-map-entries y org-element-at-point; sus reglas incluyen avisos de scheduled/deadline, a las 09:00 para fechas sin hora y repetición cada 30 minutos para tareas vencidas no completadas, según la autora.
+Ihor aclara que el problema no es extraer datos del encabezado sino seleccionar los mismos eventos que la agenda: timestamps activos con hora, org-deadline-warning-days, org-agenda-skip-function y otras opciones. Considera redundantes algunas opciones propias si el paquete se integra en Org, pero aceptables en un paquete separado. Reconoce que trabaja en mejorar el código de agenda y que es una tarea grande.
+Propone una interfaz conceptual semejante a comandos personalizados de agenda:
+#+begin_src emacs-lisp
+(org-notify "Agenda notifications"
+ agenda ""
+ ((org-agenda-tag-filter-preset
+   '("-TICKLER" "-CANCELLED" "-WAITING" "-HOLD" "-SOMEDAY" "-NODEADLINE"))
+  (org-agenda-skip-function
+   '(yant/org-agenda-skip-org-ql
+     (quote (not (todo "TICKLER" "DOING")))))))
+#+end_src
+No es una API disponible confirmada. La idea es compartir los filtros de agenda con las notificaciones. Ihor acepta mejoras de notificaciones, pero no una integración directa sin trabajo adicional. Estado: diseño abierto.
+
+* Balance
+| Componente | Mensajes | Estado |
+| Tab-line | 2 | Arreglo incorporado, compatibilidad preservada |
+| Timestamps | 1 | Parche propuesto, no instalado |
+| GTK y diagnóstico | 1 | Problemas abiertos |
+| Network-process | 1 | Petición de funcionalidad |
+| Org | 1 | Diseño abierto |
+| Total | 6 | |
+No hay mensajes nuevos sobre IGC, MPS, Romacs o Emacs 31.2 en este archivo; no implica ausencia de actividad externa.
+El archivo se leyó completo y se agrupó por Message-ID, In-Reply-To y References sin recalcular el periodo. No se ejecutaron los ejemplos ni se inspeccionaron adjuntos ausentes. Las explicaciones de sistemas y posibles requisitos de API son aportaciones didácticas propias.
