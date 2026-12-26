@@ -1,0 +1,102 @@
+#+TITLE: Emacs-devel Daily Report — 26 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo original: 25 de diciembre, 18:15 — 26 de diciembre, 18:15 (Madrid).
+13 mensajes, 9 hilos (8 familias temáticas).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-26.txt][Correos originales]]
+
+* Resumen
+Se comunica un error de compilación nativa que altera el resultado de una función Elisp. Thomas Koch concreta la API propuesta para transferir descriptores por sockets Unix. Stefan Monnier aprueba el parche temporal de Paul Eggert y se propone incorporar exdg.el, una implementación de especificaciones XDG.
+
+* 1. Compilación nativa: resultado incorrecto
+Michelangelo Rodriguez reproduce en Debian, con Emacs 30.1 y 32.0.50, una discrepancia entre interpretación y compilación nativa.
+
+#+begin_src emacs-lisp
+;;; -*- lexical-binding: t -*-
+(defun my-test (x)
+  (or (stringp x) (+ x 1))
+  (list (if (stringp x) 9 x)))
+#+end_src
+
+#+begin_src sh
+emacs -Q --batch -l bug.el --eval '(print (my-test 5))'
+emacs -Q --batch --eval '(load (native-compile "bug.el"))' --eval '(print (my-test 5))'
+#+end_src
+
+| Modo | Resultado |
+| Interpretado | (5) |
+| Nativo | (9) |
+
+La primera expresión se evalúa por sus efectos y su resultado se descarta; para x=5, stringp es nil y (+ x 1) devuelve 6 sin modificar x. La segunda comprobación debería seguir siendo falsa. El resultado nativo es compatible con una optimización incorrecta, pero no identifica su causa. Stefan sospechó inicialmente de byte-compile--for-effect, aunque comprobó que el problema no aparece con compilación exclusivamente a bytecode. Solicita la hipótesis del autor (que utilizó un LLM para reducir el caso) mediante M-x report-emacs-bug para obtener número de seguimiento.
+Estado: reproducido según los participantes; causa y parche pendientes.
+
+* 2. Sockets Unix: transferencia de descriptores
+Eli Zaretskii pide concretar la petición de Thomas Koch. Thomas responde que necesita enviar y recibir descriptores abiertos mediante SCM_RIGHTS en sockets AF_UNIX, para Wayland y otros protocolos. make-network-process carece actualmente de esa posibilidad según el autor.
+
+** API mínima propuesta
+- Objeto Lisp opaco que contiene un descriptor y función para crear descriptores destinados al envío.
+- Extender process-send-string o introducir (process-send-fds PROC STRING FDS), utilizando sendmsg y una secuencia de objetos fd.
+- Opción :pass-fds t en make-network-process para sockets locales binarios.
+- Usar recvmsg con MSG_CMSG_CLOEXEC en read_process_output cuando esté activada la opción.
+
+El emisor transmite datos y un mensaje auxiliar SCM_RIGHTS; el kernel instala un descriptor en el receptor que referencia la misma descripción de archivo abierta, sin exigir el mismo número de descriptor. MSG_CMSG_CLOEXEC permite establecer close-on-exec al recibir en sistemas compatibles. Como cuestiones de diseño adicionales, quedan por definir la entrega de los descriptores a Lisp, propiedad y cierre, tratamiento de mensajes auxiliares truncados, asociación con los datos del flujo y portabilidad. No son decisiones acordadas.
+
+Motivación: [[https://github.com/thkoch2001/rau][Rau]], gestor Wayland en Elisp; [[https://git.gay/agnes-li/fd-fairy][fd-fairy]], módulo independiente escrito en Rust. Thomas reconoce no tener experiencia práctica en C.
+Referencias: [[https://man7.org/linux/man-pages/man3/cmsg.3.html][cmsg(3)]], [[https://man7.org/tlpi/code/online/dist/sockets/scm_rights_send.c.html][ejemplo de envío]], [[https://man7.org/tlpi/code/online/dist/sockets/scm_rights_recv.c.html][ejemplo de recepción]].
+Estado: requisitos concretados, sin API aprobada ni parche.
+
+* 3. Timestamps: aprobación del parche propuesto
+Stefan Monnier da su visto bueno al parche de Paul Eggert para que encode-time devuelva (SECONDS . 1), caso particular de (TICKS . HZ). Evita que run-at-time interprete un entero absoluto como retraso relativo. Stefan señala que run-with-timer ya existe para retrasos relativos. Sugiere tentativamente utilizar el signo de HZ para distinguir tiempos absolutos y relativos; aclara que no proponía seriamente otro formato temporal. No hay consenso sobre esta última idea.
+Estado: revisión favorable; no consta incorporación del parche.
+[[https://git.savannah.gnu.org/cgit/emacs.git/commit/?id=6e3df2a4b3e][Commit de documentación]]
+
+* 4. Romacs: arquitectura de agent harnesses
+En una rama del hilo vibe-spell, Ihor Radchenko responde a Thanos Apollo. Thanos defiende ejecutar el bucle de agentes, herramientas y gestión de contexto fuera de Emacs bajo supervisión externa, con sockets o MCP. Cita 427 subagentes lanzados en un día y hasta 33 simultáneos como argumento sobre concurrencia; son cifras declaradas, no benchmarks comparativos.
+Ihor defiende implementar en Elisp las partes que requieren personalización profunda y en caliente, aunque admite componentes externos. Ejemplos: envolver el bucle con around advice para introducir una función evaluadora del flujo de razonamiento; usar un modelo local pequeño para decidir cuándo ramificar agentes según complejidad. Considera que una API externa limita los puntos de extensión. Thanos concibe Romacs como entorno que integra distintos harnesses; Ihor juzga que sus bindings a agentes externos son útiles pero limitados.
+Estado: desacuerdo arquitectónico abierto, sin cambios confirmados.
+
+* 5. Org: desacoplar la entrega de notificaciones
+Ihor identifica un punto de integración concreto en org-agenda-to-appt:
+#+begin_src emacs-lisp
+(appt-add tod evt wrn)
+#+end_src
+La llamada podría sustituirse por otra biblioteca de notificaciones. Así se reutilizaría la selección de eventos de Org Agenda sin exigir appt.el como backend. Conceptualmente: archivos Org -> selección de agenda -> backend appt o backend alternativo. No se especifica aún cómo configurar el backend ni su contrato.
+Estado: propuesta, sin parche.
+
+* 6. Traducción de manuales: archivos PO
+En respuesta al commit ea0c2165d6f de scratch/fix-configure-without-tex-1, Stefan cuestiona mantener traducciones .texi independientes, por el coste de sincronizarlas con el original. La documentación propone añadir el idioma (ejemplo ja) a gl_DOCLANGS_FULL en m4/texinfo.m4, crear doc/translations/ja y un info_common.mk por categoría traducida (por ejemplo misc).
+Stefan cita [[https://elpa.gnu.org/packages/emacs-lisp-intro-es.html][emacs-lisp-intro-es]] y [[https://elpa.gnu.org/packages/emacs-lisp-intro-nl.html][emacs-lisp-intro-nl]]: generan el .texi traducido a partir del .texi original y archivos .po. Esto facilita detectar segmentos modificados, aunque sigue requiriendo trabajo de traducción.
+Estado: alternativa sugerida, sin decisión.
+
+* 7. exdg.el: propuesta de incorporación
+David Ponce propone incorporar [[https://codeberg.org/dponce/exdg/][exdg.el]] al núcleo o ELPA. Implementa gran parte de [[https://specifications.freedesktop.org/icon-theme-spec/][Icon Theme Specification]] y [[https://specifications.freedesktop.org/shared-mime-info-spec/][Shared MIME-info Database]] en un único archivo Elisp, con dependencias xdg, multisession y wid-edit ya disponibles en Emacs. Requiere temas de iconos y datos MIME compatibles en el sistema.
+El autor informa de meses de uso diario en KDE, Fedora 44 y 45, Emacs 31 y 32. El repositorio incluye exdg-test.el y recursos de pruebas MIME, la parte más compleja según el autor. Declara haber firmado la autorización de contribuciones y ofrece mantenimiento.
+Estado: solicitud inicial; ubicación y requisitos pendientes de revisión.
+
+* 8. CRDT: yes-or-no-p modifica this-command
+El commit b37c8a77fe de externals/crdt evita una advertencia espuria de crdt-stop-session protegiendo this-command durante la confirmación de desconexión de clientes:
+#+begin_src emacs-lisp
+(let ((this-command this-command))
+  (yes-or-no-p "There are yet connected clients. Stop session? "))
+#+end_src
+Stefan considera que necesitar este let podría indicar un defecto de yes-or-no-p o de la interacción con el minibuffer. Qiantan Hong observa que y-or-n-p ya realiza internamente esa protección y su comentario cita el [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=45029][bug #45029]]. El binding dinámico preserva el valor exterior al terminar la llamada.
+Estado: workaround en CRDT; posible corrección general pendiente.
+
+* 9. Tab-line y revisión de código LLM
+Stefan pide a Juri Linkov ejemplos concretos de usuarios que dependan del nombre interno " *tab-line-hscroll*" o sustituyan tab-line-auto-hscroll-buffer, para justificar no usar with-work-buffer (bug #82524). No consta respuesta.
+En otra rama de vibe-spell, Richard Stallman agradece la referencia de Ihor a [[https://realpython.com/review-ai-generated-code/][recomendaciones de revisión de código generado por IA]] y dice que la consultará. No hay nueva política ni decisión sobre el paquete.
+
+* Balance
+| Tema | Mensajes | Estado |
+| Compilación nativa | 2 | Error abierto |
+| Descriptores | 2 | API propuesta |
+| Timestamps | 1 | Revisión favorable |
+| Vibe-spell / Romacs / revisión LLM | 2 | Debate abierto |
+| Org | 1 | Propuesta |
+| Traducciones | 1 | Propuesta |
+| exdg | 1 | Solicitud |
+| CRDT | 2 | Workaround |
+| Tab-line | 1 | Debate abierto |
+| Total | 13 | |
+
+Los dos mensajes de vibe-spell corresponden a ramas distintas de la discusión. Se han agrupado los mensajes mediante Message-ID, In-Reply-To y References, sin contar citas como mensajes nuevos. No aparecen novedades sobre IGC, MPS ni Emacs 31.2 en este archivo; no implica ausencia de actividad externa. Los ejemplos de interpretación y explicaciones arquitectónicas son análisis propios; no se han ejecutado pruebas ni inspeccionado repositorios externos. El informe se limita al periodo del archivo original.
