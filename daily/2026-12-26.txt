@@ -1,0 +1,504 @@
+emacs-devel messages from 2026-12-25T18:15:00+01:00 to 2026-12-26T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-25T20:03:52+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <87v74hji7p.fsf@localhost>
+In-Reply-To: <87jyl5i7cj.romacs@thanosapollo.org>
+References: <877bis35nn.fsf@gmail.com> <864idca2zs.fsf@gmail.com>
+ <86o6bkj6fu.fsf@gnu.org> <87y0anrffj.fsf@web.de>
+ <E1xW1NX-00DJRD-EK@fencepost.gnu.org> <87a4mxpfh6.fsf@web.de>
+ <874id5pfby.fsf@web.de> <5c5e2ec7cf8468d439c23fc257f9fe9b@gnu.support>
+ <E1xYvbJ-00DiGV-O9@fencepost.gnu.org> <86jylqke8j.fsf@gnu.org>
+ <204e00bcd9c9ba44f8056f9a7d491bea@gnu.support> <868q26k6ya.fsf@gnu.org>
+ <ee6e6a8e4f87d6a1c508535bbcdcbfa5@gnu.support> <86zeumio0w.fsf@gnu.org>
+ <55f26ba48788a243341f29dc5b38d1d4@gnu.support> <86fqwdijoj.fsf@gnu.org>
+ <87a4mhwkuu.romacs@thanosapollo.org> <87ecbsn2zk.fsf@posteo.net>
+ <87a4mg9v6c.romacs@thanosapollo.org> <875wwpffcd.fsf@localhost>
+ <87jyl5i7cj.romacs@thanosapollo.org>
+
+Thanos Apollo <public@thanosapollo.org> writes:
+
+>>> Agreed, implementing the harness itself in Emacs Lisp makes no sense;
+>>> each harness has to live out of process under an external supervisor
+>>> talking to Emacs over a socket or MCP relay.
+>>
+>> I disagree.
+>> While some parts of harness indeed make more sense to implement outside
+>> Emacs for practical reasons, as you name them, it is important to keep
+>> harness flexible - I want to be able to customize most aspect of it.
+>> Elisp is ideal tool for such customization - I can alter Elisp harness in
+>> place, without restart, or add custom code configuration. IMHO, nothing,
+>> maybe except DeepSeek harness (so I heard) comes close.
+>
+> I suspect we might be using the term "harness" to mean different things,
+> and operating at a different scale.
+>
+> By harness I mean the agent loop, tools, context management etc.
+> Looking at my logs, I've spawned 427 subagents today, with up to 33
+> running concurrently.  Given its concurrency model, I don't think Elisp
+> is the right tool for the job.
+
+I mean the same. But I zoom in further. Into the details of the agent
+loop or tools.  For example, I want to change the agent loop, attaching
+a custom judge function around the reasoning stream. If the agent loop
+itself is written in Elisp, I can do it directly, via trivial around
+advice.
+
+Or I want to have a small local model that will branch out agents
+depending on the task complexity. It is a custom agent loop, which I
+should either implement by tweaking the harness directly (if it even
+allows it), or, in Elisp, rather trivially.
+
+The key is that non-Elisp harness will always have a limited API surface
+that is not fully hackable, unlike Elisp.
+
+> As for customization, I agree entirely.  That's what I've used elisp for
+> in Romacs[1].  IMHO the point of an ADE is to let you bring your own
+> harnesses and glue them together (either with elisp or X tool).
+
+>From my cursory reading, it looks like Elisp bindings to the third-party
+agents - useful customization, but limited by definition.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-25T20:19:34+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master 6e3df2a4b3e: ; Fix the documentation of 'current-time-list'
+Message-ID: <jwvh5g118jy.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <948a2b7a-bab1-41e6-8c7c-2421a50d1908@cs.ucla.edu>
+References: <179811442082.4475.3895382246461498054@vcs2.savannah.gnu.org>
+ <20261224121341.3FA9BC2062D@vcs2.savannah.gnu.org>
+ <jwvy09e3g11.fsf-monnier+emacs@gnu.org> <86zetuenhy.fsf@gnu.org>
+ <jwvfqvm3dht.fsf-monnier+emacs@gnu.org>
+ <948a2b7a-bab1-41e6-8c7c-2421a50d1908@cs.ucla.edu>
+
+>> I suggested (SECONDS . 1) specifically because it's not a new form: it's
+>> just an instance of the (TICKS . HZ) form.
+> That suggestion makes sense to me too.  It would have prevented the confusion
+> exemplified by that bug report.  Proposed patch attached, against Emacs
+> master. I have not installed it.
+
+LGTM.
+
+> Although I agree it's unfortunate Emacs does not distinguish relative
+> from absolute timestamps, as this leads to confusion in run-at-time
+> (and presumably elsewhere), it is a giant pain to introduce a new
+> timestamp format.
+
+I wasn't seriously proposing to introduce a new timestamp
+format, admittedly.  More like venting.
+
+W.r.t `run-at-time` I think the core problem is that it treats an
+integer as relative: we already have `run-with-timer` for that.
+
+BTW, for the (TICKS . HZ) format, we could use the sign of HZ to
+distinguish absolute/relative.
+[ ducks and covers ]
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-25T20:22:19+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+Message-ID: <jwvbj691810.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <87ik0hyg6f.fsf@mail.linkov.net>
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+ <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+ <87ik0hyg6f.fsf@mail.linkov.net>
+
+>>>  (defun tab-line-auto-hscroll (strings hscroll)
+>>> +  (unless (buffer-live-p tab-line-auto-hscroll-buffer)
+>>> +    (setq tab-line-auto-hscroll-buffer
+>>> +          (generate-new-buffer " *tab-line-hscroll*" t)))
+>>>    (with-current-buffer tab-line-auto-hscroll-buffer
+>>
+>> Should we use `with-work-buffer` here?
+>
+> We don't use 'with-work-buffer' for better backward-compatibility
+> for users who might rely on the buffer name " *tab-line-hscroll*",
+> or who might replace it with another buffer in
+> 'tab-line-auto-hscroll-buffer'.
+
+Where/when/why would anyone do that?
+IOW, I don't understand what is the scenario you're thinking of.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-25T20:47:12+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: Desktop notifications and appt.el (was org-yaap)
+Message-ID: <87pkupjg7j.fsf@localhost>
+In-Reply-To: <8733rop5d9.fsf_-_@amypillow@lavache.com>
+References: <31154.4716985495$1795442063@news.gmane.org>
+ <8733sjk56h.fsf@posteo.net> <87mrqoc1wu.fsf@amypillow@lavache.com>
+ <874icwiwbe.fsf@posteo.net> <13527.7004492067$1796233100@news.gmane.org>
+ <87ik14n3bn.fsf@posteo.net> <43765.7563875959$1797961947@news.gmane.org>
+ <87a4lwaony.fsf@posteo.net> <8733rop5d9.fsf_-_@amypillow@lavache.com>
+
+Amy Pillow <amypillow@lavache.com> writes:
+
+> But, even in that case, I think there is still a need to provide an
+> optional package that can skip using appt, if, like me, all a user cares
+> about is agenda events, and I'm happy to keep maintaining both
+> integrations.
+
+It may actually be quite easy to do.
+In `org-agenda-to-appt', the notification is set via (appt-add tod evt wrn).
+It can be a call to any other library that handles notifications.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-25T21:17:53+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Translation of manuals (was: scratch/fix-configure-without-tex-1
+ ea0c2165d6f 1/3: ; doc/translations/README (Adding new languages): new
+ section)
+Message-ID: <jwvzettyv8j.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261225111238.52887C2062F@vcs2.savannah.gnu.org>
+References: <179819715771.6154.5042815534284317406@vcs2.savannah.gnu.org>
+ <20261225111238.52887C2062F@vcs2.savannah.gnu.org>
+
+> +** Adding new languages
+> +
+> +For instance to add Japanese (ja):
+> +
+> +- add 'ja' to the list into list gl_DOCLANGS_FULL in file EMACS-REPO/m4/texinfo.m4
+> +- add a subdirectory 'ja' under directory EMACS-REPO/doc/translations/,
+> +- create a info_common.mk file into each subdirectory
+> +  EMACS-REPO/doc/translations/ja/TRANSLATED_DIR, eg TRANSLATED_DIR is
+> +  'misc' if you translate to Japanese a manual from the misc category.
+
+Just adding `.texi` files there doesn't seem ideal, because of the need
+to keep those translations up-to-date when changing the original
+(presumably English) version.
+
+In the
+[emacs-lisp-intro-es](https://elpa.gnu.org/packages/emacs-lisp-intro-es.html)
+and
+[emacs-lisp-intro-nl](https://elpa.gnu.org/packages/emacs-lisp-intro-nl.html)
+translations, we used PO files for that, so the translated `.texi` is
+generated from the original `.texi` and the `.po` translation info.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-26T07:24:30+01:00
+From: Michelangelo <michelangelo.rodriguez@gmail.com>
+Subject: Unexpected behavior with natively compiled code
+Message-ID: <86zets8spt.fsf@gmail.com>
+In-Reply-To: 
+References: 
+
+Hello,
+
+this code works when interpreted, but not when natively compiled:
+
+;;; -*- lexical-binding: t -*-
+(defun my-test (x)
+  (or (stringp x) (+ x 1))
+  (list (if (stringp x) 9 x)))
+
+With the code in bug.el, this prints (5), as expected:
+
+emacs -Q --batch -l bug.el --eval '(print (my-test 5))'
+
+This prints (9):
+
+emacs -Q --batch --eval '(load (native-compile "bug.el"))' --eval '(print (my-test 5))'
+
+I see it with Emacs 30.1 and 32.0.50, on Debian.
+
+I ran into this in a package of mine, and an LLM helped me reduce it
+to this example. It also has an idea about the cause: I can describe
+it if it's useful.
+
+Michelangelo Rodriguez
+
+================================================================================
+Date: 2026-12-26T08:12:57+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: ELPA submission: vibe-spell
+Message-ID: <E1xhLxZ-005PgN-Oa@fencepost.gnu.org>
+In-Reply-To: <87h5g6zfun.fsf@localhost> (message from Ihor Radchenko on Mon,
+ 21 Dec 2026 17:46:55 +0000)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > > What sort of different attitude or additional examination
+  > > might one do?
+
+  > https://realpython.com/review-ai-generated-code/ is one example of
+  > LLM-specific review recommendations.
+
+Thanks, I will look.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-26T13:57:13+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: FR: fd support in network-process
+Message-ID: <86o6a8xkra.fsf@gnu.org>
+In-Reply-To: <47220614.21416.1798178817589@office.mailbox.org> (message from
+ Thomas Koch on Fri, 25 Dec 2026 08:06:57 +0200 (EET))
+References: <47220614.21416.1798178817589@office.mailbox.org>
+
+> Date: Fri, 25 Dec 2026 08:06:57 +0200 (EET)
+> From: Thomas Koch <thomas@koch.ro>
+> 
+> Rau[1] is a new Wayland Window Manager in pure Elisp. While it is functional there are potential features that could not be implemented without a dynamic module due to the lack of file descriptor support in Emacs' network-process.
+> 
+> Fd-fairy[2] is such a dynamic module, developed without previous knowledge of Rau by a different author for a different purpose.
+> 
+> Thus there is potential use and it is possible. I do not have the necessary knowledge (ATM) to implement fd support without the help of AI. But maybe somebody is looking for an interesting project over the holidays? Google AI claims it could be done in 150-250 lines of C.
+
+Please post the details of the missing feature.
+
+================================================================================
+Date: 2026-12-26T15:22:02+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/crdt b37c8a77fe 3/7: avoid spurious warning
+ from crdt-stop-session
+Message-ID: <jwvik0gyvgl.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261226115816.37F44C2062F@vcs2.savannah.gnu.org>
+References: <179828629336.11779.9281771541814271000@vcs2.savannah.gnu.org>
+ <20261226115816.37F44C2062F@vcs2.savannah.gnu.org>
+
+>     avoid spurious warning from crdt-stop-session
+>     
+>     protect this-command from being overwritten by yes-or-no-p
+> ---
+>  crdt.el | 3 ++-
+>  1 file changed, 2 insertions(+), 1 deletion(-)
+>
+> diff --git a/crdt.el b/crdt.el
+> index 1fda3c8ba2..bec760c455 100644
+> --- a/crdt.el
+> +++ b/crdt.el
+> @@ -2618,7 +2618,8 @@ Each element should be one of
+>    (when (if (and crdt-confirm-disconnect
+>                   (crdt--server-p session)
+>                   (crdt--session-network-clients session))
+> -            (yes-or-no-p "There are yet connected clients. Stop session? ")
+> +            (let ((this-command this-command))
+> +              (yes-or-no-p "There are yet connected clients. Stop session? "))
+
+Hmm... the need for this `let` sounds like a bug/misfeature in
+`yes-or-no-p` (or maybe more generally in minibuffer interaction).
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-26T15:44:16+01:00
+From: Thomas Koch <thomas@koch.ro>
+Subject: Re: FR: fd support in network-process
+Message-ID: <424493434.21599.1798296256295@office.mailbox.org>
+In-Reply-To: <86o6a8xkra.fsf@gnu.org>
+References: <47220614.21416.1798178817589@office.mailbox.org>
+ <86o6a8xkra.fsf@gnu.org>
+
+The missing feature is passing and receiving open file descriptors (fds) over local AF_UNIX sockets via SCM_RIGHTS ancillary control messages (sendmsg/recvmsg) and the necessary lisp functions to work with the passed data.
+
+Wayland (but also other protocols) requires exchanging fds over a local socket for a subset of functionality. Currently, make-network-process offers no way to send or receive fds.
+
+Minimal request:
+
+1. A Lisp file-descriptor (fd) object
+
+- An opaque Lisp object holding an fd
+- Function to create fds for sending
+
+2. Sending SCM_RIGHTS on local network processes
+
+- Extending process-send-string (or adding process-send-fds PROC STRING FDS) to attach a sequence of fd objects as an SCM_RIGHTS control message via sendmsg
+
+3. Receiving SCM_RIGHTS on local network processes
+
+- An opt-in flag on make-network-process to handle fds (e.g., :pass-fds t) for local binary sockets
+- Using recvmsg with MSG_CMSG_CLOEXEC in read_process_output when fds support is enabled
+
+fd-fairy implements this in Rust. https://git.gay/agnes-li/fd-fairy
+
+references:
+
+- https://man7.org/linux/man-pages/man3/cmsg.3.html
+- https://man7.org/tlpi/code/online/dist/sockets/scm_rights_send.c.html
+- https://man7.org/tlpi/code/online/dist/sockets/scm_rights_recv.c.html
+
+I've no practical experience in C programming, so the above marks the boundary of my understanding.
+
+> Eli Zaretskii <eliz@gnu.org> hat am 26.12.2026 14:57 EET geschrieben:
+> 
+>  
+> > Date: Fri, 25 Dec 2026 08:06:57 +0200 (EET)
+> > From: Thomas Koch <thomas@koch.ro>
+> > 
+> > Rau[1] is a new Wayland Window Manager in pure Elisp. While it is functional there are potential features that could not be implemented without a dynamic module due to the lack of file descriptor support in Emacs' network-process.
+> > 
+> > Fd-fairy[2] is such a dynamic module, developed without previous knowledge of Rau by a different author for a different purpose.
+> > 
+> > Thus there is potential use and it is possible. I do not have the necessary knowledge (ATM) to implement fd support without the help of AI. But maybe somebody is looking for an interesting project over the holidays? Google AI claims it could be done in 150-250 lines of C.
+> 
+> Please post the details of the missing feature.
+
+================================================================================
+Date: 2026-12-26T15:55:40+01:00
+From: David Ponce <da_vid@orange.fr>
+Subject: Package submission: exdg.el
+Message-ID: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+In-Reply-To: 
+References: 
+
+Dear Emacs maintainers,
+
+For my personal use, and for the pleasure of taking on that personal
+challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+bulk of these XDG specifications:
+
+- "Icon Theme Specification"
+   <https://specifications.freedesktop.org/icon-theme-spec/>
+
+- "Shared MIME-info Database"
+   <https://specifications.freedesktop.org/shared-mime-info-spec/>
+
+The entire implementation is contained within a single file, exdg.el,
+and relies solely on other libraries already available in Emacs (xdg,
+multisession, wid-edit).  Naturally, compliant icon themes and mime
+data must be available on the system.
+
+I have been using this library daily for several months in my KDE
+environment—initially on Fedora 44, and subsequently on Fedora 45—with
+Emacs 31 and 32; it now seems quite stable to me.  I would therefore
+like to propose it for inclusion in GNU Emacs, in whatever form you
+deem most appropriate (core, ELPA, ...)   I have already signed the form
+authorizing my contributions to GNU Emacs.
+
+The library is available in its own Git repository at:
+<https://codeberg.org/dponce/exdg/>
+
+The Git repo also contains exdg-test.el and some resources for testing
+MIME types, the most complex part of the implementation.
+
+I will do my best to maintain this package as long as I have enough
+time and energy.  But, as you know, the years go by so quickly...
+
+I hope this contribution proves useful.  Within reason, what would be
+needed to finalize it?
+
+Thanks
+David
+
+================================================================================
+Date: 2026-12-26T16:20:03+01:00
+From: Qiantan Hong <qthong@stanford.edu>
+Subject: Re: [gnu] externals/crdt b37c8a77fe 3/7: avoid spurious warning from
+ crdt-stop-session
+Message-ID: <MN2PR02MB644572B88721F2CB0EC3D0A0BC24A@MN2PR02MB6445.namprd02.prod.outlook.com>
+In-Reply-To: <jwvik0gyvgl.fsf-monnier+emacs@gnu.org>
+References: <179828629336.11779.9281771541814271000@vcs2.savannah.gnu.org>
+ <20261226115816.37F44C2062F@vcs2.savannah.gnu.org>
+ <jwvik0gyvgl.fsf-monnier+emacs@gnu.org>
+
+> Hmm... the need for this `let` sounds like a bug/misfeature in
+`yes-or-no-p`
+
+It's funny that caller of `y-or-n-p` doesn't need this `let`, because `y-or-n-p` does it itself (and code comment there cites bug#45029).
+
+Best,
+Qiantan
+
+
+________________________________________
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Sent: Saturday, December 26, 2026 6:22 AM
+To: emacs-devel@gnu.org
+Cc: Qiantan Hong
+Subject: Re: [gnu] externals/crdt b37c8a77fe 3/7: avoid spurious warning from crdt-stop-session
+
+>     avoid spurious warning from crdt-stop-session
+>
+>     protect this-command from being overwritten by yes-or-no-p
+> ---
+>  crdt.el | 3 ++-
+>  1 file changed, 2 insertions(+), 1 deletion(-)
+>
+> diff --git a/crdt.el b/crdt.el
+> index 1fda3c8ba2..bec760c455 100644
+> --- a/crdt.el
+> +++ b/crdt.el
+> @@ -2618,7 +2618,8 @@ Each element should be one of
+>    (when (if (and crdt-confirm-disconnect
+>                   (crdt--server-p session)
+>                   (crdt--session-network-clients session))
+> -            (yes-or-no-p "There are yet connected clients. Stop session? ")
+> +            (let ((this-command this-command))
+> +              (yes-or-no-p "There are yet connected clients. Stop session? "))
+
+Hmm... the need for this `let` sounds like a bug/misfeature in
+`yes-or-no-p` (or maybe more generally in minibuffer interaction).
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-26T16:32:12+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: Unexpected behavior with natively compiled code
+Message-ID: <jwv5wwgys99.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <86zets8spt.fsf@gmail.com>
+References: <86zets8spt.fsf@gmail.com>
+
+> emacs -Q --batch --eval '(load (native-compile "bug.el"))' --eval '(print (my-test 5))'
+>
+> I see it with Emacs 30.1 and 32.0.50, on Debian.
+>
+> I ran into this in a package of mine, and an LLM helped me reduce it
+> to this example. It also has an idea about the cause: I can describe
+> it if it's useful.
+
+I assumed this would be another bug in our handling of
+`byte-compile--for-effect`, but the bug doesn't show up when the code is
+only byte-compiled, so if you could describe where you think the bug may
+come from that would be helpful.
+
+But please do it via `M-x report-emacs-bug`, so we get a tracking number.
+
+
+=== Stefan
+
