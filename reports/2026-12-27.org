@@ -1,0 +1,103 @@
+#+TITLE: Emacs-devel Daily Report — 27 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo: 26 de diciembre, 18:15 → 27 de diciembre, 18:15 (Madrid).
+14 mensajes, 7 familias de conversación.
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-27.txt][Archivo original]]
+
+* Resumen
+El error de compilación nativa descubierto ayer ya tiene número de seguimiento (#82533). Stefan aprueba la refactorización de tab-line mediante with-work-buffer. El debate sobre revisión de código generado por LLM se concreta en seis patrones de defectos identificados por Ihor Radchenko. David Ponce aclara la API de exdg.el y Madhu propone ampliar el script de diagnóstico de crashes.
+
+* 1. Compilación nativa: bug #82533
+Michelangelo Rodriguez confirma que ha registrado el fallo y una hipótesis sobre su causa en [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82533][bug #82533]]. El correo no incluye esa hipótesis. El caso mínimo de ayer era:
+#+begin_src emacs-lisp
+;;; -*- lexical-binding: t -*-
+(defun my-test (x)
+  (or (stringp x) (+ x 1))
+  (list (if (stringp x) 9 x)))
+#+end_src
+Para x=5, el resultado esperado es (5), pero la compilación nativa devolvía (9); el intérprete y el bytecode no mostraban el fallo según la discusión anterior. Es un error de corrección semántica, no un crash.
+Estado: registrado; sin corrección confirmada en el archivo de hoy.
+
+* 2. Tab-line: aprobación de with-work-buffer
+Juri Linkov responde a Stefan sobre el commit bc75b79a07a y el [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=82524][bug #82524]]. Su preocupación por conservar el nombre del buffer interno " *tab-line-hscroll*" y la variable tab-line-auto-hscroll-buffer era preventiva: remite a [[https://xkcd.com/1172/][XKCD 1172]], sobre usuarios que dependen de comportamientos inesperados. No aporta un caso real de dependencia.
+Juri acepta utilizar with-work-buffer si nadie se opone. Stefan responde favorablemente a las 17:07. El enfoque sustituiría la gestión explícita del buffer auxiliar por la abstracción de buffers de trabajo. El código concreto no aparece en el archivo.
+Estado: revisión favorable; no consta incorporación a master.
+
+* 3. Diagnóstico de crashes: ampliación del script sed
+Madhu propone añadir una tercera expresión al script del nodo Crashing del manual, actualizado anteriormente por Paul Eggert para contemplar ASLR y PIE.
+#+begin_src sh
+sed -En '
+  s/^([^ ("]+)\(\+(0x[[:xdigit:]]+)\).*/\1 \2/p
+  s/^([^ ("]+)\([^)]*\) \[(0x[[:xdigit:]]+)].*/\1 \2/p
+  s/^([^ ("]+)\[((0x[[:xdigit:]]+))\]$/\1 \2/p
+' "$@"
+#+end_src
+La tercera regla reconoce una ruta seguida directamente de una dirección hexadecimal entre corchetes. El resultado contiene ruta y dirección. Las otras dos reglas reconocen un desplazamiento hexadecimal o una dirección tras una expresión entre paréntesis. Esto es extracción textual, no simbolización completa: aún se necesitan los binarios, símbolos y direcciones de carga adecuados. La expresión nueva no reconoce por sí sola todos los formatos posibles de backtrace.
+Estado: Madhu informa de que le funciona; sin incorporación confirmada ni diagnóstico definitivo de los crashes GTK/X11.
+
+* 4. exdg.el: API de tipos MIME e iconos
+Stefan pregunta si la biblioteca ofrece comandos interactivos o funciones para otros paquetes. David Ponce aclara que proporciona una API para bibliotecas cliente, con dos funciones conceptuales:
+- Determinar el tipo MIME de un archivo mediante la base XDG estándar, utilizando archivos glob y magic.
+- Localizar la imagen asociada a un nombre de icono en un tema XDG descrito por index.theme, como Breeze o Adwaita.
+La primera operación combina información sobre nombres de archivos y patrones de contenido; la segunda resuelve nombres de iconos a recursos gráficos. Esto permitiría reutilizar la infraestructura del escritorio desde paquetes Elisp, por ejemplo un gestor de archivos. Es una aplicación potencial, no una integración anunciada.
+[[https://codeberg.org/dponce/exdg/][Repositorio de exdg.el]]
+Estado: alcance aclarado; pendiente de decisión sobre inclusión en núcleo o ELPA.
+
+* 5. Revisión de código generado por LLM
+Seis mensajes pertenecen a la misma cadena de respuestas, aunque el asunto cambia al enlace del artículo [[https://realpython.com/review-ai-generated-code/][How to Review AI-Generated Code]].
+** 5.1. Stallman: independencia del revisor
+Richard Stallman pregunta si las recomendaciones pueden aplicarse sin que el revisor utilice un LLM, dado el obstáculo que supondría para GNU no disponer de un modelo local libre adecuado. También pregunta si las técnicas dependen de Python.
+Ihor distingue entre familiarizarse con patrones de código generado (basta revisar contribuciones) y pedir al agente que corrija defectos mecánicos (puede hacerlo una persona). Considera trasladables los linters a otros lenguajes, incluido Elisp, pero no conoce escáneres automáticos de seguridad específicos de Elisp. Remite además a [[https://google.github.io/eng-practices/review/reviewer/looking-for.html][las pautas generales de revisión de Google]].
+** 5.2. Desacuerdo entre Eli e Ihor
+Eli considera que casi todas las recomendaciones son pautas generales de revisión de parches, con la excepción de APIs y paquetes inventados. Ihor sostiene que la sección de problemas comunes sistematiza su experiencia y enumera seis patrones:
+| Patrón | Observación de Ihor |
+| Errores silenciados | Más frecuentes en código generado, según su experiencia |
+| Rendimiento | Sobreoptimización que sacrifica legibilidad por pequeñas mejoras |
+| Abstracción | Capas innecesarias y exceso de código |
+| Comentarios obsoletos | Docstrings que describen iteraciones intermedias del parche como si fueran historia pública |
+| Duplicación | Reimplementación de lógica compleja ya disponible |
+| Casos límite | Muchas pruebas irrelevantes mientras se omiten casos realistas |
+Ihor recuerda un parche de Org cuya docstring calificaba de obsoleta una variable introducida durante el propio desarrollo del parche. Su preocupación sobre las pruebas es que una apariencia de exhaustividad puede dificultar la revisión.
+** 5.3. Implicaciones prácticas
+Como análisis adicional, una revisión Elisp podría comprobar las APIs contra sus definiciones, examinar condition-case e ignore-errors, buscar funciones existentes antes de aceptar duplicaciones, exigir mediciones para optimizaciones y diseñar pruebas ERT a partir de requisitos y fallos reales. Estas medidas no son una política aprobada ni demuestran diferencias estadísticas entre código humano y generado.
+Estado: debate abierto; no se aprueba una política ni la admisión de vibe-spell.
+
+* 6. CRDT: efectos de yes-or-no-p sobre this-command
+Stefan agradece a Qiantan Hong la referencia al [[https://debbugs.gnu.org/cgi/bugreport.cgi?bug=45029][bug #45029]], donde ya había señalado el problema. El workaround del commit b37c8a77fe protege dinámicamente this-command durante la confirmación:
+#+begin_src emacs-lisp
+(let ((this-command this-command))
+  (yes-or-no-p "There are yet connected clients. Stop session? "))
+#+end_src
+y-or-n-p ya incorpora protección interna según el hilo. Estado: antecedente identificado; sin arreglo general nuevo confirmado.
+
+* 7. ESS: evaluación durante la compilación y simplificación de acceso a listas
+Stefan comenta el commit 54653f3ece de externals/ess, relacionado con #1348:
+#+begin_src diff
+-(eval-and-compile
++(eval-when-compile
+   (when (< emacs-major-version 26)
+     (require 'cl))
+   (require 'cl-lib)
+#+end_src
+eval-and-compile evalúa durante la compilación y también conserva la evaluación para la carga del código compilado; eval-when-compile permite limitarla a la compilación en ese caso (al interpretar código fuente también se evalúa). El cambio afecta al momento de cargar las dependencias CL.
+Stefan tiene además un parche local que sustituye caddr por nth, por legibilidad. Ejemplo equivalente para listas ordinarias:
+#+begin_src emacs-lisp
+(caddr xs)
+(nth 2 xs)
+#+end_src
+No se dispone del diff de ese parche local. Estado: cambio de evaluación citado como commit; refactorización adicional local, sin incorporación confirmada.
+
+* 8. Balance
+| Componente | Mensajes | Estado |
+| Revisión LLM | 6 | Debate abierto |
+| exdg.el | 2 | API aclarada |
+| Tab-line | 2 | Revisión favorable |
+| Compilación nativa | 1 | Bug #82533 registrado |
+| Diagnóstico | 1 | Regla sed propuesta |
+| CRDT | 1 | Antecedente identificado |
+| ESS | 1 | Refactorización local |
+| Total | 14 | |
+No hay mensajes nuevos sobre IGC, MPS, Romacs, transferencia de descriptores, timestamps ni Emacs 31.2 en este archivo; no implica ausencia de actividad externa.
+* Metodología y límites
+Archivo completo recuperado de GitHub (blob f615aa3dc020b807553eeaa8f31a9bd9f5065b8b). Se conserva el periodo original y se agrupan mensajes mediante Message-ID, In-Reply-To y References. El mensaje de Madhu carece de In-Reply-To pero conserva References. No se han ejecutado ejemplos, inspeccionado adjuntos ausentes ni verificado independientemente los parches. Las explicaciones de APIs y sugerencias de revisión son ampliaciones propias. La búsqueda pública complementaria no se utiliza para ampliar el periodo del archivo.
