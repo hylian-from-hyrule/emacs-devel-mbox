@@ -86272,3 +86272,1496 @@ But please do it via `M-x report-emacs-bug`, so we get a tracking number.
 
 
 
+From MAILER-DAEMON Sat Dec 26 16:02:33 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhYuP-0004Vw-Lx
+	for mharc-emacs-devel@gnu.org; Sat, 26 Dec 2026 16:02:33 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhYuL-0004Vg-MO
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 16:02:31 -0500
+Received: from mailscanner.iro.umontreal.ca ([132.204.25.50])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhYuJ-0004kf-1S
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 16:02:28 -0500
+Received: from pmg3.iro.umontreal.ca (localhost [127.0.0.1])
+ by pmg3.iro.umontreal.ca (Proxmox) with ESMTP id 5B3C8440D27;
+ Sat, 26 Dec 2026 16:02:24 -0500 (EST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=iro.umontreal.ca;
+ s=mail; t=1798318943;
+ bh=xilPqiwYZGEi9PJ11TY1YWTjvgWVepbGNmZYlU1PbWo=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=aiD+9Thssyj91AqjSFFmDZ8RQSl4c3txOVSi8kQKGk7lxbuDXs/Ih7JcPexbSjPp3
+ rkeDc0N6aOIU7wbz9aSbeBeKvFze20jMdvujkCuY4qQ/OwDYkjBO/tmU7snXy6BGWv
+ +Zqda0OOjQamPioXsqj+Vt2dmUnRN+TD59jlLYSqd78BVxaPPtWnnhflAe+acKjbMD
+ IkqBLAiL2DRt9xNXdjfxLVgixzXQlycr1jX5vlMYWfEZRSOJwgl+/cmakepw3j7RnI
+ DDWrKyolOnhpLzmff/os0XFcinQQ7c221JrDI8tjTH13IFIRCZ/P8McTCZZ63jgYRk
+ LdTVD3Y0onlbA==
+Received: from mail01.iro.umontreal.ca (unknown [172.31.2.1])
+ by pmg3.iro.umontreal.ca (Proxmox) with ESMTP id 73286440A69;
+ Sat, 26 Dec 2026 16:02:23 -0500 (EST)
+Received: from pastel (104-195-200-254.cpe.teksavvy.com [104.195.200.254])
+ by mail01.iro.umontreal.ca (Postfix) with ESMTPSA id 493B9120311;
+ Sat, 26 Dec 2026 16:02:23 -0500 (EST)
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+To: Qiantan Hong <qthong@stanford.edu>
+Cc: "emacs-devel@gnu.org" <emacs-devel@gnu.org>
+Subject: Re: [gnu] externals/crdt b37c8a77fe 3/7: avoid spurious warning
+ from crdt-stop-session
+In-Reply-To: <MN2PR02MB644572B88721F2CB0EC3D0A0BC24A@MN2PR02MB6445.namprd02.prod.outlook.com>
+Message-ID: <jwvsdzjycwj.fsf-monnier+emacs@gnu.org>
+References: <179828629336.11779.9281771541814271000@vcs2.savannah.gnu.org>
+ <20261226115816.37F44C2062F@vcs2.savannah.gnu.org>
+ <jwvik0gyvgl.fsf-monnier+emacs@gnu.org>
+ <MN2PR02MB644572B88721F2CB0EC3D0A0BC24A@MN2PR02MB6445.namprd02.prod.outlook.com>
+Date: Sat, 26 Dec 2026 16:02:22 -0500
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain
+X-SPAM-INFO: Spam detection results:  0
+ ALL_TRUSTED                -1 Passed through trusted hosts only via SMTP
+ AWL 0.228 Adjusted score from AWL reputation of From: address
+ BAYES_00                 -1.9 Bayes spam probability is 0 to 1%
+ DKIM_SIGNED               0.1 Message has a DKIM or DK signature,
+ not necessarily valid
+ DKIM_VALID -0.1 Message has at least one valid DKIM or DK signature
+ DKIM_VALID_AU -0.1 Message has a valid DKIM or DK signature from author's
+ domain
+ DKIM_VALID_EF -0.1 Message has a valid DKIM or DK signature from envelope-from
+ domain
+Received-SPF: pass client-ip=132.204.25.50;
+ envelope-from=monnier@iro.umontreal.ca; helo=mailscanner.iro.umontreal.ca
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sat, 26 Dec 2026 21:02:31 -0000
+
+> It's funny that caller of `y-or-n-p` doesn't need this `let`, because
+> `y-or-n-p` does it itself (and code comment there cites bug#45029).
+
+Thanks for reminding me of that bug, where I already pointed out
+this problem.
+
+
+=== Stefan
+
+
+
+From MAILER-DAEMON Sat Dec 26 16:10:05 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhZ1h-0005xh-Cx
+	for mharc-emacs-devel@gnu.org; Sat, 26 Dec 2026 16:10:05 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <michelangelo.rodriguez@gmail.com>)
+ id 1xhZ1f-0005xT-86
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 16:10:03 -0500
+Received: from mail-wr1-x433.google.com ([2a00:1450:4864:20::433])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <michelangelo.rodriguez@gmail.com>)
+ id 1xhZ1d-0000tW-R6
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 16:10:02 -0500
+Received: by mail-wr1-x433.google.com with SMTP id
+ ffacd0b85a97d-4f156d4b91cso847515f8f.3
+ for <emacs-devel@gnu.org>; Sat, 26 Dec 2026 13:10:01 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1798319400; x=1798924200; darn=gnu.org;
+ h=content-transfer-encoding:content-type:mime-version:date:message-id
+ :subject:references:in-reply-to:cc:to:from:from:to:cc:subject:date
+ :message-id:reply-to:content-type;
+ bh=NlgEOSIyd2DLnrToNv5ehVSFMvw1FLpZWKsDwmp0ei8=;
+ b=kHDo0qR3nxo5CXCNHY4jwLZRgJKA/6Ksm0S9Sfde9I/2NaD/duYl+nt2QL8lyMt/Pn
+ dwdGew9zZB2D4oNB6X+H1lfXeNpGMslL7rVNlWp1UcKv2jbVDjOoRApSLcWVX15TWRXQ
+ 7EYNAMhUDB7bvYmlTNXfIQA+otmJW5SuvF0NoY/me0Xb+kmMIIqiPMgPRf46gzHW6tJT
+ kjhdpe/K4ovblUU0m93hDOw961EannxAjIETINR3p6NQjH/5fNXKcbF1prYrOQFnqGWF
+ 4qMzjc1i4/JoQO6h5ZLkCarcShsEGYXKbTYoE6QX+zlCb685UEk0VI+1Nd8WKj2FK9yz
+ m9qw==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1798319400; x=1798924200;
+ h=content-transfer-encoding:content-type:mime-version:date:message-id
+ :subject:references:in-reply-to:cc:to:from:x-gm-gg
+ :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+ :content-type;
+ bh=NlgEOSIyd2DLnrToNv5ehVSFMvw1FLpZWKsDwmp0ei8=;
+ b=X7YVgs//X9MkXl+ZW6krJ9yvFIOD9eW/q5vuIKKkgmVkb5dcMOi7M1LJlDARme4g9o
+ rrwNv8XxiDbTUWbteskgc8ln15ncuASgsDHwWKfrrjxeMKwQvz7AdC3a9ufhCJftwwQH
+ wRSZDq1HLyu1HYhhBw2HPIuksPTszSKKQw8iugEj7Vr3iycU0HdFxxpDkR2pKBt+kNvY
+ 1AirbRzovW3G0wOi2WIKarjUQOyeYwxMBWJ+1/9oVvRXKNGbZLsFlcOFk6ZSUxdCNWzP
+ hmJjUvrqPqC9UIPl7GbSZ7S0sgA9cV/2+Y2KabUJSzqrshYeGkda8amnr7woJGAt2Duw
+ n0sQ==
+X-Gm-Message-State: AB4q+uERpzEJJzHDSHmE/6NODlz9cmTjT5tDJWgCHH4o18pTDwpDwlRK
+ t1KjWErhQ0sFgMyUheZkdM/XShog2UMTxp+9Nj/p5QR3HsG/SXFoN+uYCMgDRA==
+X-Gm-Gg: AZFdTZdnqISU3WUsKbZjgWkHyu05F1TmK2LJ7GhhnJAJBVKbekG5Mt5qYxUn7NvYbF7
+ GyeIlZ3WdBtrTJgsdoyP5taWLPRskPP9QKDT9vkd8xSeLShotTxEvF2wbi/dCcrSQAhYDXV2GB+
+ X/1v5Gltle9anWdmrXyGYU70pky9G7hcY1JthEd0jzPdAKA4MVgl3+o/mN3y+1l3g5ZN4FsBlmk
+ XUEpPYorQgRxtZQrF+Ost0aCWHyjhukVT+1yHDWvE7aHhA16j/uw32vS/8WNW3DpNI/V6gPjMzh
+ /JEuy8HQyOvoBmzl6+BVic+Jn8XWfOjZc+E09e89yTQOc6WBpFlVbJTZSH4h9Ed8QBP49bH7h8r
+ JLF33XPq2bFSwrCabI+4quHusNBXC1kCIHJtzdpgjsJcjVAX/nxqGVwsQkjGgbiHt3rYe8Qce6a
+ s6Kd3HTPP+OZEAM8gXyNg+CZWDn15AvCNC1M0lukwBTuWQMpIumsoqBkxtbb9xmsH1WkRBqKgtT
+ 4Ebi8Yu/t9nbiVUcixpbU4A6c4661Uj8P5b/gebuWqdx8cOhptmMbXuru/4xLneq7gsC8nfp6Th
+ +PkGPGwC8xOHZHRYa7HnKHIgCsqEv3ofjiiCa6qEkMtmr9dtk/jkJh8BIvMCaX8l17n8Cg==
+X-Received: by 2002:a05:6000:18a5:b0:4f1:5df5:4fa2 with SMTP id
+ ffacd0b85a97d-4f15df55228mr6960887f8f.5.1798319399697; 
+ Sat, 26 Dec 2026 13:09:59 -0800 (PST)
+Received: from [127.0.0.1] ([176.201.134.116])
+ by smtp.gmail.com with ESMTPSA id
+ ffacd0b85a97d-4eff9fd21dasm34307584f8f.47.2026.12.26.13.09.58
+ (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Sat, 26 Dec 2026 13:09:59 -0800 (PST)
+From: "Michelangelo Rodriguez" <michelangelo.rodriguez@gmail.com>
+To: <monnier@iro.umontreal.ca>
+Cc: <emacs-devel@gnu.org>
+In-Reply-To: <jwv5wwgys99.fsf-monnier+emacs@gnu.org>
+References: <86zets8spt.fsf@gmail.com> <jwv5wwgys99.fsf-monnier+emacs@gnu.org>
+Subject: Re: Unexpected behavior with natively compiled code
+Message-ID: <18f4e9f6d0cce02a.dc11bd1dfe6f291c.daf3523136a263e9@mugno2>
+Date: Sat, 26 Dec 2026 21:09:57 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Received-SPF: pass client-ip=2a00:1450:4864:20::433;
+ envelope-from=michelangelo.rodriguez@gmail.com; helo=mail-wr1-x433.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sat, 26 Dec 2026 21:10:03 -0000
+
+Thanks, I reported it as bug#82533, with the possible cause.
+
+Michelangelo Rodriguez
+
+
+From MAILER-DAEMON Sat Dec 26 23:28:09 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhfrd-000407-5B
+	for mharc-emacs-devel@gnu.org; Sat, 26 Dec 2026 23:28:09 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>) id 1xhfra-0003zs-Mo
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 23:28:06 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <rms@gnu.org>)
+ id 1xhfrZ-0004Ey-Pd; Sat, 26 Dec 2026 23:28:05 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=Date:References:Subject:In-Reply-To:To:From:
+ mime-version; bh=EcK/IONfYbdmVOeSXfnYemLDiER5ZrkBY+Gg0uEhgTs=; b=LzSSGrEeMHpL
+ D60bzYbha0vId3GvzITpHXuqXDILPKF5yGZOLcTex04Ouc8Ijyj/IvTa0XCbFpxH65xGgZA6Glb7q
+ DXVd+6V47uWaA8gN5Rwyb3qUjAivJUr5IXyriJdIOCURvlSREeRY/MU26tXeriMCMwZgSsTf+zIhp
+ vo9N+2MMHgcdpsl94AehFFXriNWhWbfbqHeCSMRfed+d6JcABiWMQRts1X0IcNNiOFed9dKRanlFv
+ bwbsHBL1SMAKU5WYQBAkvX4tcjM+rE+BC9djHoNdEN+5agQsl1Zrp25nqgs8zypL7G6/gbDXzs3Sr
+ 8OPeO3H/afPpcDhS6zff9w==;
+Received: from rms by fencepost.gnu.org with local (Exim 4.93)
+ (envelope-from <rms@gnu.org>)
+ id 1xhfrY-00DPI6-KP; Sat, 26 Dec 2026 23:28:05 -0500
+Content-Type: text/plain; charset=Utf-8
+From: Richard Stallman <rms@gnu.org>
+To: Ihor Radchenko <yantar92@posteo.net>
+Cc: joel.reicher@gmail.com, tomas@tuxteam.de, eliz@gnu.org,
+ arne_bab@web.de, philipk@posteo.net, shipmints@gmail.com,
+ arstoffel@gmail.com, emacs-devel@gnu.org
+In-Reply-To: <87h5g6zfun.fsf@localhost> (message from Ihor Radchenko on Mon,
+ 21 Dec 2026 17:46:55 +0000)
+Subject: https://realpython.com/review-ai-generated-code/
+Reply-To: rms@gnu.org
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+Message-Id: <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+Date: Sat, 26 Dec 2026 23:28:04 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 04:28:06 -0000
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > https://realpython.com/review-ai-generated-code/ is one example of
+  > LLM-specific review recommendations.
+
+I am interested in seeing other people's comments on this
+recommendation.
+
+It assumes the person reviewing the patches uses the LLM also.  A
+project in which use of LLMs is normal will not see this as a problem.
+For a GNU package, in the absence of a free local LLM we could use, it
+could be real obstacle.  Can that obstacle be worked around?
+
+It seems to be written specifically for Python programs.  Is that a
+real dependency on Python?  Could this be adapted easily to the
+languages we use?
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+
+
+
+From MAILER-DAEMON Sat Dec 26 23:51:13 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhgDx-00073k-Jj
+	for mharc-emacs-devel@gnu.org; Sat, 26 Dec 2026 23:51:13 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhgDv-00073V-Bz
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 23:51:11 -0500
+Received: from mailscanner.iro.umontreal.ca ([132.204.25.50])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhgDt-0005J1-S0
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 23:51:11 -0500
+Received: from pmg1.iro.umontreal.ca (localhost.localdomain [127.0.0.1])
+ by pmg1.iro.umontreal.ca (Proxmox) with ESMTP id 11BA41000EA;
+ Sat, 26 Dec 2026 23:51:07 -0500 (EST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=iro.umontreal.ca;
+ s=mail; t=1798347065;
+ bh=zRkaAk3f6rN9jcBpyG9kOSjgcShkmiMvuPuIkaMohOE=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=GbZcv2dnWKz/NMZi3HDPbZcXQZY8LU81tEzwf5QeSc+G6Qilz5bvaUQDNfx49ZeMg
+ HN03MPNFj/ShwOqQmGTTUUeYwuAtvJ6653iP5Rvd08cxNZyRiGloRgaaSKFKBNglCw
+ cUWV+YY78Xt4YKLz68A+dZNFIFvMyP1b9RnPqmi0HFvuPwpp9xsyqesoidNtenqZqw
+ hTZIE5t1L4Sj2lEmzRbF3UWP4dM9b+dBLJ/ZG2uy4Kd0bJsFCvgKuyA0L+/IGz9vYY
+ xprFTnCxGClKS9bIzrm+JYB/MvGhmJmpplnUttB/bIbEBkU7kqLPzaRR/1Ng4PDonf
+ CnF39AHx2Z3Xw==
+Received: from mail01.iro.umontreal.ca (unknown [172.31.2.1])
+ by pmg1.iro.umontreal.ca (Proxmox) with ESMTP id 81033100048;
+ Sat, 26 Dec 2026 23:51:05 -0500 (EST)
+Received: from pastel (104-195-200-254.cpe.teksavvy.com [104.195.200.254])
+ by mail01.iro.umontreal.ca (Postfix) with ESMTPSA id 500DB1207CF;
+ Sat, 26 Dec 2026 23:51:05 -0500 (EST)
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+To: David Ponce <da_vid@orange.fr>
+Cc: Emacs Devel <emacs-devel@gnu.org>
+Subject: Re: Package submission: exdg.el
+In-Reply-To: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+Message-ID: <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+Date: Sat, 26 Dec 2026 23:51:04 -0500
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain
+X-SPAM-INFO: Spam detection results:  0
+ ALL_TRUSTED                -1 Passed through trusted hosts only via SMTP
+ AWL 0.180 Adjusted score from AWL reputation of From: address
+ BAYES_00                 -1.9 Bayes spam probability is 0 to 1%
+ DKIM_SIGNED               0.1 Message has a DKIM or DK signature,
+ not necessarily valid
+ DKIM_VALID -0.1 Message has at least one valid DKIM or DK signature
+ DKIM_VALID_AU -0.1 Message has a valid DKIM or DK signature from author's
+ domain
+ DKIM_VALID_EF -0.1 Message has a valid DKIM or DK signature from envelope-from
+ domain
+Received-SPF: pass client-ip=132.204.25.50;
+ envelope-from=monnier@iro.umontreal.ca; helo=mailscanner.iro.umontreal.ca
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 04:51:11 -0000
+
+> For my personal use, and for the pleasure of taking on that personal
+> challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+> bulk of these XDG specifications:
+
+Could you give a brief idea of what you can do that that `exdg.el`?
+Does it offer user-commands or only functions for other packages?
+...
+
+
+=== Stefan
+
+
+
+From MAILER-DAEMON Sun Dec 27 00:50:07 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhh8q-0005AN-Ao
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 00:50:04 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <yantar92@posteo.net>)
+ id 1xhh8k-0005A4-Kc
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 00:49:54 -0500
+Received: from mout02.posteo.de ([185.67.36.66])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <yantar92@posteo.net>)
+ id 1xhh8i-0003Vt-LO
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 00:49:54 -0500
+Received: from submission (posteo.de [185.67.36.169]) 
+ by mout02.posteo.de (Postfix) with ESMTPS id A39A4240101
+ for <emacs-devel@gnu.org>; Sun, 27 Dec 2026 06:49:49 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=posteo.net;
+ s=1984.8680eb; t=1798350589;
+ bh=/riT2iiQkMdvqdKYqXUqAh29x2oFU3oZW/XfpssVMgU=;
+ h=From:To:Cc:Subject:Date:Message-ID:MIME-Version:Content-Type:
+ From;
+ b=aS3FzS3+SLvg5mvgAw6XpLcabeOyfLzBv7Xe6kyaX31rtWmdxYMrM4XohEWdJHDTq
+ r0heW7nuFYiAdKwaZC+rDsrUAF6CEV6CIoefJ+Zuun18LTWlx57wAQAizDsVN8/I/E
+ eA0fOvmfT7OOthOrC2AWSm72qCk2uzN2fJBG8hrs3rTispycNrPIFSk4NAAi+be6oo
+ 8qmWeLAeUj5v4PUz1V+aGJYt0K+n4ZbQAokvDgk1Lf+OcYoEu4pQ53n0bh2C24bcoT
+ nGV4sc31kj/vYIdE3LrGLZzgB4iR+cHGqw6f/8MgkAAcqq+qpTTUXniGUgCbZjDZ2V
+ 2drJvkTeQh44Q==
+Received: from customer (localhost [127.0.0.1])
+ by submission (posteo.de) with ESMTPSA id 4jxpT86Qscz9rxG;
+ Sun, 27 Dec 2026 06:49:48 +0100 (CET)
+From: Ihor Radchenko <yantar92@posteo.net>
+To: rms@gnu.org
+Cc: joel.reicher@gmail.com, tomas@tuxteam.de, eliz@gnu.org, arne_bab@web.de,
+ philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Subject: Re: https://realpython.com/review-ai-generated-code/
+In-Reply-To: <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+Date: Sun, 27 Dec 2026 05:49:49 +0000
+Message-ID: <87y09bb7dc.fsf@localhost>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=185.67.36.66; envelope-from=yantar92@posteo.net;
+ helo=mout02.posteo.de
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H5=0.001, RCVD_IN_MSPIKE_WL=0.001,
+ SPF_HELO_PASS=-0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 05:49:54 -0000
+
+Richard Stallman <rms@gnu.org> writes:
+
+> It assumes the person reviewing the patches uses the LLM also.  A
+> project in which use of LLMs is normal will not see this as a problem.
+> For a GNU package, in the absence of a free local LLM we could use, it
+> could be real obstacle.  Can that obstacle be worked around?
+
+IMHO, the article refers to 2 main things when saying that person
+reviewing patches also uses LLM:
+
+1. Someone sees a lot of LLM-generated code, thus understanding the main
+   patters the article is referring to. There is a number of short
+   examples, and they are far easier to understand when you know how LLM
+   output tends to look like.
+
+2. Suggestions like "Re-prompt the agent for small or mechanical gaps"
+   obviously imply using LLMs.
+
+For (1), one does not, strictly speaking, have to *use* LLMs. It is
+enough to see enough LLM-generated code and patches.
+
+For (2), anything that can be done by LLM in terms of editing initial
+generated code, can also be done by human. So, using LLM is also not
+strictly necessary.
+
+> It seems to be written specifically for Python programs.  Is that a
+> real dependency on Python?  Could this be adapted easily to the
+> languages we use?
+
+I think it mostly can. Most of the problems and solutions are easy to
+generalize. For example, suggestion to use python-specific linters can
+be easily applied elsewhere, including Elisp.
+Security scanners may be trickier. Not sure about other languages, but I
+am not aware about automatic code security scanners for Elisp.
+
+Also, most of the suggestions in the article are simply normal patch
+review guidelines for someone who has to deal with large patches. They
+are not unique to LLMs. For example, see
+https://google.github.io/eng-practices/review/reviewer/looking-for.html
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+
+From MAILER-DAEMON Sun Dec 27 00:58:31 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhhH5-0006VJ-5S
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 00:58:31 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xhdmt-0006cc-4F
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 21:15:12 -0500
+Received: from ciao.gmane.io ([49.12.148.96])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xhdmq-0008MR-Rp
+ for emacs-devel@gnu.org; Sat, 26 Dec 2026 21:15:06 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed;
+ d=m.gmane-mx.org; s=ciao2026; h=Content-Type:MIME-Version:References:
+ Message-ID:Date:Subject:From:To:Sender:Reply-To:Cc:Content-Transfer-Encoding:
+ Content-ID:Content-Description:Resent-Date:Resent-From:Resent-Sender:
+ Resent-To:Resent-Cc:Resent-Message-ID:In-Reply-To:List-Id:List-Help:
+ List-Unsubscribe:List-Subscribe:List-Post:List-Owner:List-Archive;
+ bh=ZQl0gTMg6s9vjgZUIhaKxXajuxhqOpFbcOjRD7k8n7I=; b=WXyTh5Q6YyL6cqFqAS7jByBn8K
+ ytEyFk4HGzdmO2HTqexXFLtv74hh7YYKvh5SIIdDQHKisb3U+yE1fa7DzCf6Ucpir34V/Ghuhn0/M
+ BSUDfn0z6edOfn7nPE3wOybAz8lH35QaBxdjV0ZkunbjfTkWSZLsnhQMMQOhb4gDtAveC3+B5P5+a
+ WGzW++QfQPHL7SgdBp9BfU67ijoLNJr+HsMMG/C0BFOFp+qA2WLWM9CVQ/KVx9TmNehKfqlv9zwS1
+ PCHDv54aBOhtXfnRe56j2y5DxNANsXUjBa7SdpMLNA280N49yz+3V8xqL+oPKYnUPrzY0WzIpd5zZ
+ JUyn48cg==;
+Received: from list by ciao.gmane.io with local (Exim 4.98.2)
+ (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xhdmk-0000000Dvww-3HG7 for emacs-devel@gnu.org;
+ Sun, 27 Dec 2026 03:14:58 +0100
+X-Injected-Via-Gmane: http://gmane.org/
+To: emacs-devel@gnu.org
+From: Madhu <enometh@meer.net>
+Subject: Re: "Crashing" node in the user manual needs to be updated
+Date: Sun, 27 Dec 2026 07:44:52 +0530
+Message-ID: <m3fqvjtqoz.fsf@pison.robolove.meer.net>
+References: <867bh8nveb.fsf@gnu.org>
+ <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu>
+MIME-Version: 1.0
+Content-Type: text/plain
+Cancel-Lock: sha1:fBMqNqnG/QFreGaoC3uDToHQy60=
+Received-SPF: pass client-ip=49.12.148.96;
+ envelope-from=ged-emacs-devel@m.gmane-mx.org; helo=ciao.gmane.io
+X-Spam_score_int: -18
+X-Spam_score: -1.9
+X-Spam_bar: -
+X-Spam_report: (-1.9 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, HEADER_FROM_DIFFERENT_DOMAINS=0.001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-Mailman-Approved-At: Sun, 27 Dec 2026 00:58:29 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 02:15:13 -0000
+
+
+* Paul Eggert <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu> :
+Wrote on Fri, 18 Dec 2026 00:26:41 -0800:
+
+> Yes, that node's contents were good back in the year 2000 or so, but
+> not today: things in the GNU world have gotten more complicated with
+> ASLR and PIE. I installed the attached on master; hope it helps.
+
+FWIW I added this 3rd line to the sed expression in the manual and it
+seems to accomodate the backtraces my system produces, that I exhibited
+in a parallel reply.
+
+     sed -En '
+       s/^([^ ("]+)\(\+(0x[[:xdigit:]]+)\).*/\1 \2/p
+       s/^([^ ("]+)\([^)]*\) \[(0x[[:xdigit:]]+)].*/\1 \2/p
+       s/^([^ ("]+)\[((0x[[:xdigit:]]+))\]$/\1 \2/p
+     ' "$@"
+
+
+
+From MAILER-DAEMON Sun Dec 27 01:23:11 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhhex-0001nT-7H
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 01:23:11 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eliz@gnu.org>) id 1xhheo-0001ml-CW
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 01:23:03 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eliz@gnu.org>)
+ id 1xhhem-0002bH-Ob; Sun, 27 Dec 2026 01:23:01 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=References:Subject:In-Reply-To:To:From:Date:
+ mime-version; bh=XA60Aj0GYuEtsZQvjFsYCV2GZBO7pPDdYREql65AGFc=; b=dn0Jr5O6addg
+ b3KGhMCXBYJ0cSy0EaW0VMBi2BFgNN/rysDejuZ4EfPfXAm7Ka1ryua0YK3H4kCNdI/YlMxUdwEVn
+ vUOyAdm2vBdkV8G3QLHq9qR8Osla8vCPAOr84361TEvBw/j+Q5Z5g5Sp1G+YygU5wqJ8iaQRBEdvl
+ IETY6ile4DX/DNlvpYMmrjvZ9OZNWoTZa2vdEPshWTztX8rWhuN4C/WVdWiMotPi/Y1cm1rVzEnjg
+ PVLpP2p12kCzbqsgbeJxEXesnzQVWuMFI1/NX1PabiI80se3vRgXuyw50DtGtEOt/jVNWBX2OI2o+
+ iZD/ZsK0tpcRVTKyofqCIw==;
+Date: Sun, 27 Dec 2026 08:22:51 +0200
+Message-Id: <86fqvjxmx0.fsf@gnu.org>
+From: Eli Zaretskii <eliz@gnu.org>
+To: Ihor Radchenko <yantar92@posteo.net>
+Cc: rms@gnu.org, joel.reicher@gmail.com, tomas@tuxteam.de,
+ arne_bab@web.de, philipk@posteo.net, shipmints@gmail.com,
+ arstoffel@gmail.com, emacs-devel@gnu.org
+In-Reply-To: <87y09bb7dc.fsf@localhost> (message from Ihor Radchenko on Sun,
+ 27 Dec 2026 05:49:49 +0000)
+Subject: Re: https://realpython.com/review-ai-generated-code/
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org> <87y09bb7dc.fsf@localhost>
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 06:23:04 -0000
+
+> From: Ihor Radchenko <yantar92@posteo.net>
+> Cc: joel.reicher@gmail.com, tomas@tuxteam.de, eliz@gnu.org, arne_bab@web.de,
+>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> Date: Sun, 27 Dec 2026 05:49:49 +0000
+> 
+> Also, most of the suggestions in the article are simply normal patch
+> review guidelines for someone who has to deal with large patches. They
+> are not unique to LLMs.
+
+Exactly.  I'm afraid I found no interesting or useful advice there to
+take out, just general advice on patch review.  Given the promise, it
+was a rather disappointing reading.
+
+
+From MAILER-DAEMON Sun Dec 27 01:43:51 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhhym-0004Qq-B5
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 01:43:49 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <yantar92@posteo.net>)
+ id 1xhhyE-0004P6-F8
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 01:43:10 -0500
+Received: from mout02.posteo.de ([185.67.36.66])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <yantar92@posteo.net>)
+ id 1xhhy0-000423-Gd
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 01:43:00 -0500
+Received: from submission (posteo.de [185.67.36.169]) 
+ by mout02.posteo.de (Postfix) with ESMTPS id 07630240101
+ for <emacs-devel@gnu.org>; Sun, 27 Dec 2026 07:42:44 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=posteo.net;
+ s=1984.8680eb; t=1798353764;
+ bh=k9fCHyNpMPXM9xRxs6n8x5ZUi9cZdImxVZ7Fo0jlV38=;
+ h=From:To:Cc:Subject:Date:Message-ID:MIME-Version:Content-Type:
+ From;
+ b=ZopypG1wPrVJVIDE9H3p6GYsEjulL5PUk8+YqFm5YTcPA6Uygde64yA55U7k+7vCy
+ aNI3knR8dY8Xy4dgND1GEXbJ68camXWx/lGbPOGKtpbjX4FZr6Qy1oZPi5yiopMpJG
+ 3QNJERgzFc07ZvhGvamrukReXf7a7weP3b6DIxFP9NpFuwsZ4QQ+3H56j2HHFbp6/s
+ wvseRljxr8PaW5Z7fIOnx0Zh4Zt+9eWHLquX9wXxRM3aZNge5/gh/Q+dNDzf3wUtJp
+ 5OI+Y7u2Cyay98Q8zVBBvqwh3keE9p9MZBPJgfwCbNkxSrIn0szIB5Et9v1s/1nGMH
+ qrYVa7cIuLKtA==
+Received: from customer (localhost [127.0.0.1])
+ by submission (posteo.de) with ESMTPSA id 4jxqfC1vhJz9rxB;
+ Sun, 27 Dec 2026 07:42:43 +0100 (CET)
+From: Ihor Radchenko <yantar92@posteo.net>
+To: Eli Zaretskii <eliz@gnu.org>
+Cc: rms@gnu.org, joel.reicher@gmail.com, tomas@tuxteam.de, arne_bab@web.de,
+ philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Subject: Re: https://realpython.com/review-ai-generated-code/
+In-Reply-To: <86fqvjxmx0.fsf@gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org> <87y09bb7dc.fsf@localhost>
+ <86fqvjxmx0.fsf@gnu.org>
+Date: Sun, 27 Dec 2026 06:42:43 +0000
+Message-ID: <87v74fb4x4.fsf@localhost>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=185.67.36.66; envelope-from=yantar92@posteo.net;
+ helo=mout02.posteo.de
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H5=0.001, RCVD_IN_MSPIKE_WL=0.001,
+ SPF_HELO_PASS=-0.001, SPF_PASS=-0.001 autolearn=unavailable autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 06:43:15 -0000
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> Exactly.  I'm afraid I found no interesting or useful advice there to
+> take out, just general advice on patch review.  Given the promise, it
+> was a rather disappointing reading.
+
+Common Issues in AI-Generated Code part is useful, IMHO.
+It resonates with a lot of my experience, putting it in systematic form.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+
+From MAILER-DAEMON Sun Dec 27 02:28:45 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhigP-0004dL-5S
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 02:28:45 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eliz@gnu.org>) id 1xhigL-0004b5-4t
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 02:28:41 -0500
+Received: from fencepost.gnu.org ([2001:470:142:3::e])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eliz@gnu.org>)
+ id 1xhigJ-0004kI-PM; Sun, 27 Dec 2026 02:28:39 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed; d=gnu.org;
+ s=fencepost-gnu-org; h=References:Subject:In-Reply-To:To:From:Date:
+ mime-version; bh=ZihQLUfWKF6Zzajfzzp2HutLXjPS6kh72bZPWj6PPFQ=; b=Z4mjeCay9bwA
+ FWhtI2Qzat+tfw6pZE460mwQB43mhGVuHEClrcPctAYzcDXh1y5/cEJyxvkmxxpSbsjedfaMN87KC
+ EGvGca+ErDC8L0lsKwrDy9YfiO5XhVaL8SCkPu51LDIGFOhdRmK/JRrPh4wXAzKETInRxyb57LoJF
+ 8OA8GPhhOoE4ZsL7EqwwMwFg4Lr26b6E1y+isc1ZvVzLVdo47CRynrQtA3pWElVgEIt0gkuAqxQ4C
+ leoruoPUIYc3xJRNaeERmpG+F7xYnnrd2jbXzPAUUpo/bn2CNkPvwZx66lK73MK/xbKUsZcJoiB26
+ cSFigk1GiglNeQmgrnQPgg==;
+Date: Sun, 27 Dec 2026 09:28:27 +0200
+Message-Id: <868q1bxjvo.fsf@gnu.org>
+From: Eli Zaretskii <eliz@gnu.org>
+To: Ihor Radchenko <yantar92@posteo.net>
+Cc: rms@gnu.org, joel.reicher@gmail.com, tomas@tuxteam.de,
+ arne_bab@web.de, philipk@posteo.net, shipmints@gmail.com,
+ arstoffel@gmail.com, emacs-devel@gnu.org
+In-Reply-To: <87v74fb4x4.fsf@localhost> (message from Ihor Radchenko on Sun,
+ 27 Dec 2026 06:42:43 +0000)
+Subject: Re: https://realpython.com/review-ai-generated-code/
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org> <87y09bb7dc.fsf@localhost>
+ <86fqvjxmx0.fsf@gnu.org> <87v74fb4x4.fsf@localhost>
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 07:28:41 -0000
+
+> From: Ihor Radchenko <yantar92@posteo.net>
+> Cc: rms@gnu.org, joel.reicher@gmail.com, tomas@tuxteam.de, arne_bab@web.de,
+>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> Date: Sun, 27 Dec 2026 06:42:43 +0000
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > Exactly.  I'm afraid I found no interesting or useful advice there to
+> > take out, just general advice on patch review.  Given the promise, it
+> > was a rather disappointing reading.
+> 
+> Common Issues in AI-Generated Code part is useful, IMHO.
+> It resonates with a lot of my experience, putting it in systematic form.
+
+With the sole exception of "Made-Up APIs and Packages", I found
+nothing there that's specific to LLM-generated code.  They are
+general, almost trivial, guidelines for reviewing any code submission,
+regardless of its progeny.  If I missed something, please point to
+specific points there that are of interest in the context of this
+discussion.
+
+
+From MAILER-DAEMON Sun Dec 27 02:54:07 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhj4x-0007wE-Bc
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 02:54:07 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <juri@linkov.net>) id 1xhj4p-0007vg-AE
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 02:54:00 -0500
+Received: from mout-p-102.mailbox.org ([80.241.56.152])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <juri@linkov.net>) id 1xhj4n-0003m1-Eo
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 02:53:59 -0500
+Received: from smtp2.mailbox.org (smtp2.mailbox.org
+ [IPv6:2001:67c:2050:b231:465::2])
+ (using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+ key-exchange X25519MLKEM768 server-signature RSA-PSS (4096 bits) server-digest
+ SHA256) (No client certificate requested)
+ by mout-p-102.mailbox.org (Postfix) with ESMTPS id 4jxsDF6bSlzKqJD;
+ Sun, 27 Dec 2026 08:53:49 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=linkov.net; s=MBO0001; 
+ t=1798358029;
+ h=from:from:reply-to:subject:subject:date:date:message-id:message-id:
+ to:to:cc:cc:mime-version:mime-version:content-type:content-type:
+ in-reply-to:in-reply-to:references:references;
+ bh=pBM8ipMld0vicCFwRBfBvAU5O4+ZTHsHQS6vAt7ySwA=;
+ b=MYphkFTJRtRkdqoJ6XPjWMEXRyY86P53N2RgUuxhN+bqN73qNSPaJdU1JO44puVJicLify
+ hFnXx5vCLTS7LkDdwS8PglGGCTokb3lyKjtCTxGDGbvQ3OAnntUkWbS9UMyqfsNjOZ5boN
+ Eiz6JLJiojwTq2Gvf+j8esOd3nAqqxm6QM+cteKoDRLzP7HjUvXpl2fFCacM6ntGSSzAoq
+ nvPSt9J76qzUDgMKr+AhMW75iJ8/gJCHSN3vsR3FQAEy+iylXThnB5A3MnyVmK8ZVfaG2D
+ hTv4m9Y8mL35LQmpSiCmHzSAvSqWIrwqTKksyJeZfDx9fMJWCd1De6mo1U37Rw==
+Authentication-Results: outgoing_mbo_mout; dkim=none;
+ spf=pass (outgoing_mbo_mout: domain of juri@linkov.net designates
+ 2001:67c:2050:b231:465::2 as permitted sender) smtp.mailfrom=juri@linkov.net
+From: Juri Linkov <juri@linkov.net>
+To: Stefan Monnier <monnier@iro.umontreal.ca>
+Cc: emacs-devel@gnu.org
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+In-Reply-To: <jwvbj691810.fsf-monnier+emacs@gnu.org>
+Organization: LINKOV.NET
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+ <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+ <87ik0hyg6f.fsf@mail.linkov.net>
+ <jwvbj691810.fsf-monnier+emacs@gnu.org>
+Date: Sun, 27 Dec 2026 09:50:43 +0200
+Message-ID: <878q1bmab0.fsf@mail.linkov.net>
+User-Agent: Gnus/5.13 (Gnus v5.13) Emacs/32.0.50 (x86_64-pc-linux-gnu)
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=-=-="
+X-Rspamd-Queue-Id: 4jxsDF6bSlzKqJD
+Received-SPF: pass client-ip=80.241.56.152; envelope-from=juri@linkov.net;
+ helo=mout-p-102.mailbox.org
+X-Spam_score_int: -27
+X-Spam_score: -2.8
+X-Spam_bar: --
+X-Spam_report: (-2.8 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_LOW=-0.7, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 07:54:02 -0000
+
+--=-=-=
+Content-Type: text/plain
+
+>>> Should we use `with-work-buffer` here?
+>>
+>> We don't use 'with-work-buffer' for better backward-compatibility
+>> for users who might rely on the buffer name " *tab-line-hscroll*",
+>> or who might replace it with another buffer in
+>> 'tab-line-auto-hscroll-buffer'.
+>
+> Where/when/why would anyone do that?
+> IOW, I don't understand what is the scenario you're thinking of.
+
+I meant https://xkcd.com/1172/
+But if no one objects to with-work-buffer,
+it could be used like this:
+
+
+--=-=-=
+Content-Type: text/x-diff
+Content-Disposition: inline; filename=with-work-buffer.patch
+
+diff --git a/lisp/tab-line.el b/lisp/tab-line.el
+index 2b221422778..4271798f38f 100644
+--- a/lisp/tab-line.el
++++ b/lisp/tab-line.el
+@@ -857,8 +857,6 @@ tab-line-auto-hscroll
+   :group 'tab-line
+   :version "27.1")
+ 
+-(defvar tab-line-auto-hscroll-buffer nil)
+-
+ (defun tab-line--get-tab-property (prop string)
+   (or (get-pos-property 1 prop string) ;; for most cases of 1-char separator
+       (get-pos-property 0 prop string) ;; for empty separator
+@@ -866,10 +864,7 @@ tab-line--get-tab-property
+         (and pos (get-pos-property pos prop string)))))
+ 
+ (defun tab-line-auto-hscroll (strings hscroll)
+-  (unless (buffer-live-p tab-line-auto-hscroll-buffer)
+-    (setq tab-line-auto-hscroll-buffer
+-          (generate-new-buffer " *tab-line-hscroll*" t)))
+-  (with-current-buffer tab-line-auto-hscroll-buffer
++  (with-work-buffer
+     (let ((truncate-partial-width-windows nil)
+           (inhibit-modification-hooks t)
+           (face (if (mode-line-window-selected-p)
+
+--=-=-=--
+
+
+From MAILER-DAEMON Sun Dec 27 02:55:41 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhj6T-0000Qn-2h
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 02:55:41 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <yantar92@posteo.net>)
+ id 1xhj6P-0000QF-P8
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 02:55:38 -0500
+Received: from mout02.posteo.de ([185.67.36.66])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <yantar92@posteo.net>)
+ id 1xhj6N-0006mO-G2
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 02:55:37 -0500
+Received: from submission (posteo.de [185.67.36.169]) 
+ by mout02.posteo.de (Postfix) with ESMTPS id BE391240103
+ for <emacs-devel@gnu.org>; Sun, 27 Dec 2026 08:55:32 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=posteo.net;
+ s=1984.8680eb; t=1798358132;
+ bh=5om7o5rta7ut1K31xohYEY91nC2s3pGk1y66D1fnIrU=;
+ h=From:To:Cc:Subject:Date:Message-ID:MIME-Version:Content-Type:
+ From;
+ b=MljoefdggCdK67NmGNYeHtnuAxQpkj/51ZTTNDj37f7oYx7GlS6NAftFCdlQlcKtc
+ 3hn7sTqnkcxTU7ZvjpAkHijFvJa2Pc94kofLBTDYa3XFYJvjhk1mJfYWUgexyv96mA
+ BWAZLPxhujklCIQprjFKZ6/oH4ir3WLm29TPawDYZX2vAbdEH0Rp0mjabxXy61lUGg
+ Bf1x52tjue0zvQiwLa535Js1/RaeVdGR7d8uiT7AzV0B3aCnNxYmxNs1QSj4ggxpm8
+ X3TF+L05L0ovsyYQpxYq9qSIzwxLWBUXIWXVdcKDopHBZyeYQtH/Gub9zRoUwmMlnU
+ pHK+iJ1DBhaag==
+Received: from customer (localhost [127.0.0.1])
+ by submission (posteo.de) with ESMTPSA id 4jxsGC5W6yz9rxD;
+ Sun, 27 Dec 2026 08:55:31 +0100 (CET)
+From: Ihor Radchenko <yantar92@posteo.net>
+To: Eli Zaretskii <eliz@gnu.org>
+Cc: rms@gnu.org, joel.reicher@gmail.com, tomas@tuxteam.de, arne_bab@web.de,
+ philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+ emacs-devel@gnu.org
+Subject: Re: https://realpython.com/review-ai-generated-code/
+In-Reply-To: <868q1bxjvo.fsf@gnu.org>
+References: <875wxrr7a3.fsf@web.de> <877bi7p7zs.fsf@web.de>
+ <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de> <86ld6mgsun.fsf@gnu.org>
+ <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org>
+ <awKKjWVIzRNTCbVT@tuxteam.de> <87o6bh74ne.fsf@localhost>
+ <E1xWo7e-004FgT-Fi@fencepost.gnu.org> <87cxrpp40g.fsf@localhost>
+ <86jyl4n7vq.fsf@gmail.com> <E1xffZh-0007rS-3j@fencepost.gnu.org>
+ <87h5g6zfun.fsf@localhost> <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+ <87y09bb7dc.fsf@localhost> <86fqvjxmx0.fsf@gnu.org>
+ <87v74fb4x4.fsf@localhost> <868q1bxjvo.fsf@gnu.org>
+Date: Sun, 27 Dec 2026 07:55:32 +0000
+Message-ID: <87sdzjb1js.fsf@localhost>
+MIME-Version: 1.0
+Content-Type: text/plain
+Received-SPF: pass client-ip=185.67.36.66; envelope-from=yantar92@posteo.net;
+ helo=mout02.posteo.de
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H5=0.001, RCVD_IN_MSPIKE_WL=0.001,
+ SPF_HELO_PASS=-0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 07:55:39 -0000
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> Common Issues in AI-Generated Code part is useful, IMHO.
+>> It resonates with a lot of my experience, putting it in systematic form.
+>
+> With the sole exception of "Made-Up APIs and Packages", I found
+> nothing there that's specific to LLM-generated code.  They are
+> general, almost trivial, guidelines for reviewing any code submission,
+> regardless of its progeny.  If I missed something, please point to
+> specific points there that are of interest in the context of this
+> discussion.
+
+1. Swallowed Errors are particularly common in the LLM-generated code
+   It much less characteristic for human-written code
+
+2. Performance is also something to watch for. Unlike humans,
+   LLMs can actually overoptimize to the point that the code becomes
+   unreadable, even if slightly faster. Slow performance can also
+   happen, but that one is common for human-written code as well.
+
+3. For maintainability, needless abstraction is more common for LLMs,
+   simply because they do not mind writing a lot more code. Humans are
+   more lazy in this regard. Overthinking the design happens, but it is
+   much less common.
+
+4. Stale comments get a new angle in LLMs - they love to refer in the
+   docstring WIP interations of the code. I remember seeing a patch sent
+   to Org mode where a docstring referred to "deprecated" variable that
+   was clearly introduced some time in the middle of developing the
+   patch. No human will ever write something like that.
+
+5. Code duplication is also different for LLMs. Human may write
+   duplicate trivial code, but they are much less likely to reimplement
+   something complex if it could otherwise be reused.
+
+6. Missing edge cases are indeed also common for humans, but LLMs also
+   write many *unimportant* edge cases while missing things that
+   actually can happen. That makes is harder to review the code as
+   there is an impression of thoroughness. Especially obvious when using
+   LLMs for writing tests.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+
+From MAILER-DAEMON Sun Dec 27 09:30:43 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhpGk-0007jv-TU
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 09:30:42 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <da_vid@orange.fr>) id 1xhpGd-0007j3-BZ
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 09:30:37 -0500
+Received: from smtp-21.smtpout.orange.fr ([80.12.242.21]
+ helo=smtp.smtpout.orange.fr)
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <da_vid@orange.fr>) id 1xhpGZ-00062L-QG
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 09:30:33 -0500
+Received: from ehlo.thunderbird.net
+ ([IPv6:2a01:cb15:8909:5500:f8d6:7aca:e28e:93a0])
+ by smtp.orange.fr with ESMTPSA
+ id hpGSxUlXNsGSzhpGSxptWD; Sun, 27 Dec 2026 15:30:28 +0100
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=orange.fr;
+ s=t20230301; t=1798381828;
+ bh=Fa6v7CEvsLhT0PbTRKjxEhjEHNXQ4rjWl/Uoz0tgzsM=;
+ h=Date:From:To:Subject:Message-ID:MIME-Version;
+ b=WSn+dgFI/jdGrQkpAFZeWVuizRzcW+NGGQXUfclKhucENPBguotyWKEGmpXBzX8Mh
+ GM776APs3v7zeInfffQyYT5xWxdQl+WAnFeBbiB/G+yg6HwpnceOw9PZW0ZQ5/F175
+ Syu6BZ2XTQWpcc0goCqhKX2knQEXEJ+iQQvuZieep81jhsjOY4hTAjwMz08wsdGbAo
+ 0bxt1qVM0+rO1mxIYr359GQ7gWBv8UFj4WWqQ+QWFjB+PL+/hN9sOnufg8fexqwioq
+ TXl/vJA2T0x0vDXEXXIwelaFW/cKB5f0PyFBxkHYB4xhUqpSrdbM74BYacGTLCzxPB
+ LxWivzKDFwv9g==
+X-ME-Helo: ehlo.thunderbird.net
+X-ME-Auth: ZGFfdmlkQG9yYW5nZS5mcg==
+X-ME-Date: Sun, 27 Dec 2026 15:30:28 +0100
+X-ME-IP: 2a01:cb15:8909:5500:f8d6:7aca:e28e:93a0
+Date: Sun, 27 Dec 2026 15:30:24 +0100
+From: David Ponce <da_vid@orange.fr>
+To: emacs-devel@gnu.org, Stefan Monnier <monnier@iro.umontreal.ca>
+CC: Emacs Devel <emacs-devel@gnu.org>
+Subject: Re: Package submission: exdg.el
+User-Agent: K-9 Mail for Android
+In-Reply-To: <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+Message-ID: <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+MIME-Version: 1.0
+Content-Type: text/plain;
+ charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+Received-SPF: pass client-ip=80.12.242.21; envelope-from=da_vid@orange.fr;
+ helo=smtp.smtpout.orange.fr
+X-Spam_score_int: -30
+X-Spam_score: -3.1
+X-Spam_bar: ---
+X-Spam_report: (-3.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ RCVD_IN_DNSWL_NONE=-0.0001, RCVD_IN_MSPIKE_H5=-1, RCVD_IN_MSPIKE_WL=-0.01,
+ SPF_HELO_PASS=-0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 14:30:37 -0000
+
+Le 27 d=C3=A9cembre 2026 05:51:04 GMT+01:00, Stefan Monnier <monnier@iro=2E=
+umontreal=2Eca> a =C3=A9crit :
+>> For my personal use, and for the pleasure of taking on that personal
+>> challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+>> bulk of these XDG specifications:
+>
+>Could you give a brief idea of what you can do that that `exdg=2Eel`?
+>Does it offer user-commands or only functions for other packages?
+>=2E=2E=2E
+
+This library provides an API that allows other client libraries to determi=
+ne the MIME type of a file=E2=80=94using a standard XDG mimeinfo database (=
+glob and magic files)=E2=80=94and to locate the image corresponding to an i=
+con name defined within a standard XDG theme (as described in an `index=2Et=
+heme` file), such as Breeze or Adwaita=2E
+
+
+
+From MAILER-DAEMON Sun Dec 27 11:07:57 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhqmo-0004Bk-DW
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 11:07:57 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhqmY-0004AQ-8x
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 11:07:39 -0500
+Received: from mailscanner.iro.umontreal.ca ([132.204.25.50])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhqmV-0000Bc-Bu
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 11:07:37 -0500
+Received: from pmg2.iro.umontreal.ca (localhost.localdomain [127.0.0.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id DA346808CD;
+ Sun, 27 Dec 2026 11:07:32 -0500 (EST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=iro.umontreal.ca;
+ s=mail; t=1798387651;
+ bh=33vunChv0+yP8LUxYmVMKi4p99e99YRvtfW8kUdOgqE=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=J578/57rmYx9hsdORI1b0lsf+q27fN/9s5BZ3kc/ovMbFIMtRqmVt26H8gL2Dh6VN
+ TnionLrhdz6cpInOLnjUtf6pBAz/fok/e9r01Zf2omqP4Aa9Sxmh7MDe28g3+rIl87
+ G7HvytobEHiFHNdyzFX45nsQFVofioYne8AVBtq9f3jRiSfdavekqg7tO96rHSBIRs
+ TFj/V9xvXIN+orPDLUShnDzsKCDqOrkbYVF14UII037Sq9MwsAP10cjMuyAfh9knCZ
+ TqfZqZHuzWfRRsjGRFoDoOyLFOYxRpy10JtuJUeSjxRuj6g2fLOnWlmiorJuYzzSdZ
+ E1mq2NF4Z5GiA==
+Received: from mail01.iro.umontreal.ca (unknown [172.31.2.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id 855EF803E6;
+ Sun, 27 Dec 2026 11:07:31 -0500 (EST)
+Received: from pastel (104-195-200-254.cpe.teksavvy.com [104.195.200.254])
+ by mail01.iro.umontreal.ca (Postfix) with ESMTPSA id 501BA120343;
+ Sun, 27 Dec 2026 11:07:31 -0500 (EST)
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+To: Juri Linkov <juri@linkov.net>
+Cc: emacs-devel@gnu.org
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+In-Reply-To: <878q1bmab0.fsf@mail.linkov.net>
+Message-ID: <jwva4lqwvvd.fsf-monnier+emacs@gnu.org>
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+ <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+ <87ik0hyg6f.fsf@mail.linkov.net>
+ <jwvbj691810.fsf-monnier+emacs@gnu.org>
+ <878q1bmab0.fsf@mail.linkov.net>
+Date: Sun, 27 Dec 2026 11:07:30 -0500
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+X-SPAM-INFO: Spam detection results:  0
+ ALL_TRUSTED                -1 Passed through trusted hosts only via SMTP
+ AWL 0.132 Adjusted score from AWL reputation of From: address
+ BAYES_00                 -1.9 Bayes spam probability is 0 to 1%
+ DKIM_SIGNED               0.1 Message has a DKIM or DK signature,
+ not necessarily valid
+ DKIM_VALID -0.1 Message has at least one valid DKIM or DK signature
+ DKIM_VALID_AU -0.1 Message has a valid DKIM or DK signature from author's
+ domain
+ DKIM_VALID_EF -0.1 Message has a valid DKIM or DK signature from envelope-from
+ domain
+ KAM_SHORT               0.001 Use of a URL Shortener for very short URL
+Received-SPF: pass client-ip=132.204.25.50;
+ envelope-from=monnier@iro.umontreal.ca; helo=mailscanner.iro.umontreal.ca
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 16:07:42 -0000
+
+> I meant https://xkcd.com/1172/
+
+=F0=9F=99=82
+
+> But if no one objects to with-work-buffer,
+> it could be used like this:
+
+LGTM, thanks.
+
+
+=3D=3D=3D Stefan
+
+
+
+From MAILER-DAEMON Sun Dec 27 11:34:03 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhrC7-0007pA-CF
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 11:34:03 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhrC5-0007os-J3
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 11:34:01 -0500
+Received: from mailscanner.iro.umontreal.ca ([132.204.25.50])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhrC3-0008PO-RL
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 11:34:01 -0500
+Received: from pmg2.iro.umontreal.ca (localhost.localdomain [127.0.0.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id DF76980627;
+ Sun, 27 Dec 2026 11:33:58 -0500 (EST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=iro.umontreal.ca;
+ s=mail; t=1798389233;
+ bh=P/WjCJlVJW7EVc1WK9nS+2L454ERep/38U5fuKNfr5s=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=oX6n/5inm4UTh64hLv9uDDhUSkVTO4BKv6JtdLHfsizxpF/yZoI0Kj8zCKE7rCram
+ 59Pj5sca2+v0lvw+e5pSc6QLgcWG4+UxR6HEgorSc8uiL5vRYXw7CYqkKZZw0mu8oO
+ bzulUGYc+MHDEZAnfuVilHqKMtVcAX8HcM+Ea0SGf8x2HZv0wRAc22wqDATJ4h5sPl
+ HDqRcb2ZrBg12pROplLoaFIXMiEEG5LPGe9IMt/0wb5MZs6llaqDbs408C2vUv0qts
+ qUEpx4bkeeBWYnltax3nE9NJjnz8BmPr8V4iwksgKYcwuuE0LWRvul26YzwTvnXBSo
+ /CKIKEgJoaUyA==
+Received: from mail01.iro.umontreal.ca (unknown [172.31.2.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id 42B02803E6;
+ Sun, 27 Dec 2026 11:33:53 -0500 (EST)
+Received: from pastel (104-195-200-254.cpe.teksavvy.com [104.195.200.254])
+ by mail01.iro.umontreal.ca (Postfix) with ESMTPSA id 192DF1201F3;
+ Sun, 27 Dec 2026 11:33:53 -0500 (EST)
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+To: emacs-devel@gnu.org
+Cc: Martin Maechler <maechler@r-project.org>
+Subject: Re: [gnu] externals/ess 54653f3ece 1/2: eval-__when__-compile,
+ fixing #1348
+In-Reply-To: <20261227000022.5263BC20607@vcs2.savannah.gnu.org>
+Message-ID: <jwvy09avg7e.fsf-monnier+emacs@gnu.org>
+References: <179832962181.8442.10830238286210952663@vcs2.savannah.gnu.org>
+ <20261227000022.5263BC20607@vcs2.savannah.gnu.org>
+Date: Sun, 27 Dec 2026 11:33:52 -0500
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=-=-="
+X-SPAM-INFO: Spam detection results:  0
+ ALL_TRUSTED                -1 Passed through trusted hosts only via SMTP
+ AWL 0.129 Adjusted score from AWL reputation of From: address
+ BAYES_00                 -1.9 Bayes spam probability is 0 to 1%
+ DKIM_SIGNED               0.1 Message has a DKIM or DK signature,
+ not necessarily valid
+ DKIM_VALID -0.1 Message has at least one valid DKIM or DK signature
+ DKIM_VALID_AU -0.1 Message has a valid DKIM or DK signature from author's
+ domain
+ DKIM_VALID_EF -0.1 Message has a valid DKIM or DK signature from envelope-from
+ domain
+Received-SPF: pass client-ip=132.204.25.50;
+ envelope-from=monnier@iro.umontreal.ca; helo=mailscanner.iro.umontreal.ca
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Sun, 27 Dec 2026 16:34:01 -0000
+
+--=-=-=
+Content-Type: text/plain
+
+> @@ -39,7 +39,7 @@
+>  
+>  ;;; Code:
+>  
+> -(eval-and-compile
+> +(eval-when-compile
+>    (when (< emacs-major-version 26)
+>      (require 'cl))
+>    (require 'cl-lib)
+
+BTW, I have the following local patch (resulting from perusing that
+code), which removes use of CL's `caddr` (replacing it with the
+arguably more readable `nth`).
+
+
+=== Stefan
+
+--=-=-=
+Content-Type: text/x-diff
+Content-Disposition: inline; filename=ess.patch
+
+diff --git a/lisp/ess-tracebug.el b/lisp/ess-tracebug.el
+index 329fa0fe0bb..5a538ffcf10 100644
+--- a/lisp/ess-tracebug.el
++++ b/lisp/ess-tracebug.el
+@@ -1,4 +1,4 @@
+-;; ess-tracebug.el --- Tracing and debugging facilities for ESS.
++;; ess-tracebug.el --- Tracing and debugging facilities for ESS  -*- lexical-binding:t -*-
+ 
+ ;; Copyright (C) 2011-2026 Free Software Foundation, Inc.
+ ;; Author: Vitalie Spinu
+@@ -40,12 +40,10 @@
+ ;;; Code:
+ 
+ (eval-when-compile
+-  (when (< emacs-major-version 26)
+-    (require 'cl))
+   (require 'cl-lib)
+   (require 'tramp)
+-  (require 'subr-x)
+-  (require 'ess-utils))
++  (require 'subr-x))
++(require 'ess-utils)
+ (require 'comint)
+ (require 'compile)
+ (require 'ring)
+@@ -151,8 +149,7 @@ Set this to a key combination you don't use often, like:
+ 
+ The postfix keys are defined in `ess-tracebug-map':
+ \\{ess-tracebug-map}"
+-  :type '(choice (const nil) (string))
+-  :group 'ess-tracebug)
++  :type '(choice (const nil) (string)))
+ 
+ (defcustom ess-tracebug-search-path nil
+   "List of directories to search for source files.
+@@ -207,19 +204,16 @@ don't form a valid R expression. That is, if your expression
+ spreads multiple paragraphs, and you call
+ \\[ess-eval-region-or-function-or-paragraph-and-step] on first
+ paragraph, R will report an error."
+-  :group 'ess-tracebug
+   :type '(choice (const nil) (const function) (const function-and-buffer) (const t)))
+ 
+ (defcustom ess-tracebug-enter-hook nil
+   "List of functions to call on entry to `ess-tracebug' mode.
+ Use `add-hook' to insert append your functions to this list."
+-  :group 'ess-tracebug
+   :type 'hook)
+ 
+ (defcustom ess-tracebug-exit-hook nil
+   "List of functions to call on exit of `ess-tracebug' mode.
+ Use `add-hook' to insert append your functions to this list."
+-  :group 'ess-tracebug
+   :type 'hook)
+ 
+ (defvaralias 'ess-tracebug-map 'ess-dev-map)
+@@ -295,7 +289,8 @@ command conforms to VISIBLY."
+     (let ((tmpfile
+            (expand-file-name (make-temp-name
+                               (concat (file-name-nondirectory
+-                                       (or filename "unknown")) "!"))
++                                       (or filename "unknown"))
++                                      "!"))
+                              (if remote
+                                  (tramp-get-remote-tmpdir remote)
+                                temporary-file-directory))))
+@@ -486,8 +481,7 @@ See `ess-tracebug-help' for the overview of ess-tracebug functionality."
+     (((background dark) (min-colors 88))  (:foreground "deep sky blue" :overline "deep sky blue"))
+     (((background light) (min-colors 8))  (:foreground "blue"))
+     (((background dark) (min-colors 8))  (:foreground "cyan")))
+-  "Face for fringe bitmap for last-input position."
+-  :group 'ess-tracebug)
++  "Face for fringe bitmap for last-input position.")
+ 
+ (if (fboundp 'define-fringe-bitmap)
+     (define-fringe-bitmap 'last-input-arrow
+@@ -545,7 +539,6 @@ can use `ess--busy-slash', `ess--busy-B',`ess--busy-stars',
+ 
+ (defcustom inferior-ess-fix-misaligned-output nil
+   "If non-nil, try to correct misaligned process output."
+-  :group 'ess-tracebug
+   :type 'boolean)
+ 
+ (defcustom inferior-ess-replace-long+ t
+@@ -554,7 +547,6 @@ If \\='strip, remove all such instances.  Otherwise, if non-nil, `+
+ + + + ' containing 3 or more + is replaced by
+ `ess-long+replacement'.
+ This variable can be process-local but not buffer-local."
+-  :group 'ess-tracebug
+   :type '(choice (const :tag "No replacement" nil)
+                  (const :tag "Replace all" strip)
+                  (const :tag "Replace 3 or more +" t)))
+@@ -2034,15 +2026,15 @@ List format is identical to that of `ess-bp-type-spec-alist'."
+                       (let ((tl (copy-sequence  ess-bp-conditional-spec)))
+                         (when (eq (length condition) 0)
+                           (setq condition "TRUE"))
+-                        (setcar (cdr tl) (format (cadr tl) condition))
+-                        (setcar (cddr tl) (format (caddr tl) condition))
++                        (setf (nth 1 tl) (format (nth 1 tl) condition))
++                        (setf (nth 2 tl) (format (nth 2 tl) condition))
+                         (list tl)))
+                      ((eq type 'logger)
+                       (let ((tl (copy-sequence ess-bp-logger-spec)))
+                         (when (eq (length condition) 0)
+                           (setq condition "watchLog"))
+-                        (setcar (cdr tl) (format (cadr tl) condition))
+-                        (setcar (cddr tl) (format (caddr tl) condition))
++                        (setf (nth 1 tl) (format (nth 1 tl) condition))
++                        (setf (nth 2 tl) (format (nth 2 tl) condition))
+                         (list tl)))
+                      (t (copy-sequence ess-bp-type-spec-alist)))))
+     (or (assoc type spec-alist)
+@@ -2382,7 +2374,6 @@ If there is no active R session, this command triggers an error."
+ 
+ (define-derived-mode ess-watch-mode special-mode "ESS watch"
+   "Major mode in `ess-watch' window."
+-  :group 'ess-tracebug
+   (let ((cur-block (max 1 (ess-watch-block-at-point)))
+         (dummy-string
+          (ess-tracebug--propertize "|" 'current-watch-bar 'font-lock-keyword-face)))
+@@ -2394,10 +2385,7 @@ If there is no active R session, this command triggers an error."
+     (overlay-put ess-watch-current-block-overlay 'line-prefix dummy-string)
+     (overlay-put ess-watch-current-block-overlay 'face 'ess-watch-current-block-face)
+     (ess-watch-set-current cur-block) ;;
+-    (require 'face-remap)
+-    ;; scale the font
+-    (setq text-scale-mode-amount ess-watch-scale-amount)
+-    (text-scale-mode)))
++    (text-scale-set ess-watch-scale-amount)))
+ 
+ (defun ess-watch ()
+   "Run `ess-watch-mode' on R objects.
+@@ -2555,9 +2543,9 @@ list(a = parse(expr_a), b= parse(expr_b)), envir = .GlobalEnv)'.
+ AL is an association list as return by `ess-watch--make-alist'"
+   (concat ".ess_watch_assign_expressions(list("
+           (mapconcat (lambda (el)
+-                       (if (> (length  (cadr el) ) 0)
+-                           (concat "`" (cadr el) "` = parse(text = '" (caddr el) "')")
+-                         (concat "parse(text = '" (caddr el) "')")))
++                       (if (> (length (nth 1 el)) 0)
++                           (concat "`" (nth 1 el) "` = parse(text = '" (nth 2 el) "')")
++                         (concat "parse(text = '" (nth 2 el) "')")))
+                      al ", ")
+           "))\n"))
+ 
+
+--=-=-=--
+
+
+

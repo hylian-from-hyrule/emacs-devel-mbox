@@ -1,0 +1,453 @@
+emacs-devel messages from 2026-12-26T18:15:00+01:00 to 2026-12-27T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-26T22:02:22+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/crdt b37c8a77fe 3/7: avoid spurious warning
+ from crdt-stop-session
+Message-ID: <jwvsdzjycwj.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <MN2PR02MB644572B88721F2CB0EC3D0A0BC24A@MN2PR02MB6445.namprd02.prod.outlook.com>
+References: <179828629336.11779.9281771541814271000@vcs2.savannah.gnu.org>
+ <20261226115816.37F44C2062F@vcs2.savannah.gnu.org>
+ <jwvik0gyvgl.fsf-monnier+emacs@gnu.org>
+ <MN2PR02MB644572B88721F2CB0EC3D0A0BC24A@MN2PR02MB6445.namprd02.prod.outlook.com>
+
+> It's funny that caller of `y-or-n-p` doesn't need this `let`, because
+> `y-or-n-p` does it itself (and code comment there cites bug#45029).
+
+Thanks for reminding me of that bug, where I already pointed out
+this problem.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-26T22:09:57+01:00
+From: "Michelangelo Rodriguez" <michelangelo.rodriguez@gmail.com>
+Subject: Re: Unexpected behavior with natively compiled code
+Message-ID: <18f4e9f6d0cce02a.dc11bd1dfe6f291c.daf3523136a263e9@mugno2>
+In-Reply-To: <jwv5wwgys99.fsf-monnier+emacs@gnu.org>
+References: <86zets8spt.fsf@gmail.com> <jwv5wwgys99.fsf-monnier+emacs@gnu.org>
+
+Thanks, I reported it as bug#82533, with the possible cause.
+
+Michelangelo Rodriguez
+
+================================================================================
+Date: 2026-12-27T03:14:52+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: "Crashing" node in the user manual needs to be updated
+Message-ID: <m3fqvjtqoz.fsf@pison.robolove.meer.net>
+In-Reply-To: 
+References: <867bh8nveb.fsf@gnu.org>
+ <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu>
+
+* Paul Eggert <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu> :
+Wrote on Fri, 18 Dec 2026 00:26:41 -0800:
+
+> Yes, that node's contents were good back in the year 2000 or so, but
+> not today: things in the GNU world have gotten more complicated with
+> ASLR and PIE. I installed the attached on master; hope it helps.
+
+FWIW I added this 3rd line to the sed expression in the manual and it
+seems to accomodate the backtraces my system produces, that I exhibited
+in a parallel reply.
+
+     sed -En '
+       s/^([^ ("]+)\(\+(0x[[:xdigit:]]+)\).*/\1 \2/p
+       s/^([^ ("]+)\([^)]*\) \[(0x[[:xdigit:]]+)].*/\1 \2/p
+       s/^([^ ("]+)\[((0x[[:xdigit:]]+))\]$/\1 \2/p
+     ' "$@"
+
+================================================================================
+Date: 2026-12-27T05:28:04+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: https://realpython.com/review-ai-generated-code/
+Message-ID: <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+In-Reply-To: <87h5g6zfun.fsf@localhost> (message from Ihor Radchenko on Mon,
+ 21 Dec 2026 17:46:55 +0000)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > https://realpython.com/review-ai-generated-code/ is one example of
+  > LLM-specific review recommendations.
+
+I am interested in seeing other people's comments on this
+recommendation.
+
+It assumes the person reviewing the patches uses the LLM also.  A
+project in which use of LLMs is normal will not see this as a problem.
+For a GNU package, in the absence of a free local LLM we could use, it
+could be real obstacle.  Can that obstacle be worked around?
+
+It seems to be written specifically for Python programs.  Is that a
+real dependency on Python?  Could this be adapted easily to the
+languages we use?
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2026-12-27T05:51:04+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: Package submission: exdg.el
+Message-ID: <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+
+> For my personal use, and for the pleasure of taking on that personal
+> challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+> bulk of these XDG specifications:
+
+Could you give a brief idea of what you can do that that `exdg.el`?
+Does it offer user-commands or only functions for other packages?
+...
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-27T06:49:49+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: https://realpython.com/review-ai-generated-code/
+Message-ID: <87y09bb7dc.fsf@localhost>
+In-Reply-To: <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+
+Richard Stallman <rms@gnu.org> writes:
+
+> It assumes the person reviewing the patches uses the LLM also.  A
+> project in which use of LLMs is normal will not see this as a problem.
+> For a GNU package, in the absence of a free local LLM we could use, it
+> could be real obstacle.  Can that obstacle be worked around?
+
+IMHO, the article refers to 2 main things when saying that person
+reviewing patches also uses LLM:
+
+1. Someone sees a lot of LLM-generated code, thus understanding the main
+   patters the article is referring to. There is a number of short
+   examples, and they are far easier to understand when you know how LLM
+   output tends to look like.
+
+2. Suggestions like "Re-prompt the agent for small or mechanical gaps"
+   obviously imply using LLMs.
+
+For (1), one does not, strictly speaking, have to *use* LLMs. It is
+enough to see enough LLM-generated code and patches.
+
+For (2), anything that can be done by LLM in terms of editing initial
+generated code, can also be done by human. So, using LLM is also not
+strictly necessary.
+
+> It seems to be written specifically for Python programs.  Is that a
+> real dependency on Python?  Could this be adapted easily to the
+> languages we use?
+
+I think it mostly can. Most of the problems and solutions are easy to
+generalize. For example, suggestion to use python-specific linters can
+be easily applied elsewhere, including Elisp.
+Security scanners may be trickier. Not sure about other languages, but I
+am not aware about automatic code security scanners for Elisp.
+
+Also, most of the suggestions in the article are simply normal patch
+review guidelines for someone who has to deal with large patches. They
+are not unique to LLMs. For example, see
+https://google.github.io/eng-practices/review/reviewer/looking-for.html
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-27T07:22:51+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: https://realpython.com/review-ai-generated-code/
+Message-ID: <86fqvjxmx0.fsf@gnu.org>
+In-Reply-To: <87y09bb7dc.fsf@localhost> (message from Ihor Radchenko on Sun,
+ 27 Dec 2026 05:49:49 +0000)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org> <87y09bb7dc.fsf@localhost>
+
+> From: Ihor Radchenko <yantar92@posteo.net>
+> Cc: joel.reicher@gmail.com, tomas@tuxteam.de, eliz@gnu.org, arne_bab@web.de,
+>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> Date: Sun, 27 Dec 2026 05:49:49 +0000
+> 
+> Also, most of the suggestions in the article are simply normal patch
+> review guidelines for someone who has to deal with large patches. They
+> are not unique to LLMs.
+
+Exactly.  I'm afraid I found no interesting or useful advice there to
+take out, just general advice on patch review.  Given the promise, it
+was a rather disappointing reading.
+
+================================================================================
+Date: 2026-12-27T07:42:43+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: https://realpython.com/review-ai-generated-code/
+Message-ID: <87v74fb4x4.fsf@localhost>
+In-Reply-To: <86fqvjxmx0.fsf@gnu.org>
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org> <87y09bb7dc.fsf@localhost>
+ <86fqvjxmx0.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+> Exactly.  I'm afraid I found no interesting or useful advice there to
+> take out, just general advice on patch review.  Given the promise, it
+> was a rather disappointing reading.
+
+Common Issues in AI-Generated Code part is useful, IMHO.
+It resonates with a lot of my experience, putting it in systematic form.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-27T08:28:27+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: https://realpython.com/review-ai-generated-code/
+Message-ID: <868q1bxjvo.fsf@gnu.org>
+In-Reply-To: <87v74fb4x4.fsf@localhost> (message from Ihor Radchenko on Sun,
+ 27 Dec 2026 06:42:43 +0000)
+References: <875wxrr7a3.fsf@web.de> <86bj7jk4g8.fsf@gnu.org>
+ <877bi7p7zs.fsf@web.de> <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de>
+ <86ld6mgsun.fsf@gnu.org> <87tslam8wt.fsf@web.de>
+ <87zev2qcuz.fsf@posteo.net> <87o6bim1bg.fsf@web.de>
+ <86eccdh162.fsf@gnu.org> <awKKjWVIzRNTCbVT@tuxteam.de>
+ <87o6bh74ne.fsf@localhost> <E1xWo7e-004FgT-Fi@fencepost.gnu.org>
+ <87cxrpp40g.fsf@localhost> <86jyl4n7vq.fsf@gmail.com>
+ <E1xffZh-0007rS-3j@fencepost.gnu.org> <87h5g6zfun.fsf@localhost>
+ <E1xhfrY-00DPI6-KP@fencepost.gnu.org> <87y09bb7dc.fsf@localhost>
+ <86fqvjxmx0.fsf@gnu.org> <87v74fb4x4.fsf@localhost>
+
+> From: Ihor Radchenko <yantar92@posteo.net>
+> Cc: rms@gnu.org, joel.reicher@gmail.com, tomas@tuxteam.de, arne_bab@web.de,
+>  philipk@posteo.net, shipmints@gmail.com, arstoffel@gmail.com,
+>  emacs-devel@gnu.org
+> Date: Sun, 27 Dec 2026 06:42:43 +0000
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > Exactly.  I'm afraid I found no interesting or useful advice there to
+> > take out, just general advice on patch review.  Given the promise, it
+> > was a rather disappointing reading.
+> 
+> Common Issues in AI-Generated Code part is useful, IMHO.
+> It resonates with a lot of my experience, putting it in systematic form.
+
+With the sole exception of "Made-Up APIs and Packages", I found
+nothing there that's specific to LLM-generated code.  They are
+general, almost trivial, guidelines for reviewing any code submission,
+regardless of its progeny.  If I missed something, please point to
+specific points there that are of interest in the context of this
+discussion.
+
+================================================================================
+Date: 2026-12-27T08:50:43+01:00
+From: Juri Linkov <juri@linkov.net>
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+Message-ID: <878q1bmab0.fsf@mail.linkov.net>
+In-Reply-To: <jwvbj691810.fsf-monnier+emacs@gnu.org>
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+ <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+ <87ik0hyg6f.fsf@mail.linkov.net>
+ <jwvbj691810.fsf-monnier+emacs@gnu.org>
+
+>>> Should we use `with-work-buffer` here?
+>>
+>> We don't use 'with-work-buffer' for better backward-compatibility
+>> for users who might rely on the buffer name " *tab-line-hscroll*",
+>> or who might replace it with another buffer in
+>> 'tab-line-auto-hscroll-buffer'.
+>
+> Where/when/why would anyone do that?
+> IOW, I don't understand what is the scenario you're thinking of.
+
+I meant https://xkcd.com/1172/
+But if no one objects to with-work-buffer,
+it could be used like this:
+
+================================================================================
+Date: 2026-12-27T08:55:32+01:00
+From: Ihor Radchenko <yantar92@posteo.net>
+Subject: Re: https://realpython.com/review-ai-generated-code/
+Message-ID: <87sdzjb1js.fsf@localhost>
+In-Reply-To: <868q1bxjvo.fsf@gnu.org>
+References: <875wxrr7a3.fsf@web.de> <877bi7p7zs.fsf@web.de>
+ <86tslairs0.fsf@gnu.org> <87jym6nvm3.fsf@web.de> <86ld6mgsun.fsf@gnu.org>
+ <87tslam8wt.fsf@web.de> <87zev2qcuz.fsf@posteo.net>
+ <87o6bim1bg.fsf@web.de> <86eccdh162.fsf@gnu.org>
+ <awKKjWVIzRNTCbVT@tuxteam.de> <87o6bh74ne.fsf@localhost>
+ <E1xWo7e-004FgT-Fi@fencepost.gnu.org> <87cxrpp40g.fsf@localhost>
+ <86jyl4n7vq.fsf@gmail.com> <E1xffZh-0007rS-3j@fencepost.gnu.org>
+ <87h5g6zfun.fsf@localhost> <E1xhfrY-00DPI6-KP@fencepost.gnu.org>
+ <87y09bb7dc.fsf@localhost> <86fqvjxmx0.fsf@gnu.org>
+ <87v74fb4x4.fsf@localhost> <868q1bxjvo.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> Common Issues in AI-Generated Code part is useful, IMHO.
+>> It resonates with a lot of my experience, putting it in systematic form.
+>
+> With the sole exception of "Made-Up APIs and Packages", I found
+> nothing there that's specific to LLM-generated code.  They are
+> general, almost trivial, guidelines for reviewing any code submission,
+> regardless of its progeny.  If I missed something, please point to
+> specific points there that are of interest in the context of this
+> discussion.
+
+1. Swallowed Errors are particularly common in the LLM-generated code
+   It much less characteristic for human-written code
+
+2. Performance is also something to watch for. Unlike humans,
+   LLMs can actually overoptimize to the point that the code becomes
+   unreadable, even if slightly faster. Slow performance can also
+   happen, but that one is common for human-written code as well.
+
+3. For maintainability, needless abstraction is more common for LLMs,
+   simply because they do not mind writing a lot more code. Humans are
+   more lazy in this regard. Overthinking the design happens, but it is
+   much less common.
+
+4. Stale comments get a new angle in LLMs - they love to refer in the
+   docstring WIP interations of the code. I remember seeing a patch sent
+   to Org mode where a docstring referred to "deprecated" variable that
+   was clearly introduced some time in the middle of developing the
+   patch. No human will ever write something like that.
+
+5. Code duplication is also different for LLMs. Human may write
+   duplicate trivial code, but they are much less likely to reimplement
+   something complex if it could otherwise be reused.
+
+6. Missing edge cases are indeed also common for humans, but LLMs also
+   write many *unimportant* edge cases while missing things that
+   actually can happen. That makes is harder to review the code as
+   there is an impression of thoroughness. Especially obvious when using
+   LLMs for writing tests.
+
+-- 
+Ihor Radchenko // yantar92,
+Org mode maintainer,
+Learn more about Org mode at <https://orgmode.org/>.
+Support Org development at <https://liberapay.com/org-mode>,
+or support my work at <https://liberapay.com/yantar92>
+
+================================================================================
+Date: 2026-12-27T15:30:24+01:00
+From: David Ponce <da_vid@orange.fr>
+Subject: Re: Package submission: exdg.el
+Message-ID: <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+In-Reply-To: <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+
+Le 27 décembre 2026 05:51:04 GMT+01:00, Stefan Monnier <monnier@iro.umontreal.ca> a écrit :
+>> For my personal use, and for the pleasure of taking on that personal
+>> challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+>> bulk of these XDG specifications:
+>
+>Could you give a brief idea of what you can do that that `exdg.el`?
+>Does it offer user-commands or only functions for other packages?
+>...
+
+This library provides an API that allows other client libraries to determine the MIME type of a file—using a standard XDG mimeinfo database (glob and magic files)—and to locate the image corresponding to an icon name defined within a standard XDG theme (as described in an `index.theme` file), such as Breeze or Adwaita.
+
+================================================================================
+Date: 2026-12-27T17:07:30+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: master bc75b79a07a: Resurrect tab-line-auto-hscroll-buffer
+ (bug#82524)
+Message-ID: <jwva4lqwvvd.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <878q1bmab0.fsf@mail.linkov.net>
+References: <179809843179.21893.7440145061407607216@vcs2.savannah.gnu.org>
+ <20261224074712.2F701C20621@vcs2.savannah.gnu.org>
+ <jwvsdzm1fy0.fsf-monnier+emacs@gnu.org>
+ <87ik0hyg6f.fsf@mail.linkov.net>
+ <jwvbj691810.fsf-monnier+emacs@gnu.org>
+ <878q1bmab0.fsf@mail.linkov.net>
+
+> I meant https://xkcd.com/1172/
+
+🙂
+
+> But if no one objects to with-work-buffer,
+> it could be used like this:
+
+LGTM, thanks.
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-27T17:33:52+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/ess 54653f3ece 1/2: eval-__when__-compile,
+ fixing #1348
+Message-ID: <jwvy09avg7e.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261227000022.5263BC20607@vcs2.savannah.gnu.org>
+References: <179832962181.8442.10830238286210952663@vcs2.savannah.gnu.org>
+ <20261227000022.5263BC20607@vcs2.savannah.gnu.org>
+
+> @@ -39,7 +39,7 @@
+>  
+>  ;;; Code:
+>  
+> -(eval-and-compile
+> +(eval-when-compile
+>    (when (< emacs-major-version 26)
+>      (require 'cl))
+>    (require 'cl-lib)
+
+BTW, I have the following local patch (resulting from perusing that
+code), which removes use of CL's `caddr` (replacing it with the
+arguably more readable `nth`).
+
+
+=== Stefan
+
