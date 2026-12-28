@@ -87765,3 +87765,844 @@ index 329fa0fe0bb..5a538ffcf10 100644
 
 
 
+From MAILER-DAEMON Sun Dec 27 19:54:39 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xhz0Z-0006zp-5p
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 19:54:39 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhz0X-0006zc-Pr
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 19:54:37 -0500
+Received: from mailscanner.iro.umontreal.ca ([132.204.25.50])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xhz0W-0003C0-BT
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 19:54:37 -0500
+Received: from pmg2.iro.umontreal.ca (localhost.localdomain [127.0.0.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id 0B0BB803E6;
+ Sun, 27 Dec 2026 19:54:34 -0500 (EST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=iro.umontreal.ca;
+ s=mail; t=1798419269;
+ bh=c0BxZfT6uDzcuQJXmeiSw3orFuyyIzw8ybvQBBAIb0Q=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=gWpsbVVxIY06p5WpnBoLn1d4R0CLI9Sa6KWZ+A/lgIznXtfa4faFeqo9ixCAka+RU
+ aQO+7JUB2LGHz7X/PP0acGiKc86RNa4WIMBWSX1dYrRfz9lcXhRdxn4UuK6gopwHuZ
+ pMnIVuugDcHNRGm3Hu442Z7tML50n9Uisnm/TKTD3eio5uIu3o4NOvG4o7vVuPl1WA
+ RZRf+jrvTsvmNyQoxzB1WYcmkOAfJ76dx5kMM7PTvwt0k+bw+0yoaq10J15kwABjTk
+ TC7ySOfQy0zl5m9zE7J/NjyVK7BT7ToTUcRYfjDjxB5Hj6Io7dafgmZjZ3Imzkn+hu
+ rlSimpY1+DQSg==
+Received: from mail01.iro.umontreal.ca (unknown [172.31.2.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id 18A8A802AA;
+ Sun, 27 Dec 2026 19:54:29 -0500 (EST)
+Received: from pastel (104-195-206-238.cpe.teksavvy.com [104.195.206.238])
+ by mail01.iro.umontreal.ca (Postfix) with ESMTPSA id DE66D120442;
+ Sun, 27 Dec 2026 19:54:28 -0500 (EST)
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+To: emacs-devel@gnu.org
+Cc: Dmitry Gutov <dmitry@gutov.dev>
+Subject: Re: [gnu] externals/company d446d9ef2d 8/9: Use :override advice on
+ company--show-inline-p instead
+In-Reply-To: <20261228000005.74A27C2017F@vcs2.savannah.gnu.org>
+Message-ID: <jwvmrpquswx.fsf-monnier+emacs@gnu.org>
+References: <179841599875.531.13524127572272066361@vcs2.savannah.gnu.org>
+ <20261228000005.74A27C2017F@vcs2.savannah.gnu.org>
+Date: Sun, 27 Dec 2026 19:54:20 -0500
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain
+X-SPAM-INFO: Spam detection results:  0
+ ALL_TRUSTED                -1 Passed through trusted hosts only via SMTP
+ AWL 0.127 Adjusted score from AWL reputation of From: address
+ BAYES_00                 -1.9 Bayes spam probability is 0 to 1%
+ DKIM_SIGNED               0.1 Message has a DKIM or DK signature,
+ not necessarily valid
+ DKIM_VALID -0.1 Message has at least one valid DKIM or DK signature
+ DKIM_VALID_AU -0.1 Message has a valid DKIM or DK signature from author's
+ domain
+ DKIM_VALID_EF -0.1 Message has a valid DKIM or DK signature from envelope-from
+ domain
+Received-SPF: pass client-ip=132.204.25.50;
+ envelope-from=monnier@iro.umontreal.ca; helo=mailscanner.iro.umontreal.ca
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 28 Dec 2026 00:54:38 -0000
+
+> --- a/company-tng.el
+> +++ b/company-tng.el
+> @@ -171,12 +171,7 @@ confirm the selection and finish the completion."
+>      (setq company-frontends
+>            (add-to-list 'company-frontends 'company-tng-frontend))
+
+Why `setq`?  Doesn't `add-to-list` already do that for you?
+
+
+=== Stefan
+
+
+
+From MAILER-DAEMON Sun Dec 27 21:52:35 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xi0qh-0001tf-8n
+	for mharc-emacs-devel@gnu.org; Sun, 27 Dec 2026 21:52:35 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <dmitry@gutov.dev>) id 1xi0qf-0001tT-Jj
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 21:52:33 -0500
+Received: from fhigh-b3-smtp.messagingengine.com ([202.12.124.154])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <dmitry@gutov.dev>) id 1xi0qd-0003H4-GJ
+ for emacs-devel@gnu.org; Sun, 27 Dec 2026 21:52:33 -0500
+Received: from phl-compute-11.internal (phl-compute-11.internal [10.202.2.51])
+ by mailfhigh.stl.internal (Postfix) with ESMTP id 8C8617A029B
+ for <emacs-devel@gnu.org>; Sun, 27 Dec 2026 21:52:28 -0500 (EST)
+Received: from phl-frontend-04 ([10.202.2.163])
+ by phl-compute-11.internal (MEProxy); Sun, 27 Dec 2026 21:52:28 -0500
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=gutov.dev; h=cc
+ :content-transfer-encoding:content-type:content-type:date:date
+ :from:from:in-reply-to:in-reply-to:message-id:mime-version
+ :references:reply-to:subject:subject:to:to; s=fm3; t=1798426348;
+ x=1798512748; bh=bAr0nQokXvV3UTvm81YVE5bqtrNtleEdOyuT8AtRC6Y=; b=
+ REBs2gxOgeZLOSLRjSO13vqL3j97xSxdLtj9hkZu9uKp8FL+RdrhuZSOSZVbzaNI
+ hV7+WMPkHYvmIC6xXmN3sQKjTS6TkJZs3KQ9LK/46azWFF+eyL+BD1m7obVmCGG0
+ LSkauw7j2Cgapbt28gZKFm1MgRLQr5RqilWvXh76cly01+LyFLBoHdC35V/ItP+6
+ E1fhGfOEe0VkGhvmX8XwJs3/DdyEJH/7vusb9nBiBjfk9pjBqa8MGKAvd5J7q8Rs
+ mrtUBRd67fdxtt27/P+uK1sKO+v3PbeIMWP3M+JlFIsC05EyRof7WvEH2z5Rmx5E
+ B4Vnhxe9804W8haPbx9XFQ==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=
+ messagingengine.com; h=cc:content-transfer-encoding:content-type
+ :content-type:date:date:feedback-id:feedback-id:from:from
+ :in-reply-to:in-reply-to:message-id:mime-version:references
+ :reply-to:subject:subject:to:to:x-me-proxy:x-me-sender
+ :x-me-sender:x-sasl-enc; s=fm1; t=1798426348; x=1798512748; bh=b
+ Ar0nQokXvV3UTvm81YVE5bqtrNtleEdOyuT8AtRC6Y=; b=zHQo697XmZIM9EjB2
+ 8AY9kT2aKhMv/Qmkr+SvpmKWfepB9mLnmD3Cb5ap59Brf1JK8ZDozysSsOF79jGY
+ yv/tgitpKYH9FtPYbrvF0vodYZaR9lA4o8fs9P00JB1H6GFkFZMQPOaW62fUHfFG
+ SaDULv4QElhPgpXdSpFYNbeOJvco5ULsADCpVULj8K6bCg6/kXcL1ChOsWbRAG0v
+ lvMfTm9wcL+pu6bPdikrZlct+0qDIcViMRaCFcGZ+BT/noRxCljfR/dHmutn/4t4
+ f0l2x7lgLalBh67HhWdlWtQgSWd/VcP7okcSY+WmTcFjwiH3b+C6agOKYNYjY8YR
+ 9hDkQ==
+X-DKIM2-Info: draft=ietf-dkim-dkim2-spec-09;
+ repo=github.com/dkim2wg/interop; date=2026-11-03; sw=lmtpprox;
+ action=sign d=gutov.dev a=rsa-sha256;
+DKIM2-Signature: i=1; m=1; t=1798426348; d=gutov.dev;
+ mf=PGRtaXRyeUBndXRvdi5kZXY+; rt=PGVtYWNzLWRldmVsQGdudS5vcmc+;
+ s=fm3:rsa-sha256:hXqSOn9dVJWDQcBZPlP65AJJ7HgNNabppmzsyquhuvZKlmI
+ 5LqXVeyyacptXaAjSVS8JsbH50NniV/Li5ryvapXE2eVheMJGXoX+HKkSB20tVee
+ SXa+b+OYUODcIbprXsaVVSeVXZYNXNCh/85HV8m3/9b8B+CHio+NS4hc4OOMWWMu
+ rupEiazbxLb5JVaGNIB4zl9oFKSjjKcZ+RL5U3XRkdjJpTjh/10jwLQjyYDu24kR
+ YAevc2l4Iz3AmpvsfTu9y9w7SLwdMAX1wJjOA7XmItj9o5sms7aZ8JJk7WopW03r
+ tJ5BjHKIpccrnyBiv8LuZPQjeJ54KEuCZUgZ6Iw==;
+X-DKIM2-Info: draft=ietf-dkim-dkim2-spec-09;
+ repo=github.com/dkim2wg/interop; date=2026-11-03; sw=lmtpprox;
+ action=mi-m=1; hc=13;
+ hn=content-language,content-transfer-encoding,content-type,date,
+ feedback-id,from,in-reply-to,message-id,mime-version,references,
+ subject,to,user-agent;
+Message-Instance: m=1;
+ h=sha256:ceMZfWD8/gq/n31Hbq+St4TaZYqH2xVtzdbExwmQ5yY=:VUsnPIqugRMh7p2vICRjvt3zxmc78juzh/o/LRmoums=;
+X-ME-Sender: <xms:684xa8NWw21_hj_NEWBALxg2aJyiehbVI9rfAzjxLqZs8Nm21Fwh4w>
+ <xme:684xa4_CdioRnGIrmD7-7tN5llCaZMpmhJVkDrn0xD89DGJ-REap2OeSI4txia7pR
+ 1wgARfAXvq0ps2gsJCpHIfP-es5liXziTHzTJLmSsMwwIuxjqP_vCXY>
+X-ME-Received: <xmr:684xaw5Helln52srwUPJsIsk2qNV1Uqf6KMgohm8ghVUvrtNil1IMOoMiPEdsC85334Id2hJm1Gk0Xl1DQdq1WR9psDp5xaHMYFm2wD5nA>
+X-ME-Proxy-Cause: dmFkZTF9KmJvcYeg3ZI0BGRDM/wiOnzuDqyuvxD3tEjWDkdMQXcI0bbOtlYkO3DciX3WSe
+ KJjKMxpkrlySR3YcoSPobs2+GSo2ixZKUD9ro1g/p2Wihoux7NC1F28msSGiEu25+c7VXp
+ ifs7LZHArt2ZNDbmDxXEmlanUf3HXHwkJT65pkmSufaplNy3AAIWFx5nsDd7TNjmeqC+eb
+ bo+3cBKi24rt3XrRAlOhTPR5i7R6tfic6663nCe96nryq7istTHzAZzaYTyWfmxGXX1GxB
+ 0+oUfnQvR+3zKO/cBQeokXJAXfQgdN5NTIXsM8vzP3FrlvWv8MrA+auxaidJP6fVwRUYUw
+ 4CDdVmEqnhXJrYuDtiCdLNKx3gVTc9GSQ2u3UDR9lIlGJkEhV8h+t4rasIupXv5fNeuci0
+ VP02vJAWsc85myCSSmO7iSUI1YUDJka2yjXISgMXL/vl3nivbjNn84tQVoAKxeSiN9a2jv
+ WeIgnQ+1ncjUDqBg5aEaStM1aeBRMrWh8M7x7HEmkEpzM7jnf9oWM/1rs4FRNVomO8fg7Y
+ UuOASIXO+LHQ5vSY/Q+1RoLG15R1PaQ5dy7nmXE+sj/ZoTdWVmxpkxJjRX9Z5J83ywo/pw
+ uGI/DKNHshFOnapCR+Sj1PJoGBef2sk3u/Kwm4c2M2NN5Vzn/sKj7swKkN+A
+X-ME-Proxy: <xmx:684xa_0dqcFV-fgWVgyu5ijUl1QvZdt35ffgE2260LgnSfHBiP-AvQ>
+ <xmx:7M4xa3CQ9Vqi2xEE1FU-QuM_aNWYtbo_y4NTZQ91H8ae4wz-iCXj0Q>
+ <xmx:7M4xax0LKz80qDi-yQIVNK_5Hy3_WxEaUvYP3EJkg8KP3JQcwg6WMA>
+ <xmx:7M4xaxt8oNHwTCTotREFnkcl8wsJqDWz-GcwdYwKXiW0CcE_TCSrsw>
+ <xmx:7M4xa2_P0TYwjIWqyCQYeDCnP6xlhP8qSez8TcIllBRFX_EKi-FxJJpA>
+Feedback-ID: i07de48aa:Fastmail
+Received: by mail.messagingengine.com (Postfix) with ESMTPA; Sun,
+ 27 Dec 2026 21:52:26 -0500 (EST)
+Message-ID: <35bbe20f-e94e-4214-b048-f60af0d9df5e@gutov.dev>
+Date: Mon, 28 Dec 2026 04:52:23 +0200
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: [gnu] externals/company d446d9ef2d 8/9: Use :override advice on
+ company--show-inline-p instead
+To: Stefan Monnier <monnier@iro.umontreal.ca>, emacs-devel@gnu.org
+References: <179841599875.531.13524127572272066361@vcs2.savannah.gnu.org>
+ <20261228000005.74A27C2017F@vcs2.savannah.gnu.org>
+ <jwvmrpquswx.fsf-monnier+emacs@gnu.org>
+Content-Language: en-US
+From: Dmitry Gutov <dmitry@gutov.dev>
+In-Reply-To: <jwvmrpquswx.fsf-monnier+emacs@gnu.org>
+Content-Type: text/plain; charset=UTF-8; format=flowed
+Content-Transfer-Encoding: 7bit
+Received-SPF: pass client-ip=202.12.124.154; envelope-from=dmitry@gutov.dev;
+ helo=fhigh-b3-smtp.messagingengine.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1,
+ RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_PASS=-0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 28 Dec 2026 02:52:33 -0000
+
+On 28/12/2026 02:54, Stefan Monnier wrote:
+>> --- a/company-tng.el
+>> +++ b/company-tng.el
+>> @@ -171,12 +171,7 @@ confirm the selection and finish the completion."
+>>       (setq company-frontends
+>>             (add-to-list 'company-frontends 'company-tng-frontend))
+> Why `setq`?  Doesn't `add-to-list` already do that for you?
+
+Quite right, thank you.
+
+
+From MAILER-DAEMON Mon Dec 28 03:55:26 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xi6Vq-0005jZ-Dr
+	for mharc-emacs-devel@gnu.org; Mon, 28 Dec 2026 03:55:26 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eggert@cs.ucla.edu>)
+ id 1xi6Vo-0005jA-7t
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 03:55:24 -0500
+Received: from mail.cs.ucla.edu ([131.179.128.66])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <eggert@cs.ucla.edu>)
+ id 1xi6Vm-0005dq-EA; Mon, 28 Dec 2026 03:55:23 -0500
+Received: from localhost (localhost [127.0.0.1])
+ by mail.cs.ucla.edu (Postfix) with ESMTP id BB73E3C011BF5;
+ Mon, 28 Dec 2026 00:55:19 -0800 (PST)
+Received: from mail.cs.ucla.edu ([127.0.0.1])
+ by localhost (mail.cs.ucla.edu [127.0.0.1]) (amavis, port 10032) with ESMTP
+ id DsBGT4vDh34w; Mon, 28 Dec 2026 00:55:19 -0800 (PST)
+Received: from localhost (localhost [127.0.0.1])
+ by mail.cs.ucla.edu (Postfix) with ESMTP id 8F68E3C011BF7;
+ Mon, 28 Dec 2026 00:55:19 -0800 (PST)
+DKIM-Filter: OpenDKIM Filter v2.10.3 mail.cs.ucla.edu 8F68E3C011BF7
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cs.ucla.edu;
+ s=9D0B346E-2AEB-11ED-9476-E14B719DCE6C; t=1798448119;
+ bh=hZvjuQ72UgX0Hcxqin2BbgNUq09rWSPJKKZ5GgeZSYE=;
+ h=Message-ID:Date:MIME-Version:To:From;
+ b=idyJ5KKTgAS4MWFDsZc9gH8G1krP4Xiwo1robopdGSBAzITPoeimQM/4buf+EX+AU
+ nXm2NOyDpTTG/fMqEvEUYn0nSbU1r3BS6Vl7AtnCT9Pu1lfFrH6UFmfVdLKCnZ8pr3
+ rPqBal9KTIKSmcW53DuOo3Gchy7aBRJVjQL6Q3ueFzn6m/lnsRd9lLL0xNj8/W2dvR
+ 4HhdxySO+C96pWLy54yDt3DGUZMPqwvVFMasGP5MQZe4teyEmrE/RKrx3aupg7U6cQ
+ 1FXPsJnabClhhIrz4/wXw+98Qy9kJXIe3i9/mrW9T910chh2V0P3pFpXxe55ysusgq
+ CS133mx4byRdw==
+X-Virus-Scanned: amavis at mail.cs.ucla.edu
+Received: from mail.cs.ucla.edu ([127.0.0.1])
+ by localhost (mail.cs.ucla.edu [127.0.0.1]) (amavis, port 10026) with ESMTP
+ id 0sQFiyIDKoGQ; Mon, 28 Dec 2026 00:55:19 -0800 (PST)
+Received: from penguin.cs.ucla.edu (unknown [47.154.24.214])
+ by mail.cs.ucla.edu (Postfix) with ESMTPSA id 649113C011BF5;
+ Mon, 28 Dec 2026 00:55:19 -0800 (PST)
+Message-ID: <5f6062de-51ec-48e8-a7dd-ae3cdb51cd7b@cs.ucla.edu>
+Date: Mon, 28 Dec 2026 00:55:19 -0800
+MIME-Version: 1.0
+User-Agent: Mozilla Thunderbird
+Subject: Re: master 6e3df2a4b3e: ; Fix the documentation of 'current-time-list'
+To: Stefan Monnier <monnier@iro.umontreal.ca>
+Cc: Eli Zaretskii <eliz@gnu.org>, emacs-devel@gnu.org
+References: <179811442082.4475.3895382246461498054@vcs2.savannah.gnu.org>
+ <20261224121341.3FA9BC2062D@vcs2.savannah.gnu.org>
+ <jwvy09e3g11.fsf-monnier+emacs@gnu.org> <86zetuenhy.fsf@gnu.org>
+ <jwvfqvm3dht.fsf-monnier+emacs@gnu.org>
+ <948a2b7a-bab1-41e6-8c7c-2421a50d1908@cs.ucla.edu>
+ <jwvh5g118jy.fsf-monnier+emacs@gnu.org>
+Content-Language: en-US
+From: Paul Eggert <eggert@cs.ucla.edu>
+Organization: UCLA Computer Science Department
+In-Reply-To: <jwvh5g118jy.fsf-monnier+emacs@gnu.org>
+Content-Type: text/plain; charset=UTF-8; format=flowed
+Content-Transfer-Encoding: 7bit
+Received-SPF: pass client-ip=131.179.128.66; envelope-from=eggert@cs.ucla.edu;
+ helo=mail.cs.ucla.edu
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 28 Dec 2026 08:55:24 -0000
+
+On 2026-12-25 11:19, Stefan Monnier wrote:
+>>> I suggested (SECONDS . 1) specifically because it's not a new form: it's
+>>> just an instance of the (TICKS . HZ) form.
+>> That suggestion makes sense to me too.  It would have prevented the confusion
+>> exemplified by that bug report.  Proposed patch attached, against Emacs
+>> master. I have not installed it.
+> 
+> LGTM.
+
+Thanks, I installed it into master.
+
+
+From MAILER-DAEMON Mon Dec 28 08:22:26 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xiAgE-0000aE-O7
+	for mharc-emacs-devel@gnu.org; Mon, 28 Dec 2026 08:22:26 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xiAgD-0000Zv-6x
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 08:22:25 -0500
+Received: from mailscanner.iro.umontreal.ca ([132.204.25.50])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <monnier@iro.umontreal.ca>)
+ id 1xiAgB-0001zk-K4
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 08:22:24 -0500
+Received: from pmg2.iro.umontreal.ca (localhost.localdomain [127.0.0.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id C405580AE2;
+ Mon, 28 Dec 2026 08:22:21 -0500 (EST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=iro.umontreal.ca;
+ s=mail; t=1798464141;
+ bh=N1HvuhWopkrXgk0UD5q0Ixa5g5Nc4AsOrSaJyw1prsA=;
+ h=From:To:Cc:Subject:In-Reply-To:References:Date:From;
+ b=XdRY0S+a0/Ypd4kxd6EcJSg50kTCLEQyO7UcMN7BGQc+j5cq2NRYG0mdSghSuUhX4
+ gw69j7peZBTQGetPqwugg6UzagEPjP2tWRQuT4JBVj/+7ULPL0TUQjvRfOLbob7m2u
+ anTog5DKRbB84F5+v9R1yJSVWJFFcLzb77O3cMbumwMd3IAJ9TIPWXYJQBrq+sXVBz
+ gu8Ivjkdmj1NrGRur0Y3Sqot/HxynieOvdSOrSNC6WIpJnRFfmctnJkIoQLdqqSlVY
+ VC8DYPolNharZQBVy0ipKXOvoAOfS7wUe5eSXqT3otgfh/N0y4c/Cj2vamXwWcN0Rv
+ Xtwiu5kipzZnw==
+Received: from mail01.iro.umontreal.ca (unknown [172.31.2.1])
+ by pmg2.iro.umontreal.ca (Proxmox) with ESMTP id 09FF38070A;
+ Mon, 28 Dec 2026 08:22:21 -0500 (EST)
+Received: from pastel (104-195-206-238.cpe.teksavvy.com [104.195.206.238])
+ by mail01.iro.umontreal.ca (Postfix) with ESMTPSA id DA8C21201ED;
+ Mon, 28 Dec 2026 08:22:20 -0500 (EST)
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+To: emacs-devel@gnu.org
+Cc: Jonathan Lipworth <jonathan.lipworth@gmail.com>
+Subject: Re: [nongnu] elpa/markdown-mode 78c1f644c9 2/3: Lazy-load
+ url-parse, url-util, and edit-indirect
+In-Reply-To: <20261228033659.D6E9AC20639@vcs2.savannah.gnu.org>
+Message-ID: <jwv5wwdv8we.fsf-monnier+emacs@gnu.org>
+References: <179842901913.18867.13911103552666174669@vcs2.savannah.gnu.org>
+ <20261228033659.D6E9AC20639@vcs2.savannah.gnu.org>
+Date: Mon, 28 Dec 2026 08:22:18 -0500
+User-Agent: Gnus/5.13 (Gnus v5.13)
+MIME-Version: 1.0
+Content-Type: text/plain
+X-SPAM-INFO: Spam detection results:  0
+ ALL_TRUSTED                -1 Passed through trusted hosts only via SMTP
+ AWL 0.124 Adjusted score from AWL reputation of From: address
+ BAYES_00                 -1.9 Bayes spam probability is 0 to 1%
+ DKIM_SIGNED               0.1 Message has a DKIM or DK signature,
+ not necessarily valid
+ DKIM_VALID -0.1 Message has at least one valid DKIM or DK signature
+ DKIM_VALID_AU -0.1 Message has a valid DKIM or DK signature from author's
+ domain
+ DKIM_VALID_EF -0.1 Message has a valid DKIM or DK signature from envelope-from
+ domain
+Received-SPF: pass client-ip=132.204.25.50;
+ envelope-from=monnier@iro.umontreal.ca; helo=mailscanner.iro.umontreal.ca
+X-Spam_score_int: -42
+X-Spam_score: -4.3
+X-Spam_bar: ----
+X-Spam_report: (-4.3 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, RCVD_IN_DNSWL_MED=-2.3,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 28 Dec 2026 13:22:25 -0000
+
+> +  ;; Not `add-hook': it would set the void default to nil, and then the
+> +  ;; `defcustom' in `edit-indirect' would ignore the user's saved value.
+> +  (setq-local edit-indirect-after-commit-functions
+> +              (list #'markdown--edit-indirect-after-commit-function t))
+
+Hmm... I think this points to a bug or at least misfeature in
+`add-hook`.
+
+`M-x report-emacs-bug`?
+
+
+=== Stefan
+
+
+
+From MAILER-DAEMON Mon Dec 28 09:38:49 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xiBs9-0006Bn-77
+	for mharc-emacs-devel@gnu.org; Mon, 28 Dec 2026 09:38:49 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xiB4x-0005G9-87
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 08:48:00 -0500
+Received: from ciao.gmane.io ([49.12.148.96])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xiB4t-0000to-QB
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 08:47:58 -0500
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed;
+ d=m.gmane-mx.org; s=ciao2026; h=Content-Transfer-Encoding:Content-Type:
+ MIME-Version:Message-ID:Date:Subject:From:To:Sender:Reply-To:Cc:Content-ID:
+ Content-Description:Resent-Date:Resent-From:Resent-Sender:Resent-To:Resent-Cc
+ :Resent-Message-ID:In-Reply-To:References:List-Id:List-Help:List-Unsubscribe:
+ List-Subscribe:List-Post:List-Owner:List-Archive;
+ bh=u8bYkNT1URPgpGesaqlw2Et/D3mA4UkQK6B4hHruGnc=; b=UTi8fCx/r5Xbv+orQHLsBxglEp
+ y/fzxKKwzkTlvnewe3SMU4oQ64fQCaMdD+JqkvImlKRAuKH6f6+hqPBgc+6zZOtbZHz4yUk686oRW
+ ZKK+JASLg0fLu6wn8YCktsC8lbRvYk11rrp1GG5OI6PVkYFH8Z8c+aEM8RZvr8FnbVJp/BDyQ3+tn
+ Ad1In9Gg33w2ks0VHKlthg7ZgFRtPGxlA2hJNtNBhkFmNNOb1srXu/4HHoRsF62r9soY42OkxW4Tm
+ GslG7di/U9N4fMUHrrXBV7u/jGgtIFzSzGuDX0kM4RTZq2EuLbflNG9AlZGBRuwoLXArrcvOO/sRI
+ MTulFQCg==;
+Received: from list by ciao.gmane.io with local (Exim 4.98.2)
+ (envelope-from <ged-emacs-devel@m.gmane-mx.org>)
+ id 1xiB4l-0000000EVVp-02Nj for emacs-devel@gnu.org;
+ Mon, 28 Dec 2026 14:47:47 +0100
+X-Injected-Via-Gmane: http://gmane.org/
+To: emacs-devel@gnu.org
+From: Neal Becker <ndbecker2@gmail.com>
+Subject: [wishlist] Add interactive project trust support for trusted-content
+Date: Mon, 28 Dec 2026 13:47:43 -0000 (UTC)
+Message-ID: <11gtp9v$39cdc$1@ciao.gmane.io>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+User-Agent: Pan/0.149 (Bellevue; 4c157ba git@gitlab.gnome.org:GNOME/pan.git)
+Received-SPF: pass client-ip=49.12.148.96;
+ envelope-from=ged-emacs-devel@m.gmane-mx.org; helo=ciao.gmane.io
+X-Spam_score_int: 1
+X-Spam_score: 0.1
+X-Spam_bar: /
+X-Spam_report: (0.1 / 5.0 requ) BAYES_00=-1.9, DKIM_ADSP_CUSTOM_MED=0.001,
+ DKIM_SIGNED=0.1, DKIM_VALID=-0.1, FORGED_GMAIL_RCVD=1,
+ FREEMAIL_FORGED_FROMDOMAIN=0.001, FREEMAIL_FROM=0.001,
+ HEADER_FROM_DIFFERENT_DOMAINS=0.05, NML_ADSP_CUSTOM_MED=0.9,
+ SPF_HELO_NONE=0.001, SPF_PASS=-0.001 autolearn=no autolearn_force=no
+X-Spam_action: no action
+X-Mailman-Approved-At: Mon, 28 Dec 2026 09:38:47 -0500
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 28 Dec 2026 13:48:01 -0000
+
+  Subject: [wishlist] Add interactive project trust support for trusted-
+content
+
+  With Emacs 31.1, I started seeing warnings such as:
+
+  Disabling backend eglot-flymake-backend because
+  (user-error "Disabling eglot-flymake-backend in foo.py (untrusted 
+content)")
+
+  I enable Flymake using:
+
+  (add-hook 'prog-mode-hook #'flymake-mode)
+
+  I understand and appreciate the security motivation behind trusted-
+content. However, maintaining an explicit
+  list of trusted directories seems rather impractical when working on 
+many different projects. Setting trusted-
+  content to :all would be convenient, but would defeat the purpose of 
+this protection.
+
+  Emacs already provides a similar facility for handling potentially 
+unsafe file-local and directory-local
+  variables. The user is prompted and given the option of permanently 
+accepting particular variable values, or
+  even trusting all directory-local variables in a particular directory.
+
+  Could we provide a similar facility for trusted-content?
+
+  For example, when visiting a file in a previously untrusted project, 
+Emacs could ask:
+
+  > Trust project ~/myproject/ for code execution? (yes or no)
+
+  The proposed behavior would be:
+
+  • Determine the project root using project.el, falling back to the 
+containing directory when appropriate.
+  • Offer the option of remembering affirmative responses across Emacs 
+sessions.
+  • Avoid repeatedly prompting after a negative response during the same 
+session.
+  • Allow users to review and revoke previously granted trust through the 
+existing customization mechanism.
+  • Retain the existing default behavior for users who do not opt in.
+
+  I've been experimenting with this approach in my own configuration and 
+find it quite convenient.
+
+  Although Flymake motivated this request, it seems that such a facility 
+might be useful more generally wherever
+  trusted-content is consulted.
+
+  Would there be interest in adding such a facility to Emacs?
+
+
+
+From MAILER-DAEMON Mon Dec 28 09:53:25 2026
+Received: from list by lists1p.gnu.org with archive (Exim 4.90_1)
+	id 1xiC6F-0000ga-Hg
+	for mharc-emacs-devel@gnu.org; Mon, 28 Dec 2026 09:53:23 -0500
+Received: from eggs.gnu.org ([2001:470:142:3::10])
+ by lists1p.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_256_GCM_SHA384:256)
+ (Exim 4.90_1) (envelope-from <shipmints@gmail.com>)
+ id 1xiC6D-0000gL-7Y
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 09:53:21 -0500
+Received: from mail-vk1-xa34.google.com ([2607:f8b0:4864:20::a34])
+ by eggs.gnu.org with esmtps (TLS1.2:ECDHE_RSA_AES_128_GCM_SHA256:128)
+ (Exim 4.90_1) (envelope-from <shipmints@gmail.com>)
+ id 1xiC6B-0004Ax-9I
+ for emacs-devel@gnu.org; Mon, 28 Dec 2026 09:53:20 -0500
+Received: by mail-vk1-xa34.google.com with SMTP id
+ 71dfb90a1353d-5f1fd399234so2543058e0c.0
+ for <emacs-devel@gnu.org>; Mon, 28 Dec 2026 06:53:18 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1798469598; cv=none;
+ d=google.com; s=arc-20260327;
+ b=BCnd/o48R8/6QUla7Xo3IIFLTrB8FsI7EkWAA71ek/2vezT0EasF4cIqs5eNFR1ZoK
+ FQIiGByVcuwJCf/jb2hI/VWr1ABnhXf5r5//KWUDz14jtHL8kP24obAhmaBioeCQudGM
+ f/H+1RGDOY0CArPn9fOtBqMKjbwT3BvukLvbfvhFxiPyf4nHGVNy46uuHL6rEn9McWDJ
+ NkF3tqBhu7wZY7JmUYfYywV6zyVeDMKw75+n75YewALqsPMWSBsmRAfGZhkRlt9xBWzR
+ Ggn+atOh+Fh6inExsV9kF1AtVTSpF+IgIUrxNPXxJgY5ABKlYDl9XLLJI0RWV3VkYFyS
+ ZxtA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com;
+ s=arc-20260327; 
+ h=cc:to:subject:message-id:date:from:in-reply-to:references
+ :mime-version:dkim-signature;
+ bh=Lv3lOPLnkar8ekgIX3S7vy5Nms4kM9WmFd4RCw9dWdk=;
+ fh=6P9s4aBTj9njjx+OvdJEh6I+JXC5/bOJb6kXLMuZPCE=;
+ b=kdKAFrcmxehm29SFHVWq8QNlogC/jQdTowMsD4mm/0OzfAmkCkQfQ8e/iGo87yCg3d
+ cYFkvqm/GObi27pH+vGd38KzHpYHT5bE7sceyT9wDDJDjqL5vBd+lN6J+d0VQppGNGwv
+ Z97XQYpEI9YOqf7CeaIG35FLqRGD+cDNOIcKiyyjV4gzWXmjt446hNCul+Hulj0eZrdK
+ T89a0f/b+nb71tu3WFF4953MokJXVgayBxSHMGfCW9nraXmvoOK14c3Cc+Zlcwne/G1M
+ DPeC+mYyLS+181qZ7zE6y5BgwXJW63++AiMXAvwo9eOCQgLN/aEVjsyCMqCvGA/n8dqr
+ xqmg==; darn=gnu.org
+ARC-Authentication-Results: i=1; mx.google.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=gmail.com; s=20260707; t=1798469598; x=1799074398; darn=gnu.org;
+ h=content-type:cc:to:subject:message-id:date:from:in-reply-to
+ :references:mime-version:from:to:cc:subject:date:message-id:reply-to
+ :content-type; bh=Lv3lOPLnkar8ekgIX3S7vy5Nms4kM9WmFd4RCw9dWdk=;
+ b=jPJgP1OhCQUabH3b0mr1Me6HvIllLT9e6ZvkUmSIxgL3ycLWuPokd8zuP8rliH2Ffo
+ CyayjJimFZ1BO/oDK2C1nila6mvNIkhA5S26NC0U8Z2xuyu+3W9+fcddAn4t5FQp8p67
+ nXi4vjKQ8cXDoFs3KucyHRzAemR5kyb0e647eNHUqQUTEds0JbsoeItPK8ZVeD8xRgdo
+ g+F8b8IVetVuHlhAk6kHh5U2bUIlOM/1T9olEXZrnh4BXaaOrz7SUiNq456UBY27GfJp
+ ShXFA5Uz3Yjl0KrFp5kSiGQKSRe0P9p2l+tFuwmU2UlbPfIIeyWNVE8IRNfiHj7bsKaq
+ lxwQ==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=1e100.net; s=20260707; t=1798469598; x=1799074398;
+ h=content-type:cc:to:subject:message-id:date:from:in-reply-to
+ :references:mime-version:x-gm-gg:x-gm-message-state:from:to:cc
+ :subject:date:message-id:reply-to:content-type;
+ bh=Lv3lOPLnkar8ekgIX3S7vy5Nms4kM9WmFd4RCw9dWdk=;
+ b=k6c4a47rD8KRpOZjUX/pDydlNcmUa5cb3u7pAUPgZRk0KZtlGzdkD/p3xUk7El7av3
+ UWSfCvRpRbgq6ArY9uFtA1rgNLGqZxl32ExsdgUw1otPXXjeI6MHrb60lmMYIV+aBRlB
+ G3/yQErrh13q07OXZve7h7dWMf/9+zHdNwlZHBwTzF4Vm0iy1ojCaJkV7315ck0uScOK
+ mpwdvYncW9YKWfA9ba0BZF9HvpSUNoerBZGx77Gav6y0QZL7VtM1X+ymMrKpMF3sUZpC
+ 1PzitvDfnLCcenkvhXlEovZza+d5lITuz80+wOLs4l/VkM+nddvg8RN36g0Dn8Bz19zJ
+ FLJA==
+X-Gm-Message-State: AB4q+uHlfIyqo1kVMgZSjO4ch9RMkydMI02pJqro/wSctTo0nM9YZS9r
+ 8yGLO4R/BqcMBQVlaTSHfQJQh93iUxLOfy3mHGS1Pp8FkrVRCLPJC8s46ojG4m3D2HhM/UTqpev
+ RTdNNkybKJpmfISsiPdOszStDvAllGEMkwy44
+X-Gm-Gg: AZFdTZc6cAK0ImfTBaHsAC6+hIUDTEO8RwolVYLwjVVSCnNmFFi4hXmf1aOaDLHx0SM
+ oWwigYTa1gnHPqLomUnjxWiGwai7bAGqhYrd6Fp38pbmR5N24mrHGYvA6hTuEHymg6xqIDR+NEn
+ amCnL3c86csPYxadpniQtwSg5Ylal2Afuhn8y0y/qu0BOuZ+Bq1MbbGzQawUAkZuWhKUhsHp3Dx
+ hAbr+qMpWTY0ar4tbggXNupQQrKcfsmNqekdZ0AupgVwjqk3+2S/i7gTts2UNpmlRT71Ri8joi0
+ Sdr1aY7ZS68CbMgbfujUzLHPWud4uCFds3hHe6KC4Dz/mJ+tkQDRnF32z6+5Dp7I3RSOxCqRu15
+ jfmCOkIeJPbvRe/vQh3zJyrLLGfGqTecb3z3QYYhw2BuyoOGcZuryfnOf9d0BgY/TOZvNxakhBm
+ RCA/y8xfrfPs0gkYKHn4pnF7AaqGcaqSKQljzkVbOzvfibWYHmFB6L0u5nOLS6wlwjbX6tSF0/v
+ FqUJcjQx+kDa+DtyebzamrlePtP/nISW2bh4CP/xCbG/o9XS1i/QRfpxVHQ7s53je7huJ1ur8ZR
+ HhgDYthUHLfRmHS9UjB11QuEM4Jb
+X-Received: by 2002:a05:6122:d1e:b0:5f0:428e:5866 with SMTP id
+ 71dfb90a1353d-5f1f4b072eemr7029048e0c.2.1798469597764; Mon, 28 Dec 2026
+ 06:53:17 -0800 (PST)
+MIME-Version: 1.0
+References: <11gtp9v$39cdc$1@ciao.gmane.io>
+In-Reply-To: <11gtp9v$39cdc$1@ciao.gmane.io>
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Date: Mon, 28 Dec 2026 09:53:06 -0500
+X-Gm-Features: Aa3M54qcutmsNbzRutAPcn72YLJHbeGCiCugFRnXfXWdW6vbOrsrGTW9LOMHnhs
+Message-ID: <CAN+1Hbq1+HcM5SsaaTQdaUkQJBOfzbGrpgd-xvN_MKb570Kf-g@mail.gmail.com>
+Subject: Re: [wishlist] Add interactive project trust support for
+ trusted-content
+To: Neal Becker <ndbecker2@gmail.com>
+Cc: emacs-devel@gnu.org
+Content-Type: multipart/alternative; boundary="00000000000083a08d0663b2d518"
+Received-SPF: pass client-ip=2607:f8b0:4864:20::a34;
+ envelope-from=shipmints@gmail.com; helo=mail-vk1-xa34.google.com
+X-Spam_score_int: -20
+X-Spam_score: -2.1
+X-Spam_bar: --
+X-Spam_report: (-2.1 / 5.0 requ) BAYES_00=-1.9, DKIM_SIGNED=0.1,
+ DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, FREEMAIL_FROM=0.001,
+ HTML_MESSAGE=0.001, RCVD_IN_DNSWL_NONE=-0.0001, SPF_HELO_NONE=0.001,
+ SPF_PASS=-0.001 autolearn=ham autolearn_force=no
+X-Spam_action: no action
+X-BeenThere: emacs-devel@gnu.org
+X-Mailman-Version: 2.1.29
+Precedence: list
+List-Id: "Emacs development discussions." <emacs-devel.gnu.org>
+List-Unsubscribe: <https://lists.gnu.org/mailman/options/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=unsubscribe>
+List-Archive: <https://lists.gnu.org/archive/html/emacs-devel>
+List-Post: <mailto:emacs-devel@gnu.org>
+List-Help: <mailto:emacs-devel-request@gnu.org?subject=help>
+List-Subscribe: <https://lists.gnu.org/mailman/listinfo/emacs-devel>,
+ <mailto:emacs-devel-request@gnu.org?subject=subscribe>
+X-List-Received-Date: Mon, 28 Dec 2026 14:53:21 -0000
+
+--00000000000083a08d0663b2d518
+Content-Type: text/plain; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+On Mon, Dec 28, 2026 at 9:39=E2=80=AFAM Neal Becker <ndbecker2@gmail.com> w=
+rote:
+
+>   Subject: [wishlist] Add interactive project trust support for trusted-
+> content
+>
+>   With Emacs 31.1, I started seeing warnings such as:
+>
+>   Disabling backend eglot-flymake-backend because
+>   (user-error "Disabling eglot-flymake-backend in foo.py (untrusted
+> content)")
+>
+>   I enable Flymake using:
+>
+>   (add-hook 'prog-mode-hook #'flymake-mode)
+>
+>   I understand and appreciate the security motivation behind trusted-
+> content. However, maintaining an explicit
+>   list of trusted directories seems rather impractical when working on
+> many different projects. Setting trusted-
+>   content to :all would be convenient, but would defeat the purpose of
+> this protection.
+>
+>   Emacs already provides a similar facility for handling potentially
+> unsafe file-local and directory-local
+>   variables. The user is prompted and given the option of permanently
+> accepting particular variable values, or
+>   even trusting all directory-local variables in a particular directory.
+>
+>   Could we provide a similar facility for trusted-content?
+>
+>   For example, when visiting a file in a previously untrusted project,
+> Emacs could ask:
+>
+>   > Trust project ~/myproject/ for code execution? (yes or no)
+>
+>   The proposed behavior would be:
+>
+>   =E2=80=A2 Determine the project root using project.el, falling back to =
+the
+> containing directory when appropriate.
+>   =E2=80=A2 Offer the option of remembering affirmative responses across =
+Emacs
+> sessions.
+>   =E2=80=A2 Avoid repeatedly prompting after a negative response during t=
+he same
+> session.
+>   =E2=80=A2 Allow users to review and revoke previously granted trust thr=
+ough the
+> existing customization mechanism.
+>   =E2=80=A2 Retain the existing default behavior for users who do not opt=
+ in.
+>
+>   I've been experimenting with this approach in my own configuration and
+> find it quite convenient.
+>
+>   Although Flymake motivated this request, it seems that such a facility
+> might be useful more generally wherever
+>   trusted-content is consulted.
+>
+>   Would there be interest in adding such a facility to Emacs?
+
+
+Eshel wrote this which might be useful for you
+https://github.com/eshelyaron/trust-manager
+
+And I've done this which is controversial to some since the marker file
+could be maliciously created by a bad actor (clearly, you can call
+your marker file anything you want to avoid something named so obviously).
+
+(defvar my:trusted-directory-marker-file ".emacs-trusted"
+  "Marker file used to trust a directory tree.
+See `trusted-content' and `my/trusted-find-file-hook'.")
+
+(defun my/trusted-find-file-hook ()
+  "Trust files in directories under which a trusted marker file is found.
+Consult `my:trusted-directory-marker-file' for the marker file name.
+Set `trusted-content' to `:all' buffer locally."
+  ;; Don't mistrust something already trusted.
+  (unless (trusted-content-p)
+    (setq-local trusted-content (when (locate-dominating-file
+                                       default-directory
+                                       my:trusted-directory-marker-file)
+                                  :all))))
+
+(add-hook 'find-file-hook #'my/trusted-find-file-hook)
+
+--00000000000083a08d0663b2d518
+Content-Type: text/html; charset="UTF-8"
+Content-Transfer-Encoding: quoted-printable
+
+<div dir=3D"ltr"><div dir=3D"ltr"><div class=3D"gmail_default" style=3D"fon=
+t-family:monospace">On Mon, Dec 28, 2026 at 9:39=E2=80=AFAM Neal Becker &lt=
+;<a href=3D"mailto:ndbecker2@gmail.com">ndbecker2@gmail.com</a>&gt; wrote:<=
+/div></div><div class=3D"gmail_quote gmail_quote_container"><blockquote cla=
+ss=3D"gmail_quote" style=3D"margin:0px 0px 0px 0.8ex;border-left:1px solid =
+rgb(204,204,204);padding-left:1ex">=C2=A0 Subject: [wishlist] Add interacti=
+ve project trust support for trusted-<br>
+content<br>
+<br>
+=C2=A0 With Emacs 31.1, I started seeing warnings such as:<br>
+<br>
+=C2=A0 Disabling backend eglot-flymake-backend because<br>
+=C2=A0 (user-error &quot;Disabling eglot-flymake-backend in foo.py (untrust=
+ed <br>
+content)&quot;)<br>
+<br>
+=C2=A0 I enable Flymake using:<br>
+<br>
+=C2=A0 (add-hook &#39;prog-mode-hook #&#39;flymake-mode)<br>
+<br>
+=C2=A0 I understand and appreciate the security motivation behind trusted-<=
+br>
+content. However, maintaining an explicit<br>
+=C2=A0 list of trusted directories seems rather impractical when working on=
+ <br>
+many different projects. Setting trusted-<br>
+=C2=A0 content to :all would be convenient, but would defeat the purpose of=
+ <br>
+this protection.<br>
+<br>
+=C2=A0 Emacs already provides a similar facility for handling potentially <=
+br>
+unsafe file-local and directory-local<br>
+=C2=A0 variables. The user is prompted and given the option of permanently =
+<br>
+accepting particular variable values, or<br>
+=C2=A0 even trusting all directory-local variables in a particular director=
+y.<br>
+<br>
+=C2=A0 Could we provide a similar facility for trusted-content?<br>
+<br>
+=C2=A0 For example, when visiting a file in a previously untrusted project,=
+ <br>
+Emacs could ask:<br>
+<br>
+=C2=A0 &gt; Trust project ~/myproject/ for code execution? (yes or no)<br>
+<br>
+=C2=A0 The proposed behavior would be:<br>
+<br>
+=C2=A0 =E2=80=A2 Determine the project root using project.el, falling back =
+to the <br>
+containing directory when appropriate.<br>
+=C2=A0 =E2=80=A2 Offer the option of remembering affirmative responses acro=
+ss Emacs <br>
+sessions.<br>
+=C2=A0 =E2=80=A2 Avoid repeatedly prompting after a negative response durin=
+g the same <br>
+session.<br>
+=C2=A0 =E2=80=A2 Allow users to review and revoke previously granted trust =
+through the <br>
+existing customization mechanism.<br>
+=C2=A0 =E2=80=A2 Retain the existing default behavior for users who do not =
+opt in.<br>
+<br>
+=C2=A0 I&#39;ve been experimenting with this approach in my own configurati=
+on and <br>
+find it quite convenient.<br>
+<br>
+=C2=A0 Although Flymake motivated this request, it seems that such a facili=
+ty <br>
+might be useful more generally wherever<br>
+=C2=A0 trusted-content is consulted.<br>
+<br>
+=C2=A0 Would there be interest in adding such a facility to Emacs?</blockqu=
+ote><div><br></div><div style=3D"font-family:monospace" class=3D"gmail_defa=
+ult">Eshel wrote this which might be useful for you=C2=A0<a href=3D"https:/=
+/github.com/eshelyaron/trust-manager">https://github.com/eshelyaron/trust-m=
+anager</a></div><div style=3D"font-family:monospace" class=3D"gmail_default=
+"><br></div><div style=3D"font-family:monospace" class=3D"gmail_default">An=
+d I&#39;ve done this which is controversial to some since the marker file c=
+ould be maliciously created by a bad actor (clearly, you can call your=C2=
+=A0marker file anything you want to avoid something named so obviously).</d=
+iv><div style=3D"font-family:monospace" class=3D"gmail_default"><br></div><=
+div style=3D"font-family:monospace" class=3D"gmail_default">(defvar my:trus=
+ted-directory-marker-file &quot;.emacs-trusted&quot;<br>=C2=A0 &quot;Marker=
+ file used to trust a directory tree.<br>See `trusted-content&#39; and `my/=
+trusted-find-file-hook&#39;.&quot;)<br><br>(defun my/trusted-find-file-hook=
+ ()<br>=C2=A0 &quot;Trust files in directories under which a trusted marker=
+ file is found.<br>Consult `my:trusted-directory-marker-file&#39; for the m=
+arker file name.<br>Set `trusted-content&#39; to `:all&#39; buffer locally.=
+&quot;<br>=C2=A0 ;; Don&#39;t mistrust something already trusted.<br>=C2=A0=
+ (unless (trusted-content-p)<br>=C2=A0 =C2=A0 (setq-local trusted-content (=
+when (locate-dominating-file<br>=C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =
+=C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=
+=A0 =C2=A0 =C2=A0 =C2=A0default-directory<br>=C2=A0 =C2=A0 =C2=A0 =C2=A0 =
+=C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=
+=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0my:trusted-directory-marker-file)<br>=
+=C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=
+=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 =C2=A0 :all))))<br><br>(add-hook &#3=
+9;find-file-hook #&#39;my/trusted-find-file-hook)<br><br></div></div></div>
+
+--00000000000083a08d0663b2d518--
+
+

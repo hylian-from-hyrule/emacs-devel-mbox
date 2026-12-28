@@ -1,0 +1,243 @@
+emacs-devel messages from 2026-12-27T18:15:00+01:00 to 2026-12-28T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-28T01:54:20+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [gnu] externals/company d446d9ef2d 8/9: Use :override advice on
+ company--show-inline-p instead
+Message-ID: <jwvmrpquswx.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261228000005.74A27C2017F@vcs2.savannah.gnu.org>
+References: <179841599875.531.13524127572272066361@vcs2.savannah.gnu.org>
+ <20261228000005.74A27C2017F@vcs2.savannah.gnu.org>
+
+> --- a/company-tng.el
+> +++ b/company-tng.el
+> @@ -171,12 +171,7 @@ confirm the selection and finish the completion."
+>      (setq company-frontends
+>            (add-to-list 'company-frontends 'company-tng-frontend))
+
+Why `setq`?  Doesn't `add-to-list` already do that for you?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-28T03:52:23+01:00
+From: Dmitry Gutov <dmitry@gutov.dev>
+Subject: Re: [gnu] externals/company d446d9ef2d 8/9: Use :override advice on
+ company--show-inline-p instead
+Message-ID: <35bbe20f-e94e-4214-b048-f60af0d9df5e@gutov.dev>
+In-Reply-To: <jwvmrpquswx.fsf-monnier+emacs@gnu.org>
+References: <179841599875.531.13524127572272066361@vcs2.savannah.gnu.org>
+ <20261228000005.74A27C2017F@vcs2.savannah.gnu.org>
+ <jwvmrpquswx.fsf-monnier+emacs@gnu.org>
+
+On 28/12/2026 02:54, Stefan Monnier wrote:
+>> --- a/company-tng.el
+>> +++ b/company-tng.el
+>> @@ -171,12 +171,7 @@ confirm the selection and finish the completion."
+>>       (setq company-frontends
+>>             (add-to-list 'company-frontends 'company-tng-frontend))
+> Why `setq`?  Doesn't `add-to-list` already do that for you?
+
+Quite right, thank you.
+
+================================================================================
+Date: 2026-12-28T09:55:19+01:00
+From: Paul Eggert <eggert@cs.ucla.edu>
+Subject: Re: master 6e3df2a4b3e: ; Fix the documentation of 'current-time-list'
+Message-ID: <5f6062de-51ec-48e8-a7dd-ae3cdb51cd7b@cs.ucla.edu>
+In-Reply-To: <jwvh5g118jy.fsf-monnier+emacs@gnu.org>
+References: <179811442082.4475.3895382246461498054@vcs2.savannah.gnu.org>
+ <20261224121341.3FA9BC2062D@vcs2.savannah.gnu.org>
+ <jwvy09e3g11.fsf-monnier+emacs@gnu.org> <86zetuenhy.fsf@gnu.org>
+ <jwvfqvm3dht.fsf-monnier+emacs@gnu.org>
+ <948a2b7a-bab1-41e6-8c7c-2421a50d1908@cs.ucla.edu>
+ <jwvh5g118jy.fsf-monnier+emacs@gnu.org>
+
+On 2026-12-25 11:19, Stefan Monnier wrote:
+>>> I suggested (SECONDS . 1) specifically because it's not a new form: it's
+>>> just an instance of the (TICKS . HZ) form.
+>> That suggestion makes sense to me too.  It would have prevented the confusion
+>> exemplified by that bug report.  Proposed patch attached, against Emacs
+>> master. I have not installed it.
+> 
+> LGTM.
+
+Thanks, I installed it into master.
+
+================================================================================
+Date: 2026-12-28T14:22:18+01:00
+From: Stefan Monnier <monnier@iro.umontreal.ca>
+Subject: Re: [nongnu] elpa/markdown-mode 78c1f644c9 2/3: Lazy-load
+ url-parse, url-util, and edit-indirect
+Message-ID: <jwv5wwdv8we.fsf-monnier+emacs@gnu.org>
+In-Reply-To: <20261228033659.D6E9AC20639@vcs2.savannah.gnu.org>
+References: <179842901913.18867.13911103552666174669@vcs2.savannah.gnu.org>
+ <20261228033659.D6E9AC20639@vcs2.savannah.gnu.org>
+
+> +  ;; Not `add-hook': it would set the void default to nil, and then the
+> +  ;; `defcustom' in `edit-indirect' would ignore the user's saved value.
+> +  (setq-local edit-indirect-after-commit-functions
+> +              (list #'markdown--edit-indirect-after-commit-function t))
+
+Hmm... I think this points to a bug or at least misfeature in
+`add-hook`.
+
+`M-x report-emacs-bug`?
+
+
+=== Stefan
+
+================================================================================
+Date: 2026-12-28T14:47:43+01:00
+From: Neal Becker <ndbecker2@gmail.com>
+Subject: [wishlist] Add interactive project trust support for trusted-content
+Message-ID: <11gtp9v$39cdc$1@ciao.gmane.io>
+In-Reply-To: 
+References: 
+
+Subject: [wishlist] Add interactive project trust support for trusted-
+content
+
+  With Emacs 31.1, I started seeing warnings such as:
+
+  Disabling backend eglot-flymake-backend because
+  (user-error "Disabling eglot-flymake-backend in foo.py (untrusted 
+content)")
+
+  I enable Flymake using:
+
+  (add-hook 'prog-mode-hook #'flymake-mode)
+
+  I understand and appreciate the security motivation behind trusted-
+content. However, maintaining an explicit
+  list of trusted directories seems rather impractical when working on 
+many different projects. Setting trusted-
+  content to :all would be convenient, but would defeat the purpose of 
+this protection.
+
+  Emacs already provides a similar facility for handling potentially 
+unsafe file-local and directory-local
+  variables. The user is prompted and given the option of permanently 
+accepting particular variable values, or
+  even trusting all directory-local variables in a particular directory.
+
+  Could we provide a similar facility for trusted-content?
+
+  For example, when visiting a file in a previously untrusted project, 
+Emacs could ask:
+
+  > Trust project ~/myproject/ for code execution? (yes or no)
+
+  The proposed behavior would be:
+
+  • Determine the project root using project.el, falling back to the 
+containing directory when appropriate.
+  • Offer the option of remembering affirmative responses across Emacs 
+sessions.
+  • Avoid repeatedly prompting after a negative response during the same 
+session.
+  • Allow users to review and revoke previously granted trust through the 
+existing customization mechanism.
+  • Retain the existing default behavior for users who do not opt in.
+
+  I've been experimenting with this approach in my own configuration and 
+find it quite convenient.
+
+  Although Flymake motivated this request, it seems that such a facility 
+might be useful more generally wherever
+  trusted-content is consulted.
+
+  Would there be interest in adding such a facility to Emacs?
+
+================================================================================
+Date: 2026-12-28T15:53:06+01:00
+From: =?UTF-8?Q?St=C3=A9phane_Marks?= <shipmints@gmail.com>
+Subject: Re: [wishlist] Add interactive project trust support for
+ trusted-content
+Message-ID: <CAN+1Hbq1+HcM5SsaaTQdaUkQJBOfzbGrpgd-xvN_MKb570Kf-g@mail.gmail.com>
+In-Reply-To: <11gtp9v$39cdc$1@ciao.gmane.io>
+References: <11gtp9v$39cdc$1@ciao.gmane.io>
+
+On Mon, Dec 28, 2026 at 9:39 AM Neal Becker <ndbecker2@gmail.com> wrote:
+
+>   Subject: [wishlist] Add interactive project trust support for trusted-
+> content
+>
+>   With Emacs 31.1, I started seeing warnings such as:
+>
+>   Disabling backend eglot-flymake-backend because
+>   (user-error "Disabling eglot-flymake-backend in foo.py (untrusted
+> content)")
+>
+>   I enable Flymake using:
+>
+>   (add-hook 'prog-mode-hook #'flymake-mode)
+>
+>   I understand and appreciate the security motivation behind trusted-
+> content. However, maintaining an explicit
+>   list of trusted directories seems rather impractical when working on
+> many different projects. Setting trusted-
+>   content to :all would be convenient, but would defeat the purpose of
+> this protection.
+>
+>   Emacs already provides a similar facility for handling potentially
+> unsafe file-local and directory-local
+>   variables. The user is prompted and given the option of permanently
+> accepting particular variable values, or
+>   even trusting all directory-local variables in a particular directory.
+>
+>   Could we provide a similar facility for trusted-content?
+>
+>   For example, when visiting a file in a previously untrusted project,
+> Emacs could ask:
+>
+>   > Trust project ~/myproject/ for code execution? (yes or no)
+>
+>   The proposed behavior would be:
+>
+>   • Determine the project root using project.el, falling back to the
+> containing directory when appropriate.
+>   • Offer the option of remembering affirmative responses across Emacs
+> sessions.
+>   • Avoid repeatedly prompting after a negative response during the same
+> session.
+>   • Allow users to review and revoke previously granted trust through the
+> existing customization mechanism.
+>   • Retain the existing default behavior for users who do not opt in.
+>
+>   I've been experimenting with this approach in my own configuration and
+> find it quite convenient.
+>
+>   Although Flymake motivated this request, it seems that such a facility
+> might be useful more generally wherever
+>   trusted-content is consulted.
+>
+>   Would there be interest in adding such a facility to Emacs?
+
+
+Eshel wrote this which might be useful for you
+https://github.com/eshelyaron/trust-manager
+
+And I've done this which is controversial to some since the marker file
+could be maliciously created by a bad actor (clearly, you can call
+your marker file anything you want to avoid something named so obviously).
+
+(defvar my:trusted-directory-marker-file ".emacs-trusted"
+  "Marker file used to trust a directory tree.
+See `trusted-content' and `my/trusted-find-file-hook'.")
+
+(defun my/trusted-find-file-hook ()
+  "Trust files in directories under which a trusted marker file is found.
+Consult `my:trusted-directory-marker-file' for the marker file name.
+Set `trusted-content' to `:all' buffer locally."
+  ;; Don't mistrust something already trusted.
+  (unless (trusted-content-p)
+    (setq-local trusted-content (when (locate-dominating-file
+                                       default-directory
+                                       my:trusted-directory-marker-file)
+                                  :all))))
+
+(add-hook 'find-file-hook #'my/trusted-find-file-hook)
+
