@@ -1,0 +1,80 @@
+#+TITLE: Emacs-devel Daily Report — 28 de diciembre de 2026
+#+LANGUAGE: es
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-28.txt][Archivo original]]
+Periodo original: 27 de diciembre, 18:15 → 28 de diciembre, 18:15 (UTC+1).
+6 mensajes, 4 hilos, agrupados por Message-ID, In-Reply-To y References.
+
+* 1. Timestamps: corrección incorporada a master
+Paul Eggert confirma que ha incorporado el parche aprobado por Stefan Monnier para que encode-time devuelva (SECONDS . 1) en lugar de un entero en el caso discutido. Es una instancia del formato existente (TICKS . HZ), no un formato nuevo.
+El problema era que run-at-time interpreta un número como retraso relativo, mientras que una pareja temporal representa una fecha absoluta.
+| Argumento | Interpretación en run-at-time |
+| 60 | Retraso de 60 segundos |
+| (60 . 1) | Fecha absoluta desde la época Unix |
+Estado: incorporado a master según Paul. No se proporciona el identificador del nuevo commit ni el diff en el archivo de hoy.
+
+* 2. Markdown-mode: carga diferida y add-hook
+Stefan comenta el commit 78c1f644c9, que difiere la carga de url-parse, url-util y edit-indirect. El código evita add-hook porque inicializaría a nil el valor global de un hook todavía no definido, haciendo que el defcustom posterior de edit-indirect ignore el valor guardado por el usuario, según el comentario del parche.
+#+begin_src emacs-lisp
+(setq-local edit-indirect-after-commit-functions
+            (list #'markdown--edit-indirect-after-commit-function t))
+#+end_src
+La t al final de un hook local permite ejecutar también el hook global. La alternativa configura directamente el valor local sin inicializar el global.
+Secuencia problemática: add-hook antes de cargar la biblioteca → valor global nil → defcustom posterior puede ignorar la personalización guardada. Stefan considera que esto apunta a un bug o defecto de diseño de add-hook y solicita reportarlo mediante M-x report-emacs-bug.
+Estado: problema señalado; no consta informe registrado ni corrección general.
+
+* 3. Seguridad: confianza interactiva por proyecto
+Neal Becker propone mejorar trusted-content. En Emacs 31.1 observa que Flymake desactiva eglot-flymake-backend en archivos no confiables. Su configuración activa Flymake así:
+#+begin_src emacs-lisp
+(add-hook 'prog-mode-hook #'flymake-mode)
+#+end_src
+Mantener manualmente una lista de directorios resulta incómodo; establecer trusted-content a :all globalmente elimina la protección. Propone un mecanismo similar al de las variables locales de archivo y directorio:
+- Determinar la raíz con project.el, recurriendo al directorio contenedor cuando proceda.
+- Preguntar al usuario si confía en el proyecto para ejecutar código.
+- Permitir recordar respuestas afirmativas entre sesiones.
+- Evitar repetir preguntas tras una negativa durante la sesión.
+- Revisar y revocar permisos mediante Customize.
+- Mantener el comportamiento predeterminado para quienes no activen la opción.
+Stéphane Marks señala [[https://github.com/eshelyaron/trust-manager][trust-manager]], de Eshel Yaron, y comparte su propia alternativa basada en un archivo marcador:
+#+begin_src emacs-lisp
+(defvar my:trusted-directory-marker-file ".emacs-trusted"
+  "Marker file used to trust a directory tree.
+See `trusted-content' and `my/trusted-find-file-hook'.")
+
+(defun my/trusted-find-file-hook ()
+  "Trust files in directories under which a trusted marker file is found.
+Consult `my:trusted-directory-marker-file' for the marker file name.
+Set `trusted-content' to `:all' buffer locally."
+  (unless (trusted-content-p)
+    (setq-local trusted-content (when (locate-dominating-file
+                                       default-directory
+                                       my:trusted-directory-marker-file)
+                                  :all))))
+
+(add-hook 'find-file-hook #'my/trusted-find-file-hook)
+#+end_src
+El hook busca el marcador en directorios ascendentes y establece confianza completa local al buffer cuando lo encuentra. El propio autor advierte que un atacante podría crear ese archivo. Cambiar su nombre no constituye una frontera de seguridad: un repositorio no confiable no debería poder concederse confianza a sí mismo. Una decisión explícita almacenada fuera del proyecto ofrece una separación más clara entre datos no confiables y autorización del usuario. Esta última valoración es análisis propio.
+Estado: petición abierta, alternativas externas mencionadas, sin API ni parche oficial aprobado.
+
+* 4. Company: asignación redundante
+Stefan revisa el commit d446d9ef2d de Company, parte de una serie que usa advice :override sobre company--show-inline-p. Señala una redundancia en company-tng.el:
+#+begin_src emacs-lisp
+(setq company-frontends
+      (add-to-list 'company-frontends 'company-tng-frontend))
+#+end_src
+add-to-list modifica directamente la variable indicada y devuelve la lista resultante. Basta con:
+#+begin_src emacs-lisp
+(add-to-list 'company-frontends 'company-tng-frontend)
+#+end_src
+Dmitry Gutov acepta la observación. No consta un commit posterior de limpieza.
+* Balance
+| Componente | Mensajes | Estado |
+| Timestamps | 1 | Incorporado a master |
+| Markdown-mode / add-hook | 1 | Posible bug |
+| trusted-content | 2 | Propuesta abierta |
+| Company | 2 | Observación aceptada |
+| Total | 6 | |
+No hay mensajes sobre IGC, MPS, Romacs, compilación nativa o transferencia de descriptores en este archivo; no implica ausencia de actividad fuera de él.
+* Conclusiones
+La corrección temporal cierra el debate de compatibilidad de los últimos días. La confianza por proyecto plantea cómo equilibrar seguridad y comodidad sin delegar la autorización al contenido del repositorio. El caso de add-hook muestra una interacción delicada entre inicialización de variables, Customize y carga diferida.
+Los ejemplos y explicaciones adicionales no se han ejecutado; los estados se basan en los mensajes del archivo, no en una inspección independiente de los parches.
