@@ -1,0 +1,349 @@
+emacs-devel messages from 2026-12-29T18:15:00+01:00 to 2026-12-30T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-30T14:08:54+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <86v74avrtl.fsf@gnu.org>
+In-Reply-To: <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+ (message from d@nny disc@ =?utf-8?Q?mc=C2=B2?= on Tue, 29 Dec 2026 14:11:31
+ +0000)
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <86bj65w7w0.fsf@gnu.org>
+ <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+
+> Date: Tue, 29 Dec 2026 14:11:31 +0000
+> From: d@nny disc@ mc² <disco@amass.energy>
+> Cc: ceriseris <ceriseris@ceriseris.nl>, emacs-devel@gnu.org
+> 
+> Is this a behavior of magit or vc-mode?
+
+AFAIU, neither.  It happens whenever any Git command is invoked that
+reads the .git/config file (which most of them, even "git status",
+do).
+
+So the only way of avoiding this is not to invoke Git when working
+with a file under Git's version-control.  Which is completely
+unreasonable, because it basically means disabling Git support in
+Emacs.
+
+================================================================================
+Date: 2026-12-30T14:23:24+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87y096hph1.fsf@posteo.net>
+In-Reply-To: <874ibw41bv.fsf@dsemy.com>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com>
+
+Daniel Semyonov <daniel@dsemy.com> writes:
+
+>>>>>> David Ponce writes:
+>
+>     >>> For my personal use, and for the pleasure of taking on that personal
+>     >>> challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+>     >>> bulk of these XDG specifications:
+>     >> 
+>     >> Could you give a brief idea of what you can do that that `exdg.el`?
+>     >> Does it offer user-commands or only functions for other packages?
+>     >> ...
+>
+>     > This library provides an API that allows other client libraries to
+>     > determine the MIME type of a file—using a standard XDG mimeinfo
+>     > database (glob and magic files)—and to locate the image corresponding
+>     > to an icon name defined within a standard XDG theme (as described in
+>     > an `index.theme` file), such as Breeze or Adwaita.
+>
+> I wanted to get icon files based on a theme through Emacs before and
+> ended up implementing hacky ways to do it, so this seems useful.
+>
+> However, I think that there should be a package for checking a file's
+> MIME type, and a separate one for getting icon paths, as the two uses
+> don't seem directly related (I have not checked the code to see if
+> there's a good reason they're in the same package currently).
+
+I agree on this point; or I would like to understand why these are
+actually related.  In its current form, it seems like the package is a
+bit too large for what it is supposed to do (but it could be that the
+domain complexity of doing this right is just large).
+
+> Daniel
+
+================================================================================
+Date: 2026-12-30T15:00:39+01:00
+From: Eshel Yaron <me@eshelyaron.com>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <874ibuc1h4.fsf@mail.eshelyaron.com>
+In-Reply-To: <86v74avrtl.fsf@gnu.org>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <86bj65w7w0.fsf@gnu.org>
+ <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+ <86v74avrtl.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> Date: Tue, 29 Dec 2026 14:11:31 +0000
+>> From: d@nny disc@ mc² <disco@amass.energy>
+>> Cc: ceriseris <ceriseris@ceriseris.nl>, emacs-devel@gnu.org
+>> 
+>> Is this a behavior of magit or vc-mode?
+>
+> AFAIU, neither.  It happens whenever any Git command is invoked that
+> reads the .git/config file (which most of them, even "git status",
+> do).
+
+If I understand the question correctly, then it's vc-mode.
+It invokes Git automatically on file open by default, even in
+untrusted directories.
+
+> So the only way of avoiding this is not to invoke Git when working
+> with a file under Git's version-control.  Which is completely
+> unreasonable, because it basically means disabling Git support in
+> Emacs.
+
+IIRC, it can be mitigated by having vc-git force core.fsmonitor=false,
+at least in untrusted directories.
+If that's not sufficient, I'd limit vc-git to trusted directories only.
+Note that the Git manual says explicitly:
+
+  it is not safe to run Git commands in a .git directory (or the working
+  tree that surrounds it) when that .git directory itself comes from an
+  untrusted source.
+
+
+
+Best,
+
+Eshel
+
+================================================================================
+Date: 2026-12-30T15:14:59+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <86ik0avorg.fsf@gnu.org>
+In-Reply-To: <874ibuc1h4.fsf@mail.eshelyaron.com> (message from Eshel Yaron on
+ Wed, 30 Dec 2026 15:00:39 +0100)
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <86bj65w7w0.fsf@gnu.org>
+ <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+ <86v74avrtl.fsf@gnu.org> <874ibuc1h4.fsf@mail.eshelyaron.com>
+
+> From: Eshel Yaron <me@eshelyaron.com>
+> Cc: disco@amass.energy, ceriseris@ceriseris.nl, emacs-devel@gnu.org
+> Date: Wed, 30 Dec 2026 15:00:39 +0100
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> Date: Tue, 29 Dec 2026 14:11:31 +0000
+> >> From: d@nny disc@ mc² <disco@amass.energy>
+> >> Cc: ceriseris <ceriseris@ceriseris.nl>, emacs-devel@gnu.org
+> >> 
+> >> Is this a behavior of magit or vc-mode?
+> >
+> > AFAIU, neither.  It happens whenever any Git command is invoked that
+> > reads the .git/config file (which most of them, even "git status",
+> > do).
+> 
+> If I understand the question correctly, then it's vc-mode.
+> It invokes Git automatically on file open by default, even in
+> untrusted directories.
+
+The original report was with Magit, AFAIU.
+
+> > So the only way of avoiding this is not to invoke Git when working
+> > with a file under Git's version-control.  Which is completely
+> > unreasonable, because it basically means disabling Git support in
+> > Emacs.
+> 
+> IIRC, it can be mitigated by having vc-git force core.fsmonitor=false,
+> at least in untrusted directories.
+
+But fsmonitor is not by itself malicious, so we will be disabling
+potentially useful features in Git.  It might be a solution, but it
+should be done by Git, not by Emacs, because it isn't our feature, and
+so it is inappropriate for us to control it.
+
+> If that's not sufficient, I'd limit vc-git to trusted directories only.
+> Note that the Git manual says explicitly:
+> 
+>   it is not safe to run Git commands in a .git directory (or the working
+>   tree that surrounds it) when that .git directory itself comes from an
+>   untrusted source.
+
+That's up to the user, again.
+
+================================================================================
+Date: 2026-12-30T15:23:25+01:00
+From: Eshel Yaron <me@eshelyaron.com>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <87mrpmaluq.fsf@mail.eshelyaron.com>
+In-Reply-To: <86ik0avorg.fsf@gnu.org>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <86bj65w7w0.fsf@gnu.org>
+ <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+ <86v74avrtl.fsf@gnu.org> <874ibuc1h4.fsf@mail.eshelyaron.com>
+ <86ik0avorg.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Eshel Yaron <me@eshelyaron.com>
+>> Cc: disco@amass.energy, ceriseris@ceriseris.nl, emacs-devel@gnu.org
+>> Date: Wed, 30 Dec 2026 15:00:39 +0100
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> >> Date: Tue, 29 Dec 2026 14:11:31 +0000
+>> >> From: d@nny disc@ mc² <disco@amass.energy>
+>> >> Cc: ceriseris <ceriseris@ceriseris.nl>, emacs-devel@gnu.org
+>> >> 
+>> >> Is this a behavior of magit or vc-mode?
+>> >
+>> > AFAIU, neither.  It happens whenever any Git command is invoked that
+>> > reads the .git/config file (which most of them, even "git status",
+>> > do).
+>> 
+>> If I understand the question correctly, then it's vc-mode.
+>> It invokes Git automatically on file open by default, even in
+>> untrusted directories.
+>
+> The original report was with Magit, AFAIU.
+
+Not really.  They mentioned that in one of the tests Magit was installed,
+but it's a red herring: they trigger code execution via vc-mode.  Right?
+
+
+Eshel
+
+================================================================================
+Date: 2026-12-30T16:56:35+01:00
+From: Sven Joachim <svenjoac@gmx.de>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <87mrpmzrrg.fsf@turtle.gmx.de>
+In-Reply-To: <874ibuc1h4.fsf@mail.eshelyaron.com>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <86bj65w7w0.fsf@gnu.org>
+ <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+ <86v74avrtl.fsf@gnu.org> <874ibuc1h4.fsf@mail.eshelyaron.com>
+
+On 2026-12-30 15:00 +0100, Eshel Yaron wrote:
+
+> Eli Zaretskii <eliz@gnu.org> writes:
+>
+>>> Date: Tue, 29 Dec 2026 14:11:31 +0000
+>>> From: d@nny disc@ mc² <disco@amass.energy>
+>>> Cc: ceriseris <ceriseris@ceriseris.nl>, emacs-devel@gnu.org
+>>> 
+>>> Is this a behavior of magit or vc-mode?
+>>
+>> AFAIU, neither.  It happens whenever any Git command is invoked that
+>> reads the .git/config file (which most of them, even "git status",
+>> do).
+>
+> If I understand the question correctly, then it's vc-mode.
+> It invokes Git automatically on file open by default, even in
+> untrusted directories.
+
+Which is not a problem, since Git itself refuses to operate in untrusted
+directories.  Unless your Git version is so old that is vulnerable to
+CVE-2022-24765, that is.
+
+>> So the only way of avoiding this is not to invoke Git when working
+>> with a file under Git's version-control.  Which is completely
+>> unreasonable, because it basically means disabling Git support in
+>> Emacs.
+>
+> IIRC, it can be mitigated by having vc-git force core.fsmonitor=false,
+> at least in untrusted directories.
+> If that's not sufficient, I'd limit vc-git to trusted directories only.
+> Note that the Git manual says explicitly:
+>
+>   it is not safe to run Git commands in a .git directory (or the working
+>   tree that surrounds it) when that .git directory itself comes from an
+>   untrusted source.
+
+Right, and the "exploit" mentioned by the OP does exactly that.  If you
+use "git clone" instead, this does not happen.
+
+Cheers,
+       Sven
+
+================================================================================
+Date: 2026-12-30T17:34:08+01:00
+From: Eshel Yaron <me@eshelyaron.com>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <871p6y918f.fsf@mail.eshelyaron.com>
+In-Reply-To: <87mrpmzrrg.fsf@turtle.gmx.de>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <86bj65w7w0.fsf@gnu.org>
+ <Q6RJIXQd0w7OQR8g0f0BCd4behqV6b8pXDGfko8xSY2I6SQAridquDGcsEh6t0kxHNqfXgf24_W032NGsw0r3BEAaLNI67InA1Uqu2K-zIQ=@amass.energy>
+ <86v74avrtl.fsf@gnu.org> <874ibuc1h4.fsf@mail.eshelyaron.com>
+ <87mrpmzrrg.fsf@turtle.gmx.de>
+
+Sven Joachim <svenjoac@gmx.de> writes:
+
+> On 2026-12-30 15:00 +0100, Eshel Yaron wrote:
+>
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>>
+>>>> Date: Tue, 29 Dec 2026 14:11:31 +0000
+>>>> From: d@nny disc@ mc² <disco@amass.energy>
+>>>> Cc: ceriseris <ceriseris@ceriseris.nl>, emacs-devel@gnu.org
+>>>> 
+>>>> Is this a behavior of magit or vc-mode?
+>>>
+>>> AFAIU, neither.  It happens whenever any Git command is invoked that
+>>> reads the .git/config file (which most of them, even "git status",
+>>> do).
+>>
+>> If I understand the question correctly, then it's vc-mode.
+>> It invokes Git automatically on file open by default, even in
+>> untrusted directories.
+>
+> Which is not a problem, since Git itself refuses to operate in untrusted
+> directories.  Unless your Git version is so old that is vulnerable to
+> CVE-2022-24765, that is.
+
+I think you're referring to a different kind of untrusted directories:
+repositories owned by another user in a multi-user system.
+Git does not know about trust in the Emacs sense of trusted-content.
+
+>>> So the only way of avoiding this is not to invoke Git when working
+>>> with a file under Git's version-control.  Which is completely
+>>> unreasonable, because it basically means disabling Git support in
+>>> Emacs.
+>>
+>> IIRC, it can be mitigated by having vc-git force core.fsmonitor=false,
+>> at least in untrusted directories.
+>> If that's not sufficient, I'd limit vc-git to trusted directories only.
+>> Note that the Git manual says explicitly:
+>>
+>>   it is not safe to run Git commands in a .git directory (or the working
+>>   tree that surrounds it) when that .git directory itself comes from an
+>>   untrusted source.
+>
+> Right, and the "exploit" mentioned by the OP does exactly that.  If you
+> use "git clone" instead, this does not happen.
+
+ISTM that OP merely opened a file in Emacs that resides in a directory
+he got from somewhere (i.e. an untrusted directory), and that was enough
+to trigger arbitrary code execution.
+A potential victim here might not even know that it's a Git repository,
+certainly not intend to run Git.
+
+The issue I see is that visiting any file in Emacs implicitly runs Git
+in way that is generally unsafe, which makes it unsafe to edit/view
+files in directories you don't fully trust (in advance) in Emacs.
+
+
+Regards,
+
+Eshel
+
