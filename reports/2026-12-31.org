@@ -1,0 +1,79 @@
+#+TITLE: Emacs-devel Daily Report — 31 de diciembre de 2026
+#+LANGUAGE: es
+
+Periodo original: 30 de diciembre, 18:15 — 31 de diciembre, 18:15 (Madrid).
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2026-12-31.txt][Correos originales]]
+
+* Resumen
+Se han leído 10 mensajes agrupados en cuatro hilos por Message-ID, In-Reply-To y References. Destacan la ejecución involuntaria de Git al visitar archivos, la propuesta de un servidor HTTP/1.1 en Elisp y la distinción entre GNU ELPA y NonGNU ELPA respecto al código generado por LLM.
+
+* 1. Seguridad: Git y confianza de los directorios
+Ceriseris confirma que el comportamiento denunciado se reproduce en una instalación limpia de Emacs en Fedora sin Magit. La discusión distingue la protección de Git frente a repositorios pertenecientes a otros usuarios de la confianza de contenido de Emacs: no son equivalentes. VC puede invocar Git automáticamente al visitar un archivo, incluso cuando el usuario desconoce que está dentro de un repositorio.
+Un directorio o archivo comprimido de origen desconocido puede contener metadatos Git peligrosos. El autor aclara que abrir directamente el archivo comprimido no produjo ejecución en su prueba. Se discuten restricciones sobre hooks y fsmonitor, así como limitar VC a directorios confiables. Desactivar un mecanismo concreto no demuestra que todos los riesgos de configuración de Git queden eliminados.
+Como precaución, evitar visitar árboles de trabajo extraídos de fuentes no confiables con integración automática de Git habilitada; desactivar temporalmente VC puede reducir esta exposición específica, sin constituir una garantía general.
+Estado: mitigaciones propuestas; no consta parche, CVE nuevo asignado ni corrección validada. No se ha reproducido el problema independientemente.
+
+* 2. http-server: servidor HTTP/1.1 en Elisp
+Marten Lienen solicita la incorporación de [[https://codeberg.org/martenlienen/http-server.el][http-server]] a GNU ELPA. Es una biblioteca para autores de paquetes, con documentación en docs/http-server.org, README.org y CHANGELOG.org. El autor declara haberla usado durante meses en [[https://codeberg.org/martenlienen/emcp/src/branch/main/emcp-http.el][EMCP]].
+** Arquitectura y capacidades
+- Validación de datos recibidos, longitudes y errores de protocolo; el autor menciona RFC 9110.
+- Conexiones persistentes y múltiples servidores sin estado global compartido.
+- WebSockets implementados como un manejador de actualización de protocolo reemplazable.
+- Extensibilidad mediante métodos HTTP no estándar y manejadores Connection: Upgrade.
+- Registro de actividad y manual integrado en Emacs.
+Conceptualmente, una conexión TCP alimenta el analizador HTTP, que valida la petición y la entrega al manejador de aplicación; una actualización de protocolo puede transferir el tratamiento de la conexión a otro manejador. Es una explicación didáctica, no una inspección del código. WebDAV y proxy inverso son posibilidades mencionadas por el autor, no funcionalidades completas anunciadas. RFC 9112 también resulta relevante para el framing de HTTP/1.1 (observación técnica propia).
+** Admisión y código generado por LLM
+Eli Zaretskii plantea inicialmente incorporar la biblioteca al núcleo. Marten declara haber usado LLM para generación de código, comprobación de robustez y conformidad con RFC, revisando y editando los resultados. Eli indica que, por ahora, si contiene código generado, no puede incorporarse al núcleo ni a GNU ELPA. Marten confirma que ese código está integrado y no resulta viable separarlo; pregunta por NonGNU ELPA. Eli responde que considera posible añadirlo allí.
+El autor declara ser el único autor y haber firmado la cesión de copyright a la FSF. Esto no resuelve por sí solo la cuestión de admisión.
+Estado: valoración favorable de Eli para NonGNU ELPA, no admisión efectiva ni cambio general de política confirmado. No se han auditado las afirmaciones de robustez.
+
+* 3. exdg.el: MIME, iconos y mailcap
+Augusto Stoffel continúa el hilo de David Ponce. En las citas de mensajes previos, Daniel Semyonov y Philip Kaludercic cuestionan agrupar identificación MIME y resolución de iconos en una sola biblioteca. Augusto plantea utilizar:
+#+begin_src sh
+file -b --mime FILENAME
+#+end_src
+Stéphane Marks señala que el comando también existe en macOS. La hipótesis de Augusto de que file usa la base XDG no queda demostrada; habitualmente file utiliza libmagic y su propia base de firmas. Además, --mime puede incluir la codificación, mientras que --mime-type solicita solo el tipo (aclaración técnica propia).
+Una implementación Elisp puede evitar procesos externos y utilizar directamente los datos XDG, pero su coste y complejidad deben evaluarse; no se aportan benchmarks.
+Augusto propone modernizar mailcap-mime-data sustituyendo aplicaciones externas específicas por xdg-open o equivalentes. Comparte su configuración personal:
+#+begin_src elisp
+(setq mailcap-user-mime-data
+      '((pdf-view-mode "application/pdf")
+        ("xdg-open %s" ".*")))
+#+end_src
+La primera entrada trata PDF dentro de Emacs y la segunda delega otros tipos al escritorio. Es una configuración comunicada por el participante, no probada aquí; requiere las dependencias correspondientes.
+Estado: discusión de diseño abierta, sin división del paquete ni cambio en mailcap confirmado.
+
+* 4. JIT Lock y Font Lock: límites de refontificación
+Anoncheg intenta construir una jerarquía de bloques usando propiedades de texto propias en lugar de font-lock-multiline. Considera que la lógica de optimización de JIT Lock interfiere con la selección de regiones y la eliminación de propiedades de Font Lock.
+** Flujo descrito
+#+begin_example
+after-change-functions
+  jit-lock-after-change / font-lock-after-change-function
+  jit-lock-after-change-extend-region-functions
+    font-lock-extend-jit-lock-region-after-change
+      font-lock-extend-after-change-region-function
+  font-lock-fontify-region
+    font-lock-default-fontify-region
+      font-lock-extend-region-functions
+        font-lock-extend-region-wholelines
+        font-lock-extend-region-multiline
+      font-lock-unfontify-region
+      font-lock-fontify-keywords-region
+        font-lock-apply-highlight
+#+end_example
+El esquema resume la secuencia descrita por el autor, no una traza verificada. La extensión posterior a la edición recibe la región modificada; las funciones de extensión de fontificación pueden modificar font-lock-beg y font-lock-end y devolver t para indicar cambios. La propiedad font-lock-multiline permite extender la región a ambos lados de bloques previamente marcados; la desfontificación elimina propiedades antes de aplicar nuevamente los matchers.
+El autor cuestiona que la extensión temprana de JIT Lock no itere como espera y que interfiera con sus propiedades personalizadas. Propone separar responsabilidades: Font Lock determina límites y consistencia de bloques; JIT Lock optimiza cuándo refontificar sin alterar esas personalizaciones. Prefiere refactorizar el código existente.
+Estado: observación y propuesta inicial, sin respuesta, parche ni caso mínimo reproducible en el archivo.
+
+* Balance
+| Hilo | Mensajes | Estado |
+| Seguridad Git/VC | 1 | Mitigaciones propuestas |
+| http-server | 6 | NonGNU ELPA considerado viable |
+| exdg.el y mailcap | 2 | Diseño abierto |
+| JIT Lock / Font Lock | 1 | Propuesta inicial |
+| Total | 10 | |
+No hay mensajes nuevos sobre IGC, MPS o compilación nativa en este archivo; no implica ausencia de actividad externa.
+* Conclusión
+La cuestión de seguridad de VC es la más urgente para usuarios; http-server destaca como infraestructura potencial para servicios HTTP y MCP en Elisp. La discusión sobre JIT Lock muestra la dificultad de separar optimización y semántica de la fontificación incremental.
+* Alcance
+Archivo completo recuperado de GitHub, SHA 339bc671bf6f99c505d3ff0b33c272b3d647903c. Se respetó el periodo original. La búsqueda pública complementaria no aportó confirmación específica del hilo HTTP. No se ejecutaron ejemplos ni se auditaron repositorios externos. Las explicaciones conceptuales propias están identificadas.
