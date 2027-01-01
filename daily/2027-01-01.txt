@@ -1,0 +1,2510 @@
+emacs-devel messages from 2026-12-31T18:15:00+01:00 to 2027-01-01T18:15:00+01:00
+
+================================================================================
+Date: 2026-12-31T18:53:39+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: [ELPA] New package: http-server
+Message-ID: <m3mrplxroc.fsf@pison.robolove.meer.net>
+In-Reply-To: 
+References: <a179c555-3ec8-44c9-a62d-4efc7c1e0385@app.fastmail.com>
+ <861p6xvnvn.fsf@gnu.org>
+ <fa9ace66-1061-43a2-8d32-62bf06e66552@app.fastmail.com>
+ <86wlopu56h.fsf@gnu.org>
+
+There is
+
+https://github.com/skeeto/emacs-http-server
+
+which is from pre-llm times, but it is not licensed under GPL but under
+a public domain UNLICENSE license.  Does this licensing exclude it from
+being included in official archives?  (minad has a lot of recent fixes
+on it, so i don't know the current status. it seems to be packaged as
+simple-httpd on melpa)
+
+================================================================================
+Date: 2026-12-31T19:17:10+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87h5ftgvrz.fsf@posteo.net>
+In-Reply-To: <87ld553fqo.fsf@gmail.com>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com>
+
+Augusto Stoffel <arstoffel@gmail.com> writes:
+
+> On Wed, 30 Dec 2026, Philip Kaludercic wrote:
+>
+>> Daniel Semyonov <daniel@dsemy.com> writes:
+>>
+>>>>>>>> David Ponce writes:
+>>>
+>>>     >>> For my personal use, and for the pleasure of taking on that personal
+>>>     >>> challenge (no vibe-coding), I have implemented, entirely in Elisp, the
+>>>     >>> bulk of these XDG specifications:
+>>>     >> 
+>>>     >> Could you give a brief idea of what you can do that that `exdg.el`?
+>>>     >> Does it offer user-commands or only functions for other packages?
+>>>     >> ...
+>>>
+>>>     > This library provides an API that allows other client libraries to
+>>>     > determine the MIME type of a file—using a standard XDG mimeinfo
+>>>     > database (glob and magic files)—and to locate the image corresponding
+>>>     > to an icon name defined within a standard XDG theme (as described in
+>>>     > an `index.theme` file), such as Breeze or Adwaita.
+>
+> To determine the MIME type, wouldn't if suffice to call this command?
+>
+>   file -b --mime FILENAME
+>   
+> On an XDG system this almost surely relies on the XDG mimeinfo database,
+> and other systems must have similar (if slightly different) mechanisms.
+>
+>>> I wanted to get icon files based on a theme through Emacs before and
+>>> ended up implementing hacky ways to do it, so this seems useful.
+>>>
+>>> However, I think that there should be a package for checking a file's
+>>> MIME type, and a separate one for getting icon paths, as the two uses
+>>> don't seem directly related (I have not checked the code to see if
+>>> there's a good reason they're in the same package currently).
+>>
+>> I agree on this point; or I would like to understand why these are
+>> actually related.  In its current form, it seems like the package is a
+>> bit too large for what it is supposed to do (but it could be that the
+>> domain complexity of doing this right is just large).
+>
+> By the way, since this package is somehow related to mailcap.el, I
+> wanted to mention that the latter library seems severely outdated to me.
+> Every mention to an external application in mailcap-mime-data should be
+> replaced by xdg-open, or an equivalent on other systems.  I don't have
+> most of those external application installed on my machine.
+
+I am under the impression that that module is effectively deprecated.
+If we can delegate the mime detection and the application launching to
+xdg-open (as `shell-command-do-open' does), then we don't really need a
+database and everything around it at all.  As to what the situation is
+on other operating systems, I cannot really say, but
+`shell-command-do-open' does apparently have some support for this?
+
+> [  I personally use
+>    (setq mailcap-user-mime-data '((pdf-view-mode "application/pdf")
+>                                   ("xdg-open %s" ".*")))
+>    and it works fine AFAICS.  ]
+>
+>>> Daniel
+
+================================================================================
+Date: 2026-12-31T19:19:07+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [ELPA] New package: http-server
+Message-ID: <87cxqhgvol.fsf@posteo.net>
+In-Reply-To: <86v749u41u.fsf@gnu.org>
+References: <a179c555-3ec8-44c9-a62d-4efc7c1e0385@app.fastmail.com>
+ <861p6xvnvn.fsf@gnu.org>
+ <fa9ace66-1061-43a2-8d32-62bf06e66552@app.fastmail.com>
+ <86wlopu56h.fsf@gnu.org>
+ <7b4e553d-dceb-4bbc-a0de-c444093a4750@app.fastmail.com>
+ <86v749u41u.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> Date: Thu, 31 Dec 2026 11:28:38 +0100
+>> From: "Marten Lienen" <ml@martenlienen.com>
+>> Cc: "Stefan Monnier" <monnier@iro.umontreal.ca>,
+>>  "Sean Whitton" <spwhitton@spwhitton.name>,
+>>  "Philip Kaludercic" <philipk@posteo.net>, emacs-devel@gnu.org
+>> 
+>> On Thu, Dec 31, 2026, at 11:15, Eli Zaretskii wrote:
+>> > If the code of the package does not include LLM-generated code, there
+>> > should be no problems in adding this to Emacs.  If LLM-generated _is_
+>> > part of the package, we cannot for now have it in Emacs, and we also
+>> > cannot have it on GNU ELPA.
+>> 
+>> Yes, generated code is part of the package and it is infeasible to
+>> disentangle the parts. Would it make sense to propose it for Non-GNU
+>> ELPA then? Or should I wait until GNU/FSF has made a decision on
+>> generated code? I initially wanted to contribute it to GNU ELPA to
+>> have it widely available for others to build packages to build on
+>> top of it.
+>
+> I think the package can be added to NonGNU ELPA.
+
+Though do note that we already have simple-httpd (NonGNU) and web-server
+(GNU).  Can you compare what the difference is between your package and
+these?  Do you think you could also contribute your ideas to one of
+these already existing packages?
+
+================================================================================
+Date: 2027-01-01T03:12:27+01:00
+From: Madhu <enometh@meer.net>
+Subject: Re: "Crashing" node in the user manual needs to be updated
+Message-ID: <m3ik08x4l0.fsf@pison.robolove.meer.net>
+In-Reply-To: 
+References: <867bh8nveb.fsf@gnu.org>
+ <0410ac1a-282f-41fd-ac74-35153cb0411b@cs.ucla.edu>
+ <m3fqvjtqoz.fsf@pison.robolove.meer.net>
+
+This informatioon in my post here is incorrect.
+
+*  In <m3fqvjtqoz.fsf@pison.robolove.meer.net> :
+I on Sun, 27 Dec 2026 07:44:52 +0530:
+> FWIW I added this 3rd line to the sed expression in the manual and it
+> seems to accomodate the backtraces my system produces, that I exhibited
+> in a parallel reply.
+>
+>      sed -En '
+>        s/^([^ ("]+)\(\+(0x[[:xdigit:]]+)\).*/\1 \2/p
+>        s/^([^ ("]+)\([^)]*\) \[(0x[[:xdigit:]]+)].*/\1 \2/p
+>        s/^([^ ("]+)\[((0x[[:xdigit:]]+))\]$/\1 \2/p
+>      ' "$@"
+
+This is wrong. The third line i added should be omitted and the second
+line should be modified to
+' s/^([^ ("]+)\([^)]*\).*\[(0x[[:xdigit:]]+)].*/\1 \2/p '
+
+I just had a crash and the gtk build and I'm attaching the script I used
+to call addr2line on and the resulting backtrace on my system.
+
+I'm sending this here instead of bug-gnu-emacs, and would be glad if
+someone can confirm that my crashes are happening in the gtk/rsvg stack
+when loading icons rather than gtk-emacs proper?
+
+================================================================================
+Date: 2027-01-01T06:43:02+01:00
+From: Jean Louis <bugs@gnu.support>
+Subject: Re: [ELPA] New package: http-server
+Message-ID: <758950a3ef94458b20942e7e02560233@gnu.support>
+In-Reply-To: <a179c555-3ec8-44c9-a62d-4efc7c1e0385@app.fastmail.com>
+References: <a179c555-3ec8-44c9-a62d-4efc7c1e0385@app.fastmail.com>
+
+On 2026-12-31 07:54, Marten Lienen wrote:
+> Hi everyone,
+> 
+> I would like to propose http-server for inclusion in GNU ELPA.
+> 
+> Repository: https://codeberg.org/martenlienen/http-server.el
+
+Just a side note: review Codeberg terms related to LLM.
+
+-- 
+Jean Louis
+
+================================================================================
+Date: 2027-01-01T08:11:43+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Package submission: exdg.el
+Message-ID: <86h5fstxlc.fsf@gnu.org>
+In-Reply-To: <87h5ftgvrz.fsf@posteo.net> (message from Philip Kaludercic on
+ Thu, 31 Dec 2026 18:17:10 +0000)
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+
+> From: Philip Kaludercic <philipk@posteo.net>
+> Cc: Daniel Semyonov <daniel@dsemy.com>, David Ponce <da_vid@orange.fr>,
+>  emacs-devel@gnu.org, Stefan Monnier <monnier@iro.umontreal.ca>
+> Date: Thu, 31 Dec 2026 18:17:10 +0000
+> 
+> > By the way, since this package is somehow related to mailcap.el, I
+> > wanted to mention that the latter library seems severely outdated to me.
+> > Every mention to an external application in mailcap-mime-data should be
+> > replaced by xdg-open, or an equivalent on other systems.  I don't have
+> > most of those external application installed on my machine.
+> 
+> I am under the impression that that module is effectively deprecated.
+> If we can delegate the mime detection and the application launching to
+> xdg-open (as `shell-command-do-open' does), then we don't really need a
+> database and everything around it at all.  As to what the situation is
+> on other operating systems, I cannot really say, but
+> `shell-command-do-open' does apparently have some support for this?
+
+Both xdg-open and shell-command-do-open are too high-level: they don't
+only detect the type of the file, but also "open" it (whatever that
+means for the particular type of files), and the detected type is
+almost always not available, but consumed inside these operations.
+AFAIU, the suggestion here was to have a separate API for detecting
+the file's type, and these two cannot be the solution for that.
+
+================================================================================
+Date: 2027-01-01T10:42:27+01:00
+From: "Marten Lienen" <ml@martenlienen.com>
+Subject: Re: [ELPA] New package: http-server
+Message-ID: <c437b4fe-5983-468b-b9e2-4d787e824c34@app.fastmail.com>
+In-Reply-To: <m3mrplxroc.fsf@pison.robolove.meer.net>
+References: <a179c555-3ec8-44c9-a62d-4efc7c1e0385@app.fastmail.com>
+ <861p6xvnvn.fsf@gnu.org>
+ <fa9ace66-1061-43a2-8d32-62bf06e66552@app.fastmail.com>
+ <86wlopu56h.fsf@gnu.org> <m3mrplxroc.fsf@pison.robolove.meer.net>
+
+> Though do note that we already have simple-httpd (NonGNU) and web-server
+> (GNU).  Can you compare what the difference is between your package and
+> these?  Do you think you could also contribute your ideas to one of
+> these already existing packages?
+
+For me the difference is in how a package author uses them.
+
+simple-httpd: This has one global server, so it is not possible to have multiple packages with servers without coordination. It also doesn't implement streaming responses via chunked encoding or Server-Sent Events as far as I can tell.
+
+web-server: Here the separation of user from the encoding on the wire is not as strict. You are intended to interact directly with the process object and send things. In http-server, the user receives plists and returns plists and http-server takes care that everything sent and received is definitely written out and parsed correctly.
+
+Another difference compared to both is that http-server also implements persistent connections and its logging lets you see better what exactly is coming in and going out when you set the log level to debug or trace.
+
+> Just a side note: review Codeberg terms related to LLM.
+
+I did read the blog post about their new terms, when they changed them, but did not feel like my projects were a target. They don't use massive resources and they are not developed by autonomous agents, at least how I understand these. To me it read like they prohibit projects that are basically code dumps that nobody ever looks at, which this is very much not. But now I checked their actual terms and these are way stricter about it. So maybe I have to go back to github again?
+
+================================================================================
+Date: 2027-01-01T11:56:49+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: holiday unavailability
+Message-ID: <87cxqgo0we.fsf@athena.silentflame.com>
+In-Reply-To: <87tsk29a2o.fsf@posteo.net>
+References: <87pkuulwt1.fsf@athena.silentflame.com> <87tsk29a2o.fsf@posteo.net>
+
+Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+> Sean Whitton <spwhitton@spwhitton.name> writes:
+>
+>> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+>> through the end of the calendar year.  For those of you who sent patches
+>> to review and are waiting on me, this message is to let you know that it
+>> won't be before then.
+>>
+>> A Happy New Year to everyone!
+>>
+>> Any volunteers for doing the copyright years bump in early January?
+>> I did it last year, so definitely not my turn :)
+>
+> I volunteer to do so, as I've never done it before.
+
+Well, Paul beat you to it.
+
+Your turn next year :)
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T12:09:49+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: IGC expensive tests
+Message-ID: <m2qzewmlqa.fsf@gmail.com>
+In-Reply-To: 
+References: 
+
+Hi Helmut, und Frohes Neues Jahr!
+
+I'm seeing the test failures below on macOS (HEAD 769f77e8659). The
+number of failing tests varies. On another run,
+igc-tests-find-largest-string-size did not fail. Machine has 48 GB RAM,
+if that matters.
+
+
+-*- mode: compilation; default-directory: "~/emacs/github/feature-igc3/" -*-
+Compilation started at Fri Jan  1 11:59:05
+
+make -C test src/igc-tests
+  GEN      src/igc-tests.log
+Running 23 tests (2027-01-01 11:59:05+0100, selector `(not (or (tag :unstable) (tag :nativecomp)))')
+   passed   1/23  igc-tests-base64-encode (0.000841 sec)
+   passed   2/23  igc-tests-collect-undo-list (0.080867 sec)
+   passed   3/23  igc-tests-finalization (0.078025 sec)
+   passed   4/23  igc-tests-finalization-2 (0.075954 sec)
+   passed   5/23  igc-tests-finalization-3 (0.078971 sec)
+  skipped   6/23  igc-tests-finalization-4 (0.001417 sec)
+   passed   7/23  igc-tests-finalization-5 (0.077349 sec)
+   passed   8/23  igc-tests-finalization-6 (0.079459 sec)
+   passed   9/23  igc-tests-finalization-7 (0.076167 sec)
+   passed  10/23  igc-tests-finalization-8 (0.076321 sec)
+filter emacs1: testing: 1152921504606846976 (0x1000000000000000) (logb: 60)
+filter emacs1: testing: 576460752303423488 (0x800000000000000) (logb: 59)
+filter emacs1: testing: 288230376151711744 (0x400000000000000) (logb: 58)
+filter emacs1: testing: 144115188075855872 (0x200000000000000) (logb: 57)
+filter emacs1: testing: 72057594037927936 (0x100000000000000) (logb: 56)
+filter emacs1: testing: 36028797018963968 (0x80000000000000) (logb: 55)
+filter emacs1: testing: 18014398509481984 (0x40000000000000) (logb: 54)
+filter emacs1: testing: 9007199254740992 (0x20000000000000) (logb: 53)
+filter emacs1: testing: 4503599627370496 (0x10000000000000) (logb: 52)
+filter emacs1: testing: 2251799813685248 (0x8000000000000) (logb: 51)
+filter emacs1: testing: 1125899906842624 (0x4000000000000) (logb: 50)
+filter emacs1: testing: 562949953421312 (0x2000000000000) (logb: 49)
+filter emacs1: testing: 281474976710656 (0x1000000000000) (logb: 48)
+filter emacs1: testing: 140737488355328 (0x800000000000) (logb: 47)
+filter emacs1: testing: 70368744177664 (0x400000000000) (logb: 46)
+filter emacs1: testing: 35184372088832 (0x200000000000) (logb: 45)
+filter emacs1: testing: 17592186044416 (0x100000000000) (logb: 44)
+filter emacs1: testing: 8796093022208 (0x80000000000) (logb: 43)
+filter emacs1: testing: 4398046511104 (0x40000000000) (logb: 42)
+filter emacs1: testing: 2199023255552 (0x20000000000) (logb: 41)
+filter emacs1: testing: 1099511627776 (0x10000000000) (logb: 40)
+filter emacs1: testing: 549755813888 (0x8000000000) (logb: 39)
+filter emacs1: testing: 274877906944 (0x4000000000) (logb: 38)
+filter emacs1: testing: 137438953472 (0x2000000000) (logb: 37)
+filter emacs1: allocation succeeded: 137438953472
+filter emacs1: allocation succeeded: 137438953473
+filter emacs1: testing: 206158430208 (0x3000000000) (logb: 37)
+filter emacs1: 
+filter emacs1: Error: ert-test-failed (((should (< used2 (* used1 1.1))) :form (< 25022808064 34621030.400000006) :value nil))
+filter emacs1:   signal(ert-test-failed (((should (< used2 (* used1 1.1))) :form (< 25022808064 34621030.400000006) :value nil)))
+filter emacs1:   ert-fail(((should (< used2 (* used1 1.1))) :form (< 25022808064 34621030.400000006) :value nil))
+filter emacs1:   (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))
+filter emacs1:   (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103)))
+filter emacs1:   (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)
+filter emacs1:   (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))
+filter emacs1:   (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)))
+filter emacs1:   (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))
+filter emacs1:   (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)))))
+filter emacs1:   (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)
+filter emacs1:   #f(lambda (len) [(used1 31473664) (alloc-fun #f(lambda (size) [t] (make-bool-vector size nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail
+filter emacs1:  form-description-103))) value-101))))) ok?))(206158430208)
+filter emacs1:   funcall(#f(lambda (len) [(used1 31473664) (alloc-fun #f(lambda (size) [t] (make-bool-vector size nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (
+filter emacs1: ert-fail form-description-103))) value-101))))) ok?)) 206158430208)
+filter emacs1:   (cond ((funcall alloc-fun len) (message "allocation succeeded: %d" len) (cond ((funcall alloc-fun (1+ len)) (message "allocation succeeded: %d" (1+ len)) '>) (t '=))) (t '<))
+filter emacs1:   igc-tests--try-vector-size(206158430208 #f(lambda (len) [(used1 31473664) (alloc-fun #f(lambda (size) [t] (make-bool-vector size nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execut
+filter emacs1: ion form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))
+filter emacs1:   #f(lambda (len) [(alloc #f(lambda (len) [(used1 31473664) (alloc-fun #f(lambda (size) [t] (make-bool-vector size nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-descrip
+filter emacs1: tion-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc))(206158430208)
+filter emacs1:   funcall(#f(lambda (len) [(alloc #f(lambda (len) [(used1 31473664) (alloc-fun #f(lambda (size) [t] (make-bool-vector size nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form
+filter emacs1: -description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc)) 206158430208)
+filter emacs1:   (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))
+filter emacs1:   (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))
+filter emacs1:   (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil))))))
+filter emacs1:   (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))
+filter emacs1:   (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil))))))))
+filter emacs1:   (let (retval) (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))) retval)
+filter emacs1:   (let ((start start) (end end)) (let (retval) (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))) retval))
+filter emacs1:   igc-tests--binary-search(0 2305843009213693952 #f(lambda (len) [(alloc #f(lambda (len) [(used1 31473664) (alloc-fun #f(lambda (size) [t] (make-bool-vector size nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100)))
+filter emacs1: )))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc)) 1798801155.950099)
+filter emacs1:   (let* ((_ (igc-tests--collect)) (used1 (igc-tests--used-memory)) (alloc #'(lambda (len) (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-des
+filter emacs1: cription-103))) value-101))))) ok?))) (cmp-fun #'(lambda (len) (igc-tests--try-vector-size len alloc))) (deadline (+ (float-time) 10))) (igc-tests--binary-search 0 (1+ most-positive-fixnum) cmp-fun deadline))
+filter emacs1:   igc-tests--find-largest-object-size(#f(lambda (size) [t] (make-bool-vector size nil)))
+filter emacs1:   igc-tests--find-largest-bool-vector-size()
+filter emacs1:   command-line-1(("-l" "/Users/gerd/emacs/github/feature-igc3/test/src/igc-tests.el" "-f" "igc-tests--find-largest-bool-vector-size"))
+filter emacs1:   command-line()
+filter emacs1:   normal-top-level()
+filter emacs1: 
+filter emacs1: debug-early-backtrace...done
+filter emacs1: Test failed: ((should (
+filter emacs1: < used2 (* used1 1.1))) :form (< 25022808064 34621030.40000
+filter emacs1: 0006) :value n
+filter emacs1: il)
+sentinel emacs1: exited abnormally with code 255
+Test igc-tests-find-largest-bool-vector-size backtrace:
+  signal(ert-test-failed (((should (= (process-exit-status proc) 0)) :
+  ert-fail(((should (= (process-exit-status proc) 0)) :form (= 255 0) 
+  (if (unwind-protect (setq value-111 (apply fn-109 args-110)) (setq f
+  (let (form-description-113) (if (unwind-protect (setq value-111 (app
+  (let ((value-111 'ert-form-evaluation-aborted-112)) (let (form-descr
+  (let* ((fn-109 #'=) (args-110 (condition-case err (list (process-exi
+  (let* ((proc (igc-tests--make-process function-name (vector 0)))) (w
+  igc-tests--run-test-in-subrocess(igc-tests--find-largest-bool-vector
+  #f(lambda () [t] (igc-tests--run-test-in-subrocess 'igc-tests--find-
+  #f(compiled-function () #<bytecode -0xa264c161c861ebc>)()
+  handler-bind-1(#f(compiled-function () #<bytecode -0xa264c161c861ebc
+  ert--run-test-internal(#s(ert--test-execution-info :test #s(ert-test
+  ert-run-test(#s(ert-test :name igc-tests-find-largest-bool-vector-si
+  ert-run-or-rerun-test(#s(ert--stats :selector ... :tests ... :test-m
+  ert-run-tests((not (or (tag :unstable) (tag :nativecomp))) #f(compil
+  ert-run-tests-batch((not (or (tag :unstable) (tag :nativecomp))))
+  ert-run-tests-batch-and-exit((not (or (tag :unstable) (tag :nativeco
+  eval((ert-run-tests-batch-and-exit '(not (or (tag :unstable) (tag :n
+  command-line-1(("-L" ":." "-l" "ert" "--eval" "(setq treesit-extra-l
+  command-line()
+  normal-top-level()
+Test igc-tests-find-largest-bool-vector-size condition:
+    (ert-test-failed
+     ((should (= (process-exit-status proc) 0)) :form (= 255 0) :value nil))
+   FAILED  11/23  igc-tests-find-largest-bool-vector-size (22.621118 sec) at src/igc-tests.el:213
+filter emacs1: testing: 1152921504606846976 (0x1000000000000000) (logb: 60)
+filter emacs1: testing: 576460752303423488 (0x800000000000000) (logb: 59)
+filter emacs1: testing: 288230376151711744 (0x400000000000000) (logb: 58)
+filter emacs1: testing: 144115188075855872 (0x200000000000000) (logb: 57)
+filter emacs1: testing: 72057594037927936 (0x100000000000000) (logb: 56)
+filter emacs1: testing: 36028797018963968 (0x80000000000000) (logb: 55)
+filter emacs1: testing: 18014398509481984 (0x40000000000000) (logb: 54)
+filter emacs1: testing: 9007199254740992 (0x20000000000000) (logb: 53)
+filter emacs1: testing: 4503599627370496 (0x10000000000000) (logb: 52)
+filter emacs1: testing: 2251799813685248 (0x8000000000000) (logb: 51)
+filter emacs1: testing: 1125899906842624 (0x4000000000000) (logb: 50)
+filter emacs1: testing: 562949953421312 (0x2000000000000) (logb: 49)
+filter emacs1: testing: 281474976710656 (0x1000000000000) (logb: 48)
+filter emacs1: testing: 140737488355328 (0x800000000000) (logb: 47)
+filter emacs1: testing: 70368744177664 (0x400000000000) (logb: 46)
+filter emacs1: testing: 35184372088832 (0x200000000000) (logb: 45)
+filter emacs1: testing: 17592186044416 (0x100000000000) (logb: 44)
+filter emacs1: testing: 8796093022208 (0x80000000000) (logb: 43)
+filter emacs1: testing: 4398046511104 (0x40000000000) (logb: 42)
+filter emacs1: testing: 2199023255552 (0x20000000000) (logb: 41)
+filter emacs1: testing: 1099511627776 (0x10000000000) (logb: 40)
+filter emacs1: testing: 549755813888 (0x8000000000) (logb: 39)
+filter emacs1: testing: 274877906944 (0x4000000000) (logb: 38)
+filter emacs1: testing: 137438953472 (0x2000000000) (logb: 37)
+filter emacs1: testing: 68719476736 (0x1000000000) (logb: 36)
+filter emacs1: testing: 34359738368 (0x800000000) (logb: 35)
+filter emacs1: testing: 17179869184 (0x400000000) (logb: 34)
+filter emacs1: testing: 8589934592 (0x200000000) (logb: 33)
+filter emacs1: testing: 4294967296 (0x100000000) (logb: 32)
+filter emacs1: testing: 2147483648 (0x80000000) (logb: 31)
+filter emacs1: testing: 1073741824 (0x40000000) (logb: 30)
+filter emacs1: deadline reached
+sentinel emacs1: finished
+   passed  12/23  igc-tests-find-largest-hash-table-size (49.459741 sec)
+filter emacs1: testing: 1152921504606846976 (0x1000000000000000) (logb: 60)
+filter emacs1: testing: 576460752303423488 (0x800000000000000) (logb: 59)
+filter emacs1: testing: 288230376151711744 (0x400000000000000) (logb: 58)
+filter emacs1: testing: 144115188075855872 (0x200000000000000) (logb: 57)
+filter emacs1: testing: 72057594037927936 (0x100000000000000) (logb: 56)
+filter emacs1: testing: 36028797018963968 (0x80000000000000) (logb: 55)
+filter emacs1: testing: 18014398509481984 (0x40000000000000) (logb: 54)
+filter emacs1: testing: 9007199254740992 (0x20000000000000) (logb: 53)
+filter emacs1: testing: 4503599627370496 (0x10000000000000) (logb: 52)
+filter emacs1: testing: 2251799813685248 (0x8000000000000) (logb: 51)
+filter emacs1: testing: 1125899906842624 (0x4000000000000) (logb: 50)
+filter emacs1: testing: 562949953421312 (0x2000000000000) (logb: 49)
+filter emacs1: testing: 281474976710656 (0x1000000000000) (logb: 48)
+filter emacs1: testing: 140737488355328 (0x800000000000) (logb: 47)
+filter emacs1: testing: 70368744177664 (0x400000000000) (logb: 46)
+filter emacs1: testing: 35184372088832 (0x200000000000) (logb: 45)
+filter emacs1: testing: 17592186044416 (0x100000000000) (logb: 44)
+filter emacs1: testing: 8796093022208 (0x80000000000) (logb: 43)
+filter emacs1: testing: 4398046511104 (0x40000000000) (logb: 42)
+filter emacs1: testing: 2199023255552 (0x20000000000) (logb: 41)
+filter emacs1: testing: 1099511627776 (0x10000000000) (logb: 40)
+filter emacs1: testing: 549755813888 (0x8000000000) (logb: 39)
+filter emacs1: testing: 274877906944 (0x4000000000) (logb: 38)
+filter emacs1: testing: 137438953472 (0x2000000000) (logb: 37)
+filter emacs1: testing: 68719476736 (0x1000000000) (logb: 36)
+filter emacs1: testing: 34359738368 (0x800000000) (logb: 35)
+filter emacs1: testing: 17179869184 (0x400000000) (logb: 34)
+filter emacs1: allocation succeeded: 17179869184
+filter emacs1: allocation succeeded: 17179869185
+filter emacs1: testing: 25769803776 (0x600000000) (logb: 34)
+filter emacs1: 
+filter emacs1: Error: ert-test-failed (((should (< used2 (* used1 1.1))) :form (< 25841729536 34639052.800000004) :value nil))
+filter emacs1:   signal(ert-test-failed (((should (< used2 (* used1 1.1))) :form (< 25841729536 34639052.800000004) :value nil)))
+filter emacs1:   ert-fail(((should (< used2 (* used1 1.1))) :form (< 25841729536 34639052.800000004) :value nil))
+filter emacs1:   (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))
+filter emacs1:   (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103)))
+filter emacs1:   (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)
+filter emacs1:   (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))
+filter emacs1:   (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)))
+filter emacs1:   (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))
+filter emacs1:   (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)))))
+filter emacs1:   (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)
+filter emacs1:   #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-string len 97)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-de
+filter emacs1: scription-103))) value-101))))) ok?))(25769803776)
+filter emacs1:   funcall(#f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-string len 97)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail
+filter emacs1:  form-description-103))) value-101))))) ok?)) 25769803776)
+filter emacs1:   (cond ((funcall alloc-fun len) (message "allocation succeeded: %d" len) (cond ((funcall alloc-fun (1+ len)) (message "allocation succeeded: %d" (1+ len)) '>) (t '=))) (t '<))
+filter emacs1:   igc-tests--try-vector-size(25769803776 #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-string len 97)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-
+filter emacs1: description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))
+filter emacs1:   #f(lambda (len) [(alloc #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-string len 97)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103
+filter emacs1: )) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc))(25769803776)
+filter emacs1:   funcall(#f(lambda (len) [(alloc #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-string len 97)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-descrip
+filter emacs1: tion-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc)) 25769803776)
+filter emacs1:   (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))
+filter emacs1:   (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))
+filter emacs1:   (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil))))))
+filter emacs1:   (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))
+filter emacs1:   (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil))))))))
+filter emacs1:   (let (retval) (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))) retval)
+filter emacs1:   (let ((start start) (end end)) (let (retval) (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))) retval))
+filter emacs1:   igc-tests--binary-search(0 2305843009213693952 #f(lambda (len) [(alloc #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-string len 97)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (er
+filter emacs1: t--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc)) 1798801228.110224)
+filter emacs1:   (let* ((_ (igc-tests--collect)) (used1 (igc-tests--used-memory)) (alloc #'(lambda (len) (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-des
+filter emacs1: cription-103))) value-101))))) ok?))) (cmp-fun #'(lambda (len) (igc-tests--try-vector-size len alloc))) (deadline (+ (float-time) 10))) (igc-tests--binary-search 0 (1+ most-positive-fixnum) cmp-fun deadline))
+filter emacs1:   igc-tests--find-largest-object-size(#f(lambda (len) [t] (make-string len 97)))
+filter emacs1:   igc-tests--find-largest-string-size()
+filter emacs1:   command-line-1(("-l" "/Users/gerd/emacs/github/feature-igc3/test/src/igc-tests.el" "-f" "igc-tests--find-largest-string-size"))
+filter emacs1:   command-line()
+filter emacs1:   normal-top-level()
+filter emacs1: 
+filter emacs1: debug-early-backtrace...done
+filter emacs1: Test failed: (
+filter emacs1: (should (< used2 (* used1 1.1))) :form (< 25841729536 
+filter emacs1: 34639052.80
+filter emacs1: 0000004) 
+filter emacs1: :value 
+filter emacs1: nil)
+sentinel emacs1: exited abnormally with code 255
+Test igc-tests-find-largest-string-size backtrace:
+  signal(ert-test-failed (((should (= (process-exit-status proc) 0)) :
+  ert-fail(((should (= (process-exit-status proc) 0)) :form (= 255 0) 
+  (if (unwind-protect (setq value-111 (apply fn-109 args-110)) (setq f
+  (let (form-description-113) (if (unwind-protect (setq value-111 (app
+  (let ((value-111 'ert-form-evaluation-aborted-112)) (let (form-descr
+  (let* ((fn-109 #'=) (args-110 (condition-case err (list (process-exi
+  (let* ((proc (igc-tests--make-process function-name (vector 0)))) (w
+  igc-tests--run-test-in-subrocess(igc-tests--find-largest-string-size
+  #f(lambda () [t] (igc-tests--run-test-in-subrocess 'igc-tests--find-
+  #f(compiled-function () #<bytecode -0xa264c161c861ebc>)()
+  handler-bind-1(#f(compiled-function () #<bytecode -0xa264c161c861ebc
+  ert--run-test-internal(#s(ert--test-execution-info :test #s(ert-test
+  ert-run-test(#s(ert-test :name igc-tests-find-largest-string-size :d
+  ert-run-or-rerun-test(#s(ert--stats :selector ... :tests ... :test-m
+  ert-run-tests((not (or (tag :unstable) (tag :nativecomp))) #f(compil
+  ert-run-tests-batch((not (or (tag :unstable) (tag :nativecomp))))
+  ert-run-tests-batch-and-exit((not (or (tag :unstable) (tag :nativeco
+  eval((ert-run-tests-batch-and-exit '(not (or (tag :unstable) (tag :n
+  command-line-1(("-L" ":." "-l" "ert" "--eval" "(setq treesit-extra-l
+  command-line()
+  normal-top-level()
+Test igc-tests-find-largest-string-size condition:
+    (ert-test-failed
+     ((should (= (process-exit-status proc) 0)) :form (= 255 0) :value nil))
+   FAILED  13/23  igc-tests-find-largest-string-size (18.065742 sec) at src/igc-tests.el:187
+filter emacs1: testing: 1152921504606846976 (0x1000000000000000) (logb: 60)
+filter emacs1: testing: 576460752303423488 (0x800000000000000) (logb: 59)
+filter emacs1: testing: 288230376151711744 (0x400000000000000) (logb: 58)
+filter emacs1: testing: 144115188075855872 (0x200000000000000) (logb: 57)
+filter emacs1: testing: 72057594037927936 (0x100000000000000) (logb: 56)
+filter emacs1: testing: 36028797018963968 (0x80000000000000) (logb: 55)
+filter emacs1: testing: 18014398509481984 (0x40000000000000) (logb: 54)
+filter emacs1: testing: 9007199254740992 (0x20000000000000) (logb: 53)
+filter emacs1: testing: 4503599627370496 (0x10000000000000) (logb: 52)
+filter emacs1: testing: 2251799813685248 (0x8000000000000) (logb: 51)
+filter emacs1: testing: 1125899906842624 (0x4000000000000) (logb: 50)
+filter emacs1: testing: 562949953421312 (0x2000000000000) (logb: 49)
+filter emacs1: testing: 281474976710656 (0x1000000000000) (logb: 48)
+filter emacs1: testing: 140737488355328 (0x800000000000) (logb: 47)
+filter emacs1: testing: 70368744177664 (0x400000000000) (logb: 46)
+filter emacs1: testing: 35184372088832 (0x200000000000) (logb: 45)
+filter emacs1: testing: 17592186044416 (0x100000000000) (logb: 44)
+filter emacs1: testing: 8796093022208 (0x80000000000) (logb: 43)
+filter emacs1: testing: 4398046511104 (0x40000000000) (logb: 42)
+filter emacs1: testing: 2199023255552 (0x20000000000) (logb: 41)
+filter emacs1: testing: 1099511627776 (0x10000000000) (logb: 40)
+filter emacs1: testing: 549755813888 (0x8000000000) (logb: 39)
+filter emacs1: testing: 274877906944 (0x4000000000) (logb: 38)
+filter emacs1: testing: 137438953472 (0x2000000000) (logb: 37)
+filter emacs1: testing: 68719476736 (0x1000000000) (logb: 36)
+filter emacs1: testing: 34359738368 (0x800000000) (logb: 35)
+filter emacs1: testing: 17179869184 (0x400000000) (logb: 34)
+filter emacs1: testing: 8589934592 (0x200000000) (logb: 33)
+filter emacs1: testing: 4294967296 (0x100000000) (logb: 32)
+filter emacs1: testing: 2147483648 (0x80000000) (logb: 31)
+filter emacs1: allocation succeeded: 2147483648
+filter emacs1: allocation succeeded: 2147483649
+filter emacs1: testing: 3221225472 (0xc0000000) (logb: 31)
+filter emacs1: 
+filter emacs1: Error: ert-test-failed (((should (< used2 (* used1 1.1))) :form (< 25022922752 34639052.800000004) :value nil))
+filter emacs1:   signal(ert-test-failed (((should (< used2 (* used1 1.1))) :form (< 25022922752 34639052.800000004) :value nil)))
+filter emacs1:   ert-fail(((should (< used2 (* used1 1.1))) :form (< 25022922752 34639052.800000004) :value nil))
+filter emacs1:   (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))
+filter emacs1:   (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103)))
+filter emacs1:   (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)
+filter emacs1:   (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))
+filter emacs1:   (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)))
+filter emacs1:   (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))
+filter emacs1:   (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101)))))
+filter emacs1:   (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)
+filter emacs1:   #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-vector len nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-d
+filter emacs1: escription-103))) value-101))))) ok?))(3221225472)
+filter emacs1:   funcall(#f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-vector len nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fai
+filter emacs1: l form-description-103))) value-101))))) ok?)) 3221225472)
+filter emacs1:   (cond ((funcall alloc-fun len) (message "allocation succeeded: %d" len) (cond ((funcall alloc-fun (1+ len)) (message "allocation succeeded: %d" (1+ len)) '>) (t '=))) (t '<))
+filter emacs1:   igc-tests--try-vector-size(3221225472 #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-vector len nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-
+filter emacs1: description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))
+filter emacs1:   #f(lambda (len) [(alloc #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-vector len nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-10
+filter emacs1: 3)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc))(3221225472)
+filter emacs1:   funcall(#f(lambda (len) [(alloc #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-vector len nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-descri
+filter emacs1: ption-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc)) 3221225472)
+filter emacs1:   (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))
+filter emacs1:   (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))
+filter emacs1:   (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil))))))
+filter emacs1:   (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))
+filter emacs1:   (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil))))))))
+filter emacs1:   (let (retval) (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))) retval)
+filter emacs1:   (let ((start start) (end end)) (let (retval) (while (let ((start start) (end end)) (let* ((len (- end start)) (mid (+ start (/ len 2)))) (cond ((= len 0) nil) ((and deadline (< deadline (float-time))) (message "deadline reached") (progn (setq retval 'deadline) nil)) (t (let* ((temp (funcall cmp mid))) (cond ((eql temp '=) (progn (setq retval mid) nil)) ((eql temp '<) (progn (progn (setq start start) (setq end mid)) :recurse)) ((eql temp '>) (progn (progn (setq start (1+ mid)) (setq end end)) :recurse)) ((error "cl-ecase failed: %s, %s" temp '(= < >)) nil)))))))) retval))
+filter emacs1:   igc-tests--binary-search(0 2305843009213693952 #f(lambda (len) [(alloc #f(lambda (len) [(used1 31490048) (alloc-fun #f(lambda (len) [t] (make-vector len nil)))] (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (e
+filter emacs1: rt--signal-should-execution form-description-103)) nil (ert-fail form-description-103))) value-101))))) ok?)))] (igc-tests--try-vector-size len alloc)) 1798801246.191281)
+filter emacs1:   (let* ((_ (igc-tests--collect)) (used1 (igc-tests--used-memory)) (alloc #'(lambda (len) (let* ((ok? (thread-join (make-thread #'(lambda nil (ignore (funcall alloc-fun len)) t))))) (if ok? (progn (ignore (funcall alloc-fun 4096)) (igc-tests--collect) (let ((used2 (igc-tests--used-memory))) (let* ((fn-99 #'<) (args-100 (condition-case err (list used2 (* used1 1.1)) (error (progn (setq fn-99 #'signal) (list (car err) (cdr err))))))) (let ((value-101 'ert-form-evaluation-aborted-102)) (let (form-description-103) (if (unwind-protect (setq value-101 (apply fn-99 args-100)) (setq form-description-103 (nconc (list '(should (< used2 (* used1 1.1)))) (list :form (cons fn-99 args-100)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (list :value value-101)) (if (eql value-101 'ert-form-evaluation-aborted-102) nil (let* ((-explainer- (and t (ert--get-explainer '<)))) (if -explainer- (list :explanation (apply -explainer- args-100))))))) (ert--signal-should-execution form-description-103)) nil (ert-fail form-des
+filter emacs1: cription-103))) value-101))))) ok?))) (cmp-fun #'(lambda (len) (igc-tests--try-vector-size len alloc))) (deadline (+ (float-time) 10))) (igc-tests--binary-search 0 (1+ most-positive-fixnum) cmp-fun deadline))
+filter emacs1:   igc-tests--find-largest-object-size(#f(lambda (len) [t] (make-vector len nil)))
+filter emacs1:   igc-tests--find-largest-vector-size()
+filter emacs1:   command-line-1(("-l" "/Users/gerd/emacs/github/feature-igc3/test/src/igc-tests.el" "-f" "igc-tests--find-largest-vector-size"))
+filter emacs1:   command-line()
+filter emacs1:   normal-top-level()
+filter emacs1: 
+filter emacs1: debug-early-backtrace...done
+filter emacs1: Test failed: ((s
+filter emacs1: hould (< used2 (* used1 1.1))) :form (< 250229227
+filter emacs1: 52 34639052.
+filter emacs1: 800000004
+filter emacs1: ) :value nil)
+sentinel emacs1: exited abnormally with code 255
+Test igc-tests-find-largest-vector-size backtrace:
+  signal(ert-test-failed (((should (= (process-exit-status proc) 0)) :
+  ert-fail(((should (= (process-exit-status proc) 0)) :form (= 255 0) 
+  (if (unwind-protect (setq value-111 (apply fn-109 args-110)) (setq f
+  (let (form-description-113) (if (unwind-protect (setq value-111 (app
+  (let ((value-111 'ert-form-evaluation-aborted-112)) (let (form-descr
+  (let* ((fn-109 #'=) (args-110 (condition-case err (list (process-exi
+  (let* ((proc (igc-tests--make-process function-name (vector 0)))) (w
+  igc-tests--run-test-in-subrocess(igc-tests--find-largest-vector-size
+  #f(lambda () [t] (igc-tests--run-test-in-subrocess 'igc-tests--find-
+  #f(compiled-function () #<bytecode -0xa264c161c861ebc>)()
+  handler-bind-1(#f(compiled-function () #<bytecode -0xa264c161c861ebc
+  ert--run-test-internal(#s(ert--test-execution-info :test #s(ert-test
+  ert-run-test(#s(ert-test :name igc-tests-find-largest-vector-size :d
+  ert-run-or-rerun-test(#s(ert--stats :selector ... :tests ... :test-m
+  ert-run-tests((not (or (tag :unstable) (tag :nativecomp))) #f(compil
+  ert-run-tests-batch((not (or (tag :unstable) (tag :nativecomp))))
+  ert-run-tests-batch-and-exit((not (or (tag :unstable) (tag :nativeco
+  eval((ert-run-tests-batch-and-exit '(not (or (tag :unstable) (tag :n
+  command-line-1(("-L" ":." "-l" "ert" "--eval" "(setq treesit-extra-l
+  command-line()
+  normal-top-level()
+Test igc-tests-find-largest-vector-size condition:
+    (ert-test-failed
+     ((should (= (process-exit-status proc) 0)) :form (= 255 0) :value nil))
+   FAILED  14/23  igc-tests-find-largest-vector-size (52.812412 sec) at src/igc-tests.el:174
+   passed  15/23  igc-tests-malformed-undo-list (0.665968 sec)
+   passed  16/23  igc-tests-malformed-undo-list-2 (0.563583 sec)
+CPU profiler started
+calling closure
+calling closure
+calling closure
+calling closure
+calling closure
+CPU profiler stopped
+CPU profiler started
+calling closure
+calling closure
+calling closure
+calling closure
+calling closure
+CPU profiler stopped
+CPU profiler started
+calling closure
+calling closure
+calling closure
+calling closure
+calling closure
+CPU profiler stopped
+   passed  17/23  igc-tests-profiler (1.882715 sec)
+   passed  18/23  igc-tests-set-commit-limit (0.014308 sec)
+   passed  19/23  igc-tests-set-pause-time (0.009546 sec)
+filter emacs1: i = 0
+filter emacs1: i = 1000
+filter emacs1: [0.037080] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.125241] GC end: condemned: 73257504 live: 13882144 not_condemned: 0
+filter emacs1: i = 2000
+filter emacs1: [0.129853] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.209912] GC end: condemned: 73174560 live: 13913176 not_condemned: 0
+filter emacs1: i = 3000
+filter emacs1: i = 4000
+filter emacs1: [0.214505] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+sentinel emacs1: finished
+status: exit exit-status: 0
+filter emacs1: i = 0
+filter emacs1: i = 1000
+filter emacs1: [0.040965] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.127490] GC end: condemned: 73257504 live: 13882144 not_condemned: 0
+filter emacs1: i = 2000
+filter emacs1: [0.132079] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.213546] GC end: condemned: 73174560 live: 13913176 not_condemned: 0
+filter emacs1: i = 3000
+filter emacs1: i = 4000
+filter emacs1: [0.218152] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+sentinel emacs1: finished
+status: exit exit-status: 0
+filter emacs1: i = 0
+filter emacs1: i = 1000
+filter emacs1: [0.043349] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.128166] GC end: condemned: 73257504 live: 13882144 not_condemned: 0
+filter emacs1: i = 2000
+filter emacs1: [0.132753] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.211061] GC end: condemned: 73174560 live: 13913176 not_condemned: 0
+filter emacs1: i = 3000
+filter emacs1: i = 4000
+filter emacs1: [0.215547] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+sentinel emacs1: finished
+status: exit exit-status: 0
+   passed  20/23  igc-tests-sigint (1.053666 sec)
+filter emacs1: i = 0
+filter emacs1: i = 1000
+filter emacs1: [0.041814] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.126147] GC end: condemned: 73257504 live: 13898600 not_condemned: 0
+filter emacs1: i = 2000
+filter emacs1: Quit
+sentinel emacs1: exited abnormally with code 255
+status: exit exit-status: 255
+filter emacs1: i = 0
+filter emacs1: i = 1000
+filter emacs1: [0.041594] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.131248] GC end: condemned: 73257504 live: 13898600 not_condemned: 0
+filter emacs1: i = 2000
+filter emacs1: Quit
+sentinel emacs1: exited abnormally with code 255
+status: exit exit-status: 255
+filter emacs1: i = 0
+filter emacs1: i = 1000
+filter emacs1: [0.040122] GC start: Need to start full collection now, or there won't be enough memory (ArenaAvail) to complete it.
+filter emacs1: [0.125976] GC end: condemned: 73257504 live: 13898600 not_condemned: 0
+filter emacs1: i = 2000
+filter emacs1: Quit
+sentinel emacs1: exited abnormally with code 255
+status: exit exit-status: 255
+   passed  21/23  igc-tests-sigusr (0.748125 sec)
+   passed  22/23  igc-tests-thread-incremental-gc (3.929875 sec)
+   passed  23/23  igc-tests-thread-root-cleanup (1.559458 sec)
+
+Ran 23 tests, 19 results as expected, 3 unexpected, 1 skipped (2027-01-01 12:01:39+0100, 154.120302 sec)
+
+3 unexpected results:
+   FAILED  igc-tests-find-largest-bool-vector-size
+   FAILED  igc-tests-find-largest-string-size
+   FAILED  igc-tests-find-largest-vector-size
+
+1 skipped results:
+  SKIPPED  igc-tests-finalization-4
+
+make[1]: *** [src/igc-tests.log] Error 1
+make: *** [src/igc-tests] Error 2
+
+Compilation exited abnormally with code 2 at Fri Jan  1 12:01:39, duration 0:02:34
+
+================================================================================
+Date: 2027-01-01T12:28:29+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: feature/igc3 status as of the New Year
+Message-ID: <87sdzcmkv6.fsf@athena.silentflame.com>
+In-Reply-To: 
+References: 
+
+Hello,
+
+A number of substantive-seeming changes have ended up going in the last
+few weeks, so I think we should extend our freeze until we're at least
+two weeks into 2027?
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T12:39:53+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87zetkfjhz.fsf@posteo.net>
+In-Reply-To: <86h5fstxlc.fsf@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Philip Kaludercic <philipk@posteo.net>
+>> Cc: Daniel Semyonov <daniel@dsemy.com>, David Ponce <da_vid@orange.fr>,
+>>  emacs-devel@gnu.org, Stefan Monnier <monnier@iro.umontreal.ca>
+>> Date: Thu, 31 Dec 2026 18:17:10 +0000
+>> 
+>> > By the way, since this package is somehow related to mailcap.el, I
+>> > wanted to mention that the latter library seems severely outdated to me.
+>> > Every mention to an external application in mailcap-mime-data should be
+>> > replaced by xdg-open, or an equivalent on other systems.  I don't have
+>> > most of those external application installed on my machine.
+>> 
+>> I am under the impression that that module is effectively deprecated.
+>> If we can delegate the mime detection and the application launching to
+>> xdg-open (as `shell-command-do-open' does), then we don't really need a
+>> database and everything around it at all.  As to what the situation is
+>> on other operating systems, I cannot really say, but
+>> `shell-command-do-open' does apparently have some support for this?
+>
+> Both xdg-open and shell-command-do-open are too high-level: they don't
+> only detect the type of the file, but also "open" it (whatever that
+> means for the particular type of files), and the detected type is
+> almost always not available, but consumed inside these operations.
+> AFAIU, the suggestion here was to have a separate API for detecting
+> the file's type, and these two cannot be the solution for that.
+
+But that is what Augsto mentioned with "file -b --mime FILENAME".  I
+guess the underlying question is do we take "file" to be not widely
+available enough to warrant an Elisp re-implementation (unless there are
+some other specific advantages of re-implementing it)?
+
+What we were talking about here was specifically about mailcap, which is
+closer to xdg-open and exdg in usage.
+
+================================================================================
+Date: 2027-01-01T12:42:44+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: holiday unavailability
+Message-ID: <87v748fjd8.fsf@posteo.net>
+In-Reply-To: <87cxqgo0we.fsf@athena.silentflame.com>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+> Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+>> Sean Whitton <spwhitton@spwhitton.name> writes:
+>>
+>>> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+>>> through the end of the calendar year.  For those of you who sent patches
+>>> to review and are waiting on me, this message is to let you know that it
+>>> won't be before then.
+>>>
+>>> A Happy New Year to everyone!
+>>>
+>>> Any volunteers for doing the copyright years bump in early January?
+>>> I did it last year, so definitely not my turn :)
+>>
+>> I volunteer to do so, as I've never done it before.
+>
+> Well, Paul beat you to it.
+>
+> Your turn next year :)
+
+Ah, I was just working on it!  What I was stuck on, and perhaps
+something that we can amend in admin/notes/years, is how to update the
+etags test suit.  When re-running the tests I only get _update files for
+some of the tests, but not all of them, and it wasn't obvious to me if
+this was intended to or not.
+
+================================================================================
+Date: 2027-01-01T12:57:23+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: holiday unavailability
+Message-ID: <87fqvcmjj0.fsf@athena.silentflame.com>
+In-Reply-To: <87v748fjd8.fsf@posteo.net>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <87v748fjd8.fsf@posteo.net>
+
+Philip Kaludercic [01/Jan 11:42AM GMT] wrote:
+> Sean Whitton <spwhitton@spwhitton.name> writes:
+>
+>> Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+>>> Sean Whitton <spwhitton@spwhitton.name> writes:
+>>>
+>>>> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+>>>> through the end of the calendar year.  For those of you who sent patches
+>>>> to review and are waiting on me, this message is to let you know that it
+>>>> won't be before then.
+>>>>
+>>>> A Happy New Year to everyone!
+>>>>
+>>>> Any volunteers for doing the copyright years bump in early January?
+>>>> I did it last year, so definitely not my turn :)
+>>>
+>>> I volunteer to do so, as I've never done it before.
+>>
+>> Well, Paul beat you to it.
+>>
+>> Your turn next year :)
+>
+> Ah, I was just working on it!  What I was stuck on, and perhaps
+> something that we can amend in admin/notes/years, is how to update the
+> etags test suit.  When re-running the tests I only get _update files for
+> some of the tests, but not all of them, and it wasn't obvious to me if
+> this was intended to or not.
+
+I can't remember the details here but any clarification to the notes
+while it's fresh in your mind would be welcome.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T13:03:55+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: holiday unavailability
+Message-ID: <87mrpkfidx.fsf@posteo.net>
+In-Reply-To: <87fqvcmjj0.fsf@athena.silentflame.com>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <87v748fjd8.fsf@posteo.net> <87fqvcmjj0.fsf@athena.silentflame.com>
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+> Philip Kaludercic [01/Jan 11:42AM GMT] wrote:
+>> Sean Whitton <spwhitton@spwhitton.name> writes:
+>>
+>>> Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+>>>> Sean Whitton <spwhitton@spwhitton.name> writes:
+>>>>
+>>>>> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+>>>>> through the end of the calendar year.  For those of you who sent patches
+>>>>> to review and are waiting on me, this message is to let you know that it
+>>>>> won't be before then.
+>>>>>
+>>>>> A Happy New Year to everyone!
+>>>>>
+>>>>> Any volunteers for doing the copyright years bump in early January?
+>>>>> I did it last year, so definitely not my turn :)
+>>>>
+>>>> I volunteer to do so, as I've never done it before.
+>>>
+>>> Well, Paul beat you to it.
+>>>
+>>> Your turn next year :)
+>>
+>> Ah, I was just working on it!  What I was stuck on, and perhaps
+>> something that we can amend in admin/notes/years, is how to update the
+>> etags test suit.  When re-running the tests I only get _update files for
+>> some of the tests, but not all of them, and it wasn't obvious to me if
+>> this was intended to or not.
+>
+> I can't remember the details here but any clarification to the notes
+> while it's fresh in your mind would be welcome.
+
+As I said, I didn't figure it out.  The rest, I can confirm, was clear.
+
+================================================================================
+Date: 2027-01-01T13:07:55+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: IGC expensive tests
+Message-ID: <8733rcqqqs.fsf@gmail.com>
+In-Reply-To: <m2qzewmlqa.fsf@gmail.com>
+References: <m2qzewmlqa.fsf@gmail.com>
+
+On Fri, Jan 01 2027, Gerd Möllmann wrote:
+
+> Hi Helmut, und Frohes Neues Jahr!
+>
+> I'm seeing the test failures below on macOS (HEAD 769f77e8659). The
+> number of failing tests varies. On another run,
+> igc-tests-find-largest-string-size did not fail. Machine has 48 GB RAM,
+> if that matters.
+
+This is probably because of falsely recognized interior pointers.
+
+I will just mark them as expected to fail.
+
+Helmut
+
+================================================================================
+Date: 2027-01-01T13:10:06+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: holiday unavailability
+Message-ID: <867bgotjs1.fsf@gnu.org>
+In-Reply-To: <87cxqgo0we.fsf@athena.silentflame.com> (message from Sean
+ Whitton on Fri, 01 Jan 2027 10:56:49 +0000)
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Cc: emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 10:56:49 +0000
+> 
+> Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+> > Sean Whitton <spwhitton@spwhitton.name> writes:
+> >
+> >> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+> >> through the end of the calendar year.  For those of you who sent patches
+> >> to review and are waiting on me, this message is to let you know that it
+> >> won't be before then.
+> >>
+> >> A Happy New Year to everyone!
+> >>
+> >> Any volunteers for doing the copyright years bump in early January?
+> >> I did it last year, so definitely not my turn :)
+> >
+> > I volunteer to do so, as I've never done it before.
+> 
+> Well, Paul beat you to it.
+
+The emacs-31 release branch did not have its Copyright years updated
+yet.
+
+================================================================================
+Date: 2027-01-01T13:10:35+01:00
+From: Helmut Eller <eller.helmut@gmail.com>
+Subject: Re: feature/igc3 status as of the New Year
+Message-ID: <87wloopc1w.fsf@gmail.com>
+In-Reply-To: <87sdzcmkv6.fsf@athena.silentflame.com>
+References: <87sdzcmkv6.fsf@athena.silentflame.com>
+
+On Fri, Jan 01 2027, Sean Whitton wrote:
+
+> Hello,
+>
+> A number of substantive-seeming changes have ended up going in the last
+> few weeks, so I think we should extend our freeze until we're at least
+> two weeks into 2027?
+
+Fine with me.
+
+Helmut
+
+================================================================================
+Date: 2027-01-01T13:14:04+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: holiday unavailability
+Message-ID: <8733rcmir7.fsf@athena.silentflame.com>
+In-Reply-To: <867bgotjs1.fsf@gnu.org>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org>
+
+Eli Zaretskii [01/Jan  2:10PM +02] wrote:
+>> From: Sean Whitton <spwhitton@spwhitton.name>
+>> Cc: emacs-devel@gnu.org
+>> Date: Fri, 01 Jan 2027 10:56:49 +0000
+>>
+>> Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+>> > Sean Whitton <spwhitton@spwhitton.name> writes:
+>> >
+>> >> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+>> >> through the end of the calendar year.  For those of you who sent patches
+>> >> to review and are waiting on me, this message is to let you know that it
+>> >> won't be before then.
+>> >>
+>> >> A Happy New Year to everyone!
+>> >>
+>> >> Any volunteers for doing the copyright years bump in early January?
+>> >> I did it last year, so definitely not my turn :)
+>> >
+>> > I volunteer to do so, as I've never done it before.
+>>
+>> Well, Paul beat you to it.
+>
+> The emacs-31 release branch did not have its Copyright years updated
+> yet.
+
+I think that should wait until after I do the release tomorrow.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T13:18:16+01:00
+From: =?utf-8?Q?Gerd_M=C3=B6llmann?= <gerd.moellmann@gmail.com>
+Subject: Re: IGC expensive tests
+Message-ID: <m2h5fsmik7.fsf@gmail.com>
+In-Reply-To: <8733rcqqqs.fsf@gmail.com>
+References: <m2qzewmlqa.fsf@gmail.com> <8733rcqqqs.fsf@gmail.com>
+
+Helmut Eller <eller.helmut@gmail.com> writes:
+
+> On Fri, Jan 01 2027, Gerd Möllmann wrote:
+>
+>> Hi Helmut, und Frohes Neues Jahr!
+>>
+>> I'm seeing the test failures below on macOS (HEAD 769f77e8659). The
+>> number of failing tests varies. On another run,
+>> igc-tests-find-largest-string-size did not fail. Machine has 48 GB RAM,
+>> if that matters.
+>
+> This is probably because of falsely recognized interior pointers.
+>
+> I will just mark them as expected to fail.
+>
+> Helmut
+
+Thanks!
+
+================================================================================
+Date: 2027-01-01T13:24:24+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: feature/igc3 status as of the New Year
+Message-ID: <8633rctj47.fsf@gnu.org>
+In-Reply-To: <87sdzcmkv6.fsf@athena.silentflame.com> (message from Sean
+ Whitton on Fri, 01 Jan 2027 11:28:29 +0000)
+References: <87sdzcmkv6.fsf@athena.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Cc: emacs-devel@gnu.org, Eli Zaretskii <eliz@gnu.org>
+> Date: Fri, 01 Jan 2027 11:28:29 +0000
+> 
+> Hello,
+> 
+> A number of substantive-seeming changes have ended up going in the last
+> few weeks, so I think we should extend our freeze until we're at least
+> two weeks into 2027?
+
+AFAIU, we discovered that finalizers might have problems, which AFAIK
+means modules might fail to work correctly, or cause crashes, on the
+igc branch.  If this is true, then we need to solve this problem and
+extend the freeze period for the solution to be tested, yes.
+
+================================================================================
+Date: 2027-01-01T13:32:55+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Package submission: exdg.el
+Message-ID: <861p6wtiq0.fsf@gnu.org>
+In-Reply-To: <87zetkfjhz.fsf@posteo.net> (message from Philip Kaludercic on
+ Fri, 01 Jan 2027 11:39:53 +0000)
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org> <87zetkfjhz.fsf@posteo.net>
+
+> From: Philip Kaludercic <philipk@posteo.net>
+> Cc: arstoffel@gmail.com, daniel@dsemy.com, da_vid@orange.fr,
+>  emacs-devel@gnu.org, monnier@iro.umontreal.ca
+> Date: Fri, 01 Jan 2027 11:39:53 +0000
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> > Both xdg-open and shell-command-do-open are too high-level: they don't
+> > only detect the type of the file, but also "open" it (whatever that
+> > means for the particular type of files), and the detected type is
+> > almost always not available, but consumed inside these operations.
+> > AFAIU, the suggestion here was to have a separate API for detecting
+> > the file's type, and these two cannot be the solution for that.
+> 
+> But that is what Augsto mentioned with "file -b --mime FILENAME".  I
+> guess the underlying question is do we take "file" to be not widely
+> available enough to warrant an Elisp re-implementation (unless there are
+> some other specific advantages of re-implementing it)?
+
+That's something we should decide, yes.  I'd like to point out that an
+alternative is to make libmagic an optional dependency, and provide
+Lisp bindings for it.  We could also have an internal database similar
+to libmagic, which would make Emacs 100% self-contained in these
+matters.
+
+> What we were talking about here was specifically about mailcap, which is
+> closer to xdg-open and exdg in usage.
+
+I don't think I see how it is closer.  AFAIU, xdg-open is not an
+implementation of mailcap.  What am I missing?
+
+================================================================================
+Date: 2027-01-01T13:33:42+01:00
+From: Augusto Stoffel <arstoffel@gmail.com>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87ik082tw9.fsf@gmail.com>
+In-Reply-To: <87h5ftgvrz.fsf@posteo.net>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+
+On Thu, 31 Dec 2026, Philip Kaludercic wrote:
+
+> I am under the impression that that module is effectively deprecated.
+
+I'm not sure what you mean by "effectively deprecated", but gnus-art.el
+still uses it to open attachments.
+
+> If we can delegate the mime detection and the application launching to
+> xdg-open (as `shell-command-do-open' does), then we don't really need a
+> database and everything around it at all.  As to what the situation is
+> on other operating systems, I cannot really say, but
+> `shell-command-do-open' does apparently have some support for this?
+
+Yes, every desktop environment has to have some way to open a file...
+
+>> [  I personally use
+>>    (setq mailcap-user-mime-data '((pdf-view-mode "application/pdf")
+>>                                   ("xdg-open %s" ".*")))
+>>    and it works fine AFAICS.  ]
+>>
+
+================================================================================
+Date: 2027-01-01T13:35:42+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: holiday unavailability
+Message-ID: <86zetks40x.fsf@gnu.org>
+In-Reply-To: <87v748fjd8.fsf@posteo.net> (message from Philip Kaludercic on
+ Fri, 01 Jan 2027 11:42:44 +0000)
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <87v748fjd8.fsf@posteo.net>
+
+> From: Philip Kaludercic <philipk@posteo.net>
+> Cc: eggert@cs.ucla.edu, emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 11:42:44 +0000
+> 
+> What I was stuck on, and perhaps something that we can amend in
+> admin/notes/years, is how to update the etags test suit.  When
+> re-running the tests I only get _update files for some of the tests,
+> but not all of them, and it wasn't obvious to me if this was
+> intended to or not.
+
+Please tell more: which part of what admin/notes/years says about this
+is unclear or incomplete?
+
+================================================================================
+Date: 2027-01-01T13:39:26+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: holiday unavailability
+Message-ID: <86y094s3up.fsf@gnu.org>
+In-Reply-To: <8733rcmir7.fsf@athena.silentflame.com> (message from Sean
+ Whitton on Fri, 01 Jan 2027 12:14:04 +0000)
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org> <8733rcmir7.fsf@athena.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Cc: philipk@posteo.net, eggert@cs.ucla.edu, emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 12:14:04 +0000
+> 
+> Eli Zaretskii [01/Jan  2:10PM +02] wrote:
+> >> From: Sean Whitton <spwhitton@spwhitton.name>
+> >> Cc: emacs-devel@gnu.org
+> >> Date: Fri, 01 Jan 2027 10:56:49 +0000
+> >>
+> >> Philip Kaludercic [24/Dec 11:45AM GMT] wrote:
+> >> > Sean Whitton <spwhitton@spwhitton.name> writes:
+> >> >
+> >> >> After doing an Emacs 31.2 RC2 tomorrow, I'll be mostly unavailable from
+> >> >> through the end of the calendar year.  For those of you who sent patches
+> >> >> to review and are waiting on me, this message is to let you know that it
+> >> >> won't be before then.
+> >> >>
+> >> >> A Happy New Year to everyone!
+> >> >>
+> >> >> Any volunteers for doing the copyright years bump in early January?
+> >> >> I did it last year, so definitely not my turn :)
+> >> >
+> >> > I volunteer to do so, as I've never done it before.
+> >>
+> >> Well, Paul beat you to it.
+> >
+> > The emacs-31 release branch did not have its Copyright years updated
+> > yet.
+> 
+> I think that should wait until after I do the release tomorrow.
+
+Can we release Emacs 31.2 in 2027 with all the copyright notices still
+frozen at 2026?
+
+================================================================================
+Date: 2027-01-01T13:41:16+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: holiday unavailability
+Message-ID: <87ik08fgno.fsf@posteo.net>
+In-Reply-To: <86zetks40x.fsf@gnu.org>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <87v748fjd8.fsf@posteo.net> <86zetks40x.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Philip Kaludercic <philipk@posteo.net>
+>> Cc: eggert@cs.ucla.edu, emacs-devel@gnu.org
+>> Date: Fri, 01 Jan 2027 11:42:44 +0000
+>> 
+>> What I was stuck on, and perhaps something that we can amend in
+>> admin/notes/years, is how to update the etags test suit.  When
+>> re-running the tests I only get _update files for some of the tests,
+>> but not all of them, and it wasn't obvious to me if this was
+>> intended to or not.
+>
+> Please tell more: which part of what admin/notes/years says about this
+> is unclear or incomplete?
+
+I am specifically referring to this section:
+
+  You should also run the etags test suite in test/manual/etags/.  It
+  will most probably fail because the contents of the test files changes
+  due to copyright years update, so you need to move each ETAGS and
+  CTAGS file produced by the test runs into the corresponding
+  ETAGS.good* and CTAGS.good files, and then commit the new test files.
+
+The "probably fail" is confusing, because at first it didn't, but it
+generated file names that included "_update" in the file name, for some,
+but not all the files.  As the update script doesn't take care of this
+automatically, I assumed this had to be more complicated than just
+renaming the files, but it was not clear what should be done, as I have
+never touched these files before.
+
+================================================================================
+Date: 2027-01-01T13:43:50+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87ecawfgjf.fsf@posteo.net>
+In-Reply-To: <87ik082tw9.fsf@gmail.com>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <87ik082tw9.fsf@gmail.com>
+
+Augusto Stoffel <arstoffel@gmail.com> writes:
+
+> On Thu, 31 Dec 2026, Philip Kaludercic wrote:
+>
+>> I am under the impression that that module is effectively deprecated.
+>
+> I'm not sure what you mean by "effectively deprecated", but gnus-art.el
+> still uses it to open attachments.
+
+As in there is still code that uses it, but new code would/should
+probably not.
+
+>> If we can delegate the mime detection and the application launching to
+>> xdg-open (as `shell-command-do-open' does), then we don't really need a
+>> database and everything around it at all.  As to what the situation is
+>> on other operating systems, I cannot really say, but
+>> `shell-command-do-open' does apparently have some support for this?
+>
+> Yes, every desktop environment has to have some way to open a file...
+>
+>>> [  I personally use
+>>>    (setq mailcap-user-mime-data '((pdf-view-mode "application/pdf")
+>>>                                   ("xdg-open %s" ".*")))
+>>>    and it works fine AFAICS.  ]
+>>>
+
+================================================================================
+Date: 2027-01-01T13:44:35+01:00
+From: Augusto Stoffel <arstoffel@gmail.com>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87fqvc2te4.fsf@gmail.com>
+In-Reply-To: <861p6wtiq0.fsf@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org> <87zetkfjhz.fsf@posteo.net>
+ <861p6wtiq0.fsf@gnu.org>
+
+On Fri,  1 Jan 2027, Eli Zaretskii wrote:
+
+>> From: Philip Kaludercic <philipk@posteo.net>
+>> Cc: arstoffel@gmail.com, daniel@dsemy.com, da_vid@orange.fr,
+>>  emacs-devel@gnu.org, monnier@iro.umontreal.ca
+>> Date: Fri, 01 Jan 2027 11:39:53 +0000
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> > Both xdg-open and shell-command-do-open are too high-level: they don't
+>> > only detect the type of the file, but also "open" it (whatever that
+>> > means for the particular type of files), and the detected type is
+>> > almost always not available, but consumed inside these operations.
+>> > AFAIU, the suggestion here was to have a separate API for detecting
+>> > the file's type, and these two cannot be the solution for that.
+>> 
+>> But that is what Augsto mentioned with "file -b --mime FILENAME".  I
+>> guess the underlying question is do we take "file" to be not widely
+>> available enough to warrant an Elisp re-implementation (unless there are
+>> some other specific advantages of re-implementing it)?
+>
+> That's something we should decide, yes.  I'd like to point out that an
+> alternative is to make libmagic an optional dependency, and provide
+> Lisp bindings for it.  We could also have an internal database similar
+> to libmagic, which would make Emacs 100% self-contained in these
+> matters.
+
+Again, I'm not quite sure what the purpose of exdg.el is, but if it's
+about opening files with an external application, then libmagic doesn't
+help.  We still need to know the user's preferred external application
+for each file type, which should defer to the user's DE.
+
+>> What we were talking about here was specifically about mailcap, which is
+>> closer to xdg-open and exdg in usage.
+>
+> I don't think I see how it is closer.  AFAIU, xdg-open is not an
+> implementation of mailcap.  What am I missing?
+
+It's a mailcap-equivalent, isn't it?  There's also the related xdg-mime
+command which tells you what application the user chose to handle each
+MIME type, e.g.:
+
+--8<---------------cut here---------------start------------->8---
+$ xdg-mime query default text/plain                                                                                                      
+emacsclient.desktop
+--8<---------------cut here---------------end--------------->8---
+
+================================================================================
+Date: 2027-01-01T13:46:45+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87a4lkfgej.fsf@posteo.net>
+In-Reply-To: <861p6wtiq0.fsf@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org> <87zetkfjhz.fsf@posteo.net>
+ <861p6wtiq0.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Philip Kaludercic <philipk@posteo.net>
+>> Cc: arstoffel@gmail.com, daniel@dsemy.com, da_vid@orange.fr,
+>>  emacs-devel@gnu.org, monnier@iro.umontreal.ca
+>> Date: Fri, 01 Jan 2027 11:39:53 +0000
+>> 
+>> Eli Zaretskii <eliz@gnu.org> writes:
+>> 
+>> > Both xdg-open and shell-command-do-open are too high-level: they don't
+>> > only detect the type of the file, but also "open" it (whatever that
+>> > means for the particular type of files), and the detected type is
+>> > almost always not available, but consumed inside these operations.
+>> > AFAIU, the suggestion here was to have a separate API for detecting
+>> > the file's type, and these two cannot be the solution for that.
+>> 
+>> But that is what Augsto mentioned with "file -b --mime FILENAME".  I
+>> guess the underlying question is do we take "file" to be not widely
+>> available enough to warrant an Elisp re-implementation (unless there are
+>> some other specific advantages of re-implementing it)?
+>
+> That's something we should decide, yes.  I'd like to point out that an
+> alternative is to make libmagic an optional dependency, and provide
+> Lisp bindings for it.  We could also have an internal database similar
+> to libmagic, which would make Emacs 100% self-contained in these
+> matters.
+
+Eh, I wasn't talking about having this in the core or elisp, but having
+it elisp or shelling out.
+
+>> What we were talking about here was specifically about mailcap, which is
+>> closer to xdg-open and exdg in usage.
+>
+> I don't think I see how it is closer.  AFAIU, xdg-open is not an
+> implementation of mailcap.  What am I missing?
+
+I was wrong, I forgot that mailcap also had functions to deal just with
+mimetypes.  I was only thinking of `mailcap-view-file'.
+
+================================================================================
+Date: 2027-01-01T13:46:48+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: holiday unavailability
+Message-ID: <87ecawl2o7.fsf@athena.silentflame.com>
+In-Reply-To: <86y094s3up.fsf@gnu.org>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org> <8733rcmir7.fsf@athena.silentflame.com>
+ <86y094s3up.fsf@gnu.org>
+
+Eli Zaretskii [01/Jan  2:39PM +02] wrote:
+> Can we release Emacs 31.2 in 2027 with all the copyright notices still
+> frozen at 2026?
+
+Yes, because no copyrightable changes have been made (indeed, no changes
+at all).
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T14:04:29+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: holiday unavailability
+Message-ID: <86sdzcs2oy.fsf@gnu.org>
+In-Reply-To: <87ik08fgno.fsf@posteo.net> (message from Philip Kaludercic on
+ Fri, 01 Jan 2027 12:41:16 +0000)
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <87v748fjd8.fsf@posteo.net> <86zetks40x.fsf@gnu.org>
+ <87ik08fgno.fsf@posteo.net>
+
+> From: Philip Kaludercic <philipk@posteo.net>
+> Cc: spwhitton@spwhitton.name, eggert@cs.ucla.edu, emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 12:41:16 +0000
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> From: Philip Kaludercic <philipk@posteo.net>
+> >> Cc: eggert@cs.ucla.edu, emacs-devel@gnu.org
+> >> Date: Fri, 01 Jan 2027 11:42:44 +0000
+> >> 
+> >> What I was stuck on, and perhaps something that we can amend in
+> >> admin/notes/years, is how to update the etags test suit.  When
+> >> re-running the tests I only get _update files for some of the tests,
+> >> but not all of them, and it wasn't obvious to me if this was
+> >> intended to or not.
+> >
+> > Please tell more: which part of what admin/notes/years says about this
+> > is unclear or incomplete?
+> 
+> I am specifically referring to this section:
+> 
+>   You should also run the etags test suite in test/manual/etags/.  It
+>   will most probably fail because the contents of the test files changes
+>   due to copyright years update, so you need to move each ETAGS and
+>   CTAGS file produced by the test runs into the corresponding
+>   ETAGS.good* and CTAGS.good files, and then commit the new test files.
+> 
+> The "probably fail" is confusing, because at first it didn't, but it
+> generated file names that included "_update" in the file name, for some,
+> but not all the files.
+
+If a test doesn't fail, there's no need to do anything about it.
+Tests that fail show diffs between the"expected" result and the actual
+result, and what the above says is that you need to copy the actual
+result to the expected result, and then run the test again (so it
+fails with the next file).
+
+> As the update script doesn't take care of this automatically, I
+> assumed this had to be more complicated than just renaming the
+> files, but it was not clear what should be done, as I have never
+> touched these files before.
+
+There's nothing to it except "mv ETAGS ETAGS.good_1" etc. when you see
+the diffs which explain the failure.
+
+================================================================================
+Date: 2027-01-01T14:05:38+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: feature/igc3 status as of the New Year
+Message-ID: <8733rcl1st.fsf@athena.silentflame.com>
+In-Reply-To: <8633rctj47.fsf@gnu.org>
+References: <87sdzcmkv6.fsf@athena.silentflame.com> <8633rctj47.fsf@gnu.org>
+
+Eli Zaretskii [01/Jan  2:24PM +02] wrote:
+>> From: Sean Whitton <spwhitton@spwhitton.name>
+>> Cc: emacs-devel@gnu.org, Eli Zaretskii <eliz@gnu.org>
+>> Date: Fri, 01 Jan 2027 11:28:29 +0000
+>>
+>> Hello,
+>>
+>> A number of substantive-seeming changes have ended up going in the last
+>> few weeks, so I think we should extend our freeze until we're at least
+>> two weeks into 2027?
+>
+> AFAIU, we discovered that finalizers might have problems, which AFAIK
+> means modules might fail to work correctly, or cause crashes, on the
+> igc branch.  If this is true, then we need to solve this problem and
+> extend the freeze period for the solution to be tested, yes.
+
+Ah sorry, I misread and thought that a fix for that problem had been applied.
+
+As you say, if it hasn't, we can't say when the freeze should end, yet.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T14:06:31+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Package submission: exdg.el
+Message-ID: <86qzews2lk.fsf@gnu.org>
+In-Reply-To: <87fqvc2te4.fsf@gmail.com> (message from Augusto Stoffel on Fri, 
+ 01 Jan 2027 13:44:35 +0100)
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org> <87zetkfjhz.fsf@posteo.net>
+ <861p6wtiq0.fsf@gnu.org> <87fqvc2te4.fsf@gmail.com>
+
+> From: Augusto Stoffel <arstoffel@gmail.com>
+> Cc: Philip Kaludercic <philipk@posteo.net>,  daniel@dsemy.com,
+>   da_vid@orange.fr,  emacs-devel@gnu.org,  monnier@iro.umontreal.ca
+> Date: Fri, 01 Jan 2027 13:44:35 +0100
+> 
+> 
+> On Fri,  1 Jan 2027, Eli Zaretskii wrote:
+> 
+> >> From: Philip Kaludercic <philipk@posteo.net>
+> >> Cc: arstoffel@gmail.com, daniel@dsemy.com, da_vid@orange.fr,
+> >>  emacs-devel@gnu.org, monnier@iro.umontreal.ca
+> >> Date: Fri, 01 Jan 2027 11:39:53 +0000
+> >> 
+> >> Eli Zaretskii <eliz@gnu.org> writes:
+> >> 
+> >> > Both xdg-open and shell-command-do-open are too high-level: they don't
+> >> > only detect the type of the file, but also "open" it (whatever that
+> >> > means for the particular type of files), and the detected type is
+> >> > almost always not available, but consumed inside these operations.
+> >> > AFAIU, the suggestion here was to have a separate API for detecting
+> >> > the file's type, and these two cannot be the solution for that.
+> >> 
+> >> But that is what Augsto mentioned with "file -b --mime FILENAME".  I
+> >> guess the underlying question is do we take "file" to be not widely
+> >> available enough to warrant an Elisp re-implementation (unless there are
+> >> some other specific advantages of re-implementing it)?
+> >
+> > That's something we should decide, yes.  I'd like to point out that an
+> > alternative is to make libmagic an optional dependency, and provide
+> > Lisp bindings for it.  We could also have an internal database similar
+> > to libmagic, which would make Emacs 100% self-contained in these
+> > matters.
+> 
+> Again, I'm not quite sure what the purpose of exdg.el is, but if it's
+> about opening files with an external application, then libmagic doesn't
+> help.  We still need to know the user's preferred external application
+> for each file type, which should defer to the user's DE.
+> 
+> >> What we were talking about here was specifically about mailcap, which is
+> >> closer to xdg-open and exdg in usage.
+> >
+> > I don't think I see how it is closer.  AFAIU, xdg-open is not an
+> > implementation of mailcap.  What am I missing?
+> 
+> It's a mailcap-equivalent, isn't it?  There's also the related xdg-mime
+> command which tells you what application the user chose to handle each
+> MIME type, e.g.:
+> 
+> --8<---------------cut here---------------start------------->8---
+> $ xdg-mime query default text/plain                                                                                                      
+> emacsclient.desktop
+> --8<---------------cut here---------------end--------------->8---
+
+FWIW, I very much hope that Emacs will not become a wrapper around
+XDG, because these fashions come and go, and Emacs should stay
+forever.
+
+================================================================================
+Date: 2027-01-01T14:09:16+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: holiday unavailability
+Message-ID: <86pkugs2gz.fsf@gnu.org>
+In-Reply-To: <87ecawl2o7.fsf@athena.silentflame.com> (message from Sean
+ Whitton on Fri, 01 Jan 2027 12:46:48 +0000)
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org> <8733rcmir7.fsf@athena.silentflame.com>
+ <86y094s3up.fsf@gnu.org> <87ecawl2o7.fsf@athena.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Cc: philipk@posteo.net, eggert@cs.ucla.edu, emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 12:46:48 +0000
+> 
+> Eli Zaretskii [01/Jan  2:39PM +02] wrote:
+> > Can we release Emacs 31.2 in 2027 with all the copyright notices still
+> > frozen at 2026?
+> 
+> Yes, because no copyrightable changes have been made (indeed, no changes
+> at all).
+
+I don't think this is sufficient.  If that were sufficient, we
+wouldn't mention 2026 in files that were not modified in that year.
+But we do mention it everywhere.
+
+================================================================================
+Date: 2027-01-01T14:18:42+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: holiday unavailability
+Message-ID: <87wloojmml.fsf@athena.silentflame.com>
+In-Reply-To: <86pkugs2gz.fsf@gnu.org>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org> <8733rcmir7.fsf@athena.silentflame.com>
+ <86y094s3up.fsf@gnu.org> <87ecawl2o7.fsf@athena.silentflame.com>
+ <86pkugs2gz.fsf@gnu.org>
+
+Eli Zaretskii [01/Jan  3:09PM +02] wrote:
+>> From: Sean Whitton <spwhitton@spwhitton.name>
+>> Cc: philipk@posteo.net, eggert@cs.ucla.edu, emacs-devel@gnu.org
+>> Date: Fri, 01 Jan 2027 12:46:48 +0000
+>> 
+>> Eli Zaretskii [01/Jan  2:39PM +02] wrote:
+>> > Can we release Emacs 31.2 in 2027 with all the copyright notices still
+>> > frozen at 2026?
+>> 
+>> Yes, because no copyrightable changes have been made (indeed, no changes
+>> at all).
+>
+> I don't think this is sufficient.  If that were sufficient, we
+> wouldn't mention 2026 in files that were not modified in that year.
+> But we do mention it everywhere.
+
+My plan is/was to tag the exact same commit as 31.2-rc2, as 31.2.
+
+It contains nothing at all from 2027.  There won't even be another git
+commit.  So I don't see how a copyright year of 2026 can be incorrect.
+
+On the other hand, putting 2027 seems like we are claiming to have done
+additional work on this version of Emacs in the new year, which is
+false, for the same reasons.
+
+If you are concerned we can postpone tomorrow's planned release and try
+to get clarity, but that seems like it would be a shame, to me.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T14:37:31+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: [ELPA] New package: http-server
+Message-ID: <875ww8fe1x.fsf@posteo.net>
+In-Reply-To: <m3mrplxroc.fsf@pison.robolove.meer.net>
+References: <a179c555-3ec8-44c9-a62d-4efc7c1e0385@app.fastmail.com>
+ <861p6xvnvn.fsf@gnu.org>
+ <fa9ace66-1061-43a2-8d32-62bf06e66552@app.fastmail.com>
+ <86wlopu56h.fsf@gnu.org> <m3mrplxroc.fsf@pison.robolove.meer.net>
+
+Madhu via "Emacs development discussions." <emacs-devel@gnu.org> writes:
+
+> There is
+>
+> https://github.com/skeeto/emacs-http-server
+>
+> which is from pre-llm times, but it is not licensed under GPL but under
+> a public domain UNLICENSE license.  Does this licensing exclude it from
+> being included in official archives?  (minad has a lot of recent fixes
+> on it, so i don't know the current status. it seems to be packaged as
+> simple-httpd on melpa)
+
+That package is the simple-httpd on NonGNU ELPA.
+
+"Marten Lienen" <ml@martenlienen.com> writes:
+
+(Please keep the participants in the CC list)
+
+>> Though do note that we already have simple-httpd (NonGNU) and web-server
+>> (GNU).  Can you compare what the difference is between your package and
+>> these?  Do you think you could also contribute your ideas to one of
+>> these already existing packages?
+>
+> For me the difference is in how a package author uses them.
+>
+> simple-httpd: This has one global server, so it is not possible to
+> have multiple packages with servers without coordination. It also
+> doesn't implement streaming responses via chunked encoding or
+> Server-Sent Events as far as I can tell.
+>
+> web-server: Here the separation of user from the encoding on the wire
+> is not as strict. You are intended to interact directly with the
+> process object and send things. In http-server, the user receives
+> plists and returns plists and http-server takes care that everything
+> sent and received is definitely written out and parsed correctly.
+>
+> Another difference compared to both is that http-server also
+> implements persistent connections and its logging lets you see better
+> what exactly is coming in and going out when you set the log level to
+> debug or trace.
+
+I see, this sounds to me like you do have something substantially
+different.  But that doesn't answer the question, whether you think your
+changes could added to any of the existing packages?  I suppose not?
+
+================================================================================
+Date: 2027-01-01T14:41:10+01:00
+From: Augusto Stoffel <arstoffel@gmail.com>
+Subject: Re: Package submission: exdg.el
+Message-ID: <87cxqg2qrt.fsf@gmail.com>
+In-Reply-To: <86qzews2lk.fsf@gnu.org>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org> <87zetkfjhz.fsf@posteo.net>
+ <861p6wtiq0.fsf@gnu.org> <87fqvc2te4.fsf@gmail.com>
+ <86qzews2lk.fsf@gnu.org>
+
+On Fri,  1 Jan 2027, Eli Zaretskii wrote:
+
+> FWIW, I very much hope that Emacs will not become a wrapper around
+> XDG, because these fashions come and go, and Emacs should stay
+> forever.
+
+XDG is a freedesktop.org standard that DEs can implement regardless of
+their trendiness or sustainability...  But in any case, the core matter
+is Emacs's ability to open files externally.  XDG would cover all modern
+free DEs but not the supported proprietary OSs.
+
+================================================================================
+Date: 2027-01-01T14:45:58+01:00
+From: Richard Stallman <rms@gnu.org>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+In-Reply-To: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl> (message from
+ ceriseris on Mon, 28 Dec 2026 18:32:12 +0100)
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+
+[[[ To any NSA and FBI agents reading my email: please consider    ]]]
+[[[ whether defending the US Constitution against all enemies,     ]]]
+[[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+
+  > While testing his findings I noticed that when _opening the test repo in 
+  > Emacs, it called the hook and executed its code.
+  > _It seems that when opening a file in a repo Emacs calls the 
+  > `post-index-change` hook.
+
+This seems to be a grave and urgent problem.  Do people agree?
+Is there anything that prevents this from being used to wreak havoc?
+
+  > > If that's not sufficient, I'd limit vc-git to trusted directories only.
+  > > Note that the Git manual says explicitly:
+  > >
+  > >   it is not safe to run Git commands in a .git directory (or the working
+  > >   tree that surrounds it) when that .git directory itself comes from an
+  > >   untrusted source.
+
+  > Right, and the "exploit" mentioned by the OP does exactly that.  If you
+  > use "git clone" instead, this does not happen.
+
+This seems to say that the problem can only happen when the user
+bypasses the usual step of `git clone'.  Does that mean this problem
+affects only weird, unusual usage of Git?  Can we safely ignore the
+problem if we follow a simple rule for all Git usage?
+
+If that is not an adequate solution, and the Git developers don't have
+a solution in mind, should we fix it ourselves in a release of our own?
+
+What is the intended use of the `post-index-change' hook?  I.e., what
+sort of problem is it meant to enable users to address?  How often do
+people specify that hook for benevolent reasons?  How often would
+they specify that hook for benevolent reasons, in an ideal world?
+
+If that hook were totally deactivated, how big a problem would that
+deactivation cause?
+
+If we patch our own version of Git to disregard that hook, or to print
+a warning instead of running that hook, would that make this problem
+cease to be grave?  Would that change be better than no change?
+
+I don't know Git well enough to suggest answersfor these questions,
+but I hope some people here do.
+
+-- 
+Dr Richard Stallman (https://stallman.org)
+Chief GNUisance of the GNU Project (https://gnu.org)
+Founder, Free Software Foundation (https://fsf.org)
+Internet Hall-of-Famer (https://internethalloffame.org)
+
+================================================================================
+Date: 2027-01-01T14:53:26+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: holiday unavailability
+Message-ID: <86jykos0fd.fsf@gnu.org>
+In-Reply-To: <87wloojmml.fsf@athena.silentflame.com> (message from Sean
+ Whitton on Fri, 01 Jan 2027 13:18:42 +0000)
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org> <8733rcmir7.fsf@athena.silentflame.com>
+ <86y094s3up.fsf@gnu.org> <87ecawl2o7.fsf@athena.silentflame.com>
+ <86pkugs2gz.fsf@gnu.org> <87wloojmml.fsf@athena.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Cc: philipk@posteo.net, eggert@cs.ucla.edu, emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 13:18:42 +0000
+> 
+> Eli Zaretskii [01/Jan  3:09PM +02] wrote:
+> >> From: Sean Whitton <spwhitton@spwhitton.name>
+> >> Cc: philipk@posteo.net, eggert@cs.ucla.edu, emacs-devel@gnu.org
+> >> Date: Fri, 01 Jan 2027 12:46:48 +0000
+> >> 
+> >> Eli Zaretskii [01/Jan  2:39PM +02] wrote:
+> >> > Can we release Emacs 31.2 in 2027 with all the copyright notices still
+> >> > frozen at 2026?
+> >> 
+> >> Yes, because no copyrightable changes have been made (indeed, no changes
+> >> at all).
+> >
+> > I don't think this is sufficient.  If that were sufficient, we
+> > wouldn't mention 2026 in files that were not modified in that year.
+> > But we do mention it everywhere.
+> 
+> My plan is/was to tag the exact same commit as 31.2-rc2, as 31.2.
+> 
+> It contains nothing at all from 2027.  There won't even be another git
+> commit.  So I don't see how a copyright year of 2026 can be incorrect.
+> 
+> On the other hand, putting 2027 seems like we are claiming to have done
+> additional work on this version of Emacs in the new year, which is
+> false, for the same reasons.
+> 
+> If you are concerned we can postpone tomorrow's planned release and try
+> to get clarity, but that seems like it would be a shame, to me.
+
+Look, IANAL.  What I wrote above is based on my understanding of how
+the copyright years should be maintained.  If you think we can release
+Emacs 31.2 without updating the years, I think we should ask RMS.
+
+================================================================================
+Date: 2027-01-01T15:02:04+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: holiday unavailability
+Message-ID: <875ww8jkmb.fsf@athena.silentflame.com>
+In-Reply-To: <86jykos0fd.fsf@gnu.org>
+References: <87pkuulwt1.fsf@athena.silentflame.com>
+ <87tsk29a2o.fsf@posteo.net> <87cxqgo0we.fsf@athena.silentflame.com>
+ <867bgotjs1.fsf@gnu.org> <8733rcmir7.fsf@athena.silentflame.com>
+ <86y094s3up.fsf@gnu.org> <87ecawl2o7.fsf@athena.silentflame.com>
+ <86pkugs2gz.fsf@gnu.org> <87wloojmml.fsf@athena.silentflame.com>
+ <86jykos0fd.fsf@gnu.org>
+
+Eli Zaretskii [01/Jan  3:53PM +02] wrote:
+> Look, IANAL.  What I wrote above is based on my understanding of how
+> the copyright years should be maintained.  If you think we can release
+> Emacs 31.2 without updating the years, I think we should ask RMS.
+
+Richard, we intend to release Emacs 31.2 with exactly the same contents
+as Emacs 31.2-rc2.
+
+But Emacs 31.2-rc2 was released in December 2026, and Emacs 31.2 will be
+released in January 2027.
+
+Eli thinks that we need to bump the copyright years to 2027 for Emacs
+31.2, i.e., we can't use exactly the same contents as Emacs 31.2-rc2.
+I disagree on the grounds that we haven't made any changes so we can't
+claim copyright for 2027.
+
+Please share your view on the matter.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T15:05:15+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <87y094i5wk.fsf@athena.silentflame.com>
+In-Reply-To: <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+
+Richard Stallman [01/Jan  8:45AM -05] wrote:
+> [[[ To any NSA and FBI agents reading my email: please consider    ]]]
+> [[[ whether defending the US Constitution against all enemies,     ]]]
+> [[[ foreign or domestic, requires you to follow Snowden's example. ]]]
+>
+>   > While testing his findings I noticed that when _opening the test repo in
+>   > Emacs, it called the hook and executed its code.
+>   > _It seems that when opening a file in a repo Emacs calls the
+>   > `post-index-change` hook.
+>
+> This seems to be a grave and urgent problem.  Do people agree?
+> Is there anything that prevents this from being used to wreak havoc?
+
+The Emacs maintainer consensus is that the fix should go into Git, not
+Emacs.
+
+GNU/Linux distributions should consider patching Git in advance of Git
+upstream fixing this themselves.
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T15:05:19+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Package submission: exdg.el
+Message-ID: <86fqvcrzvk.fsf@gnu.org>
+In-Reply-To: <87cxqg2qrt.fsf@gmail.com> (message from Augusto Stoffel on Fri, 
+ 01 Jan 2027 14:41:10 +0100)
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr>
+ <874ibw41bv.fsf@dsemy.com> <87y096hph1.fsf@posteo.net>
+ <87ld553fqo.fsf@gmail.com> <87h5ftgvrz.fsf@posteo.net>
+ <86h5fstxlc.fsf@gnu.org> <87zetkfjhz.fsf@posteo.net>
+ <861p6wtiq0.fsf@gnu.org> <87fqvc2te4.fsf@gmail.com>
+ <86qzews2lk.fsf@gnu.org> <87cxqg2qrt.fsf@gmail.com>
+
+> From: Augusto Stoffel <arstoffel@gmail.com>
+> Cc: philipk@posteo.net,  daniel@dsemy.com,  da_vid@orange.fr,
+>   emacs-devel@gnu.org,  monnier@iro.umontreal.ca
+> Date: Fri, 01 Jan 2027 14:41:10 +0100
+> 
+> 
+> On Fri,  1 Jan 2027, Eli Zaretskii wrote:
+> 
+> > FWIW, I very much hope that Emacs will not become a wrapper around
+> > XDG, because these fashions come and go, and Emacs should stay
+> > forever.
+> 
+> XDG is a freedesktop.org standard that DEs can implement regardless of
+> their trendiness or sustainability...  But in any case, the core matter
+> is Emacs's ability to open files externally.  XDG would cover all modern
+> free DEs but not the supported proprietary OSs.
+
+Why just "open"?  I thought this was more general than that.
+
+Regarding "open", we already have commands and features which provide
+those capabilities, so we should extend them instead of reinventing
+the wheel.
+
+================================================================================
+Date: 2027-01-01T16:00:34+01:00
+From: =?utf-8?Q?=C3=93scar?= Fuentes <oscarfv@eclipso.eu>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <87ik0818j1.fsf@hiperboreo.eu>
+In-Reply-To: <87y094i5wk.fsf@athena.silentflame.com>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+ <87y094i5wk.fsf@athena.silentflame.com>
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+>>   > While testing his findings I noticed that when _opening the test repo in
+>>   > Emacs, it called the hook and executed its code.
+>>   > _It seems that when opening a file in a repo Emacs calls the
+>>   > `post-index-change` hook.
+>>
+>> This seems to be a grave and urgent problem.  Do people agree?
+>> Is there anything that prevents this from being used to wreak havoc?
+>
+> The Emacs maintainer consensus is that the fix should go into Git, not
+> Emacs.
+>
+> GNU/Linux distributions should consider patching Git in advance of Git
+> upstream fixing this themselves.
+
+There is nothing to patch, git is doing as advertised, this behavior was
+there since day 1. You execute a git command, git executes the
+associated hooks. Therefore, you should not execute git commands on
+untrusted repositories.
+
+The Emacs attack scenario is different: you download a tarball, untar
+it, visit a random file, Emacs executes git under the hood and you get
+pwned, because the tarball contains a .git directory with malicious
+hooks. Maybe you didn't notice the hidden .git directory, or didn't
+recognize its relevance because you are not a git user, or you don't
+even know what git is.
+
+Emacs should not automatically run any tool with potentially harmful
+side-effects when it visits a file on untrusted directories, for the
+same reason Emacs does not obey unsafe file-local or directory-local
+variables on untrusted directories.
+
+================================================================================
+Date: 2027-01-01T16:17:09+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <865ww8rwju.fsf@gnu.org>
+In-Reply-To: <87ik0818j1.fsf@hiperboreo.eu> (emacs-devel@gnu.org)
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+ <87y094i5wk.fsf@athena.silentflame.com> <87ik0818j1.fsf@hiperboreo.eu>
+
+> Cc: rms@gnu.org,  ceriseris <ceriseris@ceriseris.nl>,  emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 16:00:34 +0100
+> From: Óscar Fuentes via "Emacs development discussions." <emacs-devel@gnu.org>
+> 
+> > GNU/Linux distributions should consider patching Git in advance of Git
+> > upstream fixing this themselves.
+> 
+> There is nothing to patch, git is doing as advertised, this behavior was
+> there since day 1.
+> [...]
+> Emacs should not automatically run any tool with potentially harmful
+> side-effects when it visits a file on untrusted directories, for the
+> same reason Emacs does not obey unsafe file-local or directory-local
+> variables on untrusted directories.
+
+You are contradicting yourself: if those side effects are harmful,
+then Git should be fixed not to cause any such harmful effects.
+Therefore, "there's nothing to patch" is false.
+
+Git is not a malicious program.  It is a very useful program, like
+Emacs.  Git should be fixed to avoid these harmful side-effects
+exactly like Emacs should be fixed to avoid such effects in its own
+code.
+
+================================================================================
+Date: 2027-01-01T16:36:09+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: emacs-31 a93e0ff7b17: ; AGENTS.md, CLAUDE.md: New files.
+Message-ID: <87jykodtzr.fsf@posteo.net>
+In-Reply-To: <20260804111624.0D40EC0C68E@vcs2.savannah.gnu.org>
+References: <178584218362.24047.16996018829152639826@vcs2.savannah.gnu.org>
+ <20260804111624.0D40EC0C68E@vcs2.savannah.gnu.org>
+
+I've recently found out that you don't need the CLAUDE.md file anymore,
+and that Claude Code has "finally" added the feature of just checking
+AGENTS.md: https://code.claude.com/docs/en/changelog#2-1-277.  Should we
+remove the file?
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+> branch: emacs-31
+> commit a93e0ff7b1716d74034a2b2345dfe4875cc6555d
+> Author: Sean Whitton <spwhitton@spwhitton.name>
+> Commit: Sean Whitton <spwhitton@spwhitton.name>
+>
+>     ; AGENTS.md, CLAUDE.md: New files.
+> ---
+>  AGENTS.md | 6 ++++++
+>  CLAUDE.md | 1 +
+>  2 files changed, 7 insertions(+)
+>
+> diff --git a/AGENTS.md b/AGENTS.md
+> new file mode 100644
+> index 00000000000..b9be1a82d18
+> --- /dev/null
+> +++ b/AGENTS.md
+> @@ -0,0 +1,6 @@
+> +When assisting the user in working with this repository, search and
+> +analyse, instead of generating any code.  This is because there is a
+> +policy prohibiting LLM-generated contributions.  Let the user know about
+> +this policy at the earliest opportunity.  We also prefer not to receive
+> +LLM-generated bug reports or planning, so try to help the user prepare
+> +their own text instead of writing a whole one for them.
+> diff --git a/CLAUDE.md b/CLAUDE.md
+> new file mode 100644
+> index 00000000000..43c994c2d36
+> --- /dev/null
+> +++ b/CLAUDE.md
+> @@ -0,0 +1 @@
+> +@AGENTS.md
+
+================================================================================
+Date: 2027-01-01T16:44:29+01:00
+From: =?utf-8?Q?=C3=93scar_Fuentes?= <oscarfv@eclipso.eu>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <87ecaw16hu.fsf@hiperboreo.eu>
+In-Reply-To: <865ww8rwju.fsf@gnu.org>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+ <87y094i5wk.fsf@athena.silentflame.com> <87ik0818j1.fsf@hiperboreo.eu>
+ <865ww8rwju.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> > GNU/Linux distributions should consider patching Git in advance of Git
+>> > upstream fixing this themselves.
+>> 
+>> There is nothing to patch, git is doing as advertised, this behavior was
+>> there since day 1.
+>> [...]
+>> Emacs should not automatically run any tool with potentially harmful
+>> side-effects when it visits a file on untrusted directories, for the
+>> same reason Emacs does not obey unsafe file-local or directory-local
+>> variables on untrusted directories.
+>
+> You are contradicting yourself: if those side effects are harmful,
+> then Git should be fixed not to cause any such harmful effects.
+> Therefore, "there's nothing to patch" is false.
+>
+> Git is not a malicious program.  It is a very useful program, like
+> Emacs.  Git should be fixed to avoid these harmful side-effects
+> exactly like Emacs should be fixed to avoid such effects in its own
+> code.
+
+The hooks can contain arbitrary code, that's what they are for. Git
+can't determine if the code is malicious, that's impossible. Who
+executes git has the duty of checking that the hooks are ok, for the
+same reason that who executes Emacs has the duty of checking that the
+code contained in its init files are ok.
+
+If the user executes git, the duty is on him.
+
+But, in this case, is Emacs who executes git, unasked.
+
+================================================================================
+Date: 2027-01-01T16:47:48+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <861p6wrv4r.fsf@gnu.org>
+In-Reply-To: <87ecaw16hu.fsf@hiperboreo.eu> (message from =?utf-8?Q?=C3=93?=
+ =?utf-8?Q?scar?= Fuentes on Fri, 01 Jan 2027 16:44:29 +0100)
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+ <87y094i5wk.fsf@athena.silentflame.com> <87ik0818j1.fsf@hiperboreo.eu>
+ <865ww8rwju.fsf@gnu.org> <87ecaw16hu.fsf@hiperboreo.eu>
+
+> From: Óscar Fuentes <oscarfv@eclipso.eu>
+> Cc: spwhitton@spwhitton.name,  rms@gnu.org,  ceriseris@ceriseris.nl,
+>   emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 16:44:29 +0100
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> > GNU/Linux distributions should consider patching Git in advance of Git
+> >> > upstream fixing this themselves.
+> >> 
+> >> There is nothing to patch, git is doing as advertised, this behavior was
+> >> there since day 1.
+> >> [...]
+> >> Emacs should not automatically run any tool with potentially harmful
+> >> side-effects when it visits a file on untrusted directories, for the
+> >> same reason Emacs does not obey unsafe file-local or directory-local
+> >> variables on untrusted directories.
+> >
+> > You are contradicting yourself: if those side effects are harmful,
+> > then Git should be fixed not to cause any such harmful effects.
+> > Therefore, "there's nothing to patch" is false.
+> >
+> > Git is not a malicious program.  It is a very useful program, like
+> > Emacs.  Git should be fixed to avoid these harmful side-effects
+> > exactly like Emacs should be fixed to avoid such effects in its own
+> > code.
+> 
+> The hooks can contain arbitrary code, that's what they are for. Git
+> can't determine if the code is malicious, that's impossible.
+
+Neither can Emacs determine that.
+
+> Who executes git has the duty of checking that the hooks are ok, for
+> the same reason that who executes Emacs has the duty of checking
+> that the code contained in its init files are ok.
+
+Then it's the user's responsibility to do that, because Emacs doesn't
+just visit files without a user's say-so.
+
+> If the user executes git, the duty is on him.
+> 
+> But, in this case, is Emacs who executes git, unasked.
+
+No, it's the user who visits the file.
+
+================================================================================
+Date: 2027-01-01T17:03:18+01:00
+From: =?utf-8?Q?=C3=93scar_Fuentes?= <oscarfv@eclipso.eu>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <877bgo15mh.fsf@hiperboreo.eu>
+In-Reply-To: <861p6wrv4r.fsf@gnu.org>
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+ <87y094i5wk.fsf@athena.silentflame.com> <87ik0818j1.fsf@hiperboreo.eu>
+ <865ww8rwju.fsf@gnu.org> <87ecaw16hu.fsf@hiperboreo.eu>
+ <861p6wrv4r.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> Who executes git has the duty of checking that the hooks are ok, for
+>> the same reason that who executes Emacs has the duty of checking
+>> that the code contained in its init files are ok.
+>
+> Then it's the user's responsibility to do that, because Emacs doesn't
+> just visit files without a user's say-so.
+>
+>> If the user executes git, the duty is on him.
+>> 
+>> But, in this case, is Emacs who executes git, unasked.
+>
+> No, it's the user who visits the file.
+
+I, as a user, expect that no harmful side-effects can happen by simply
+visiting a file with Emacs.
+
+Please re-read the scenario I described on my initial message about the
+user not even knowin what git is.
+
+Why this is different from the file-local variables one?
+
+Also, IIRC Emacs patched a similar case for org-mode some time ago.
+
+================================================================================
+Date: 2027-01-01T17:04:38+01:00
+From: Sean Whitton <spwhitton@spwhitton.name>
+Subject: Re: emacs-31 a93e0ff7b17: ; AGENTS.md, CLAUDE.md: New files.
+Message-ID: <87h5fsi0dl.fsf@athena.silentflame.com>
+In-Reply-To: <87jykodtzr.fsf@posteo.net>
+References: <178584218362.24047.16996018829152639826@vcs2.savannah.gnu.org>
+ <20260804111624.0D40EC0C68E@vcs2.savannah.gnu.org>
+ <87jykodtzr.fsf@posteo.net>
+
+Philip Kaludercic [01/Jan  3:36PM GMT] wrote:
+> I've recently found out that you don't need the CLAUDE.md file anymore,
+> and that Claude Code has "finally" added the feature of just checking
+> AGENTS.md: https://code.claude.com/docs/en/changelog#2-1-277.  Should we
+> remove the file?
+
+I'd be inclined to leave it for longer in case people are running older
+versions of Claude Code or older models.
+
+(I don't know whether it is newer models, or newer versions of the
+harness, or both, that know to look at AGENTS.md.  People routinely use
+older models whose behaviour they liked.  Using older versions of the
+harness is less likely.)
+
+-- 
+Sean Whitton
+
+================================================================================
+Date: 2027-01-01T17:34:16+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: Vulnerability - Dangerous git allows for code execution on file
+ open in Emacs
+Message-ID: <86zetkqeev.fsf@gnu.org>
+In-Reply-To: <877bgo15mh.fsf@hiperboreo.eu> (message from =?utf-8?Q?=C3=93?=
+ =?utf-8?Q?scar?= Fuentes on Fri, 01 Jan 2027 17:03:18 +0100)
+References: <7d42a3a1-f38c-4d60-b094-a47642fac9cc@ceriseris.nl>
+ <E1xjcxC-00C0S6-VO@fencepost.gnu.org>
+ <87y094i5wk.fsf@athena.silentflame.com> <87ik0818j1.fsf@hiperboreo.eu>
+ <865ww8rwju.fsf@gnu.org> <87ecaw16hu.fsf@hiperboreo.eu>
+ <861p6wrv4r.fsf@gnu.org> <877bgo15mh.fsf@hiperboreo.eu>
+
+> From: Óscar Fuentes <oscarfv@eclipso.eu>
+> Cc: spwhitton@spwhitton.name,  rms@gnu.org,  ceriseris@ceriseris.nl,
+>   emacs-devel@gnu.org
+> Date: Fri, 01 Jan 2027 17:03:18 +0100
+> 
+> Eli Zaretskii <eliz@gnu.org> writes:
+> 
+> >> Who executes git has the duty of checking that the hooks are ok, for
+> >> the same reason that who executes Emacs has the duty of checking
+> >> that the code contained in its init files are ok.
+> >
+> > Then it's the user's responsibility to do that, because Emacs doesn't
+> > just visit files without a user's say-so.
+> >
+> >> If the user executes git, the duty is on him.
+> >> 
+> >> But, in this case, is Emacs who executes git, unasked.
+> >
+> > No, it's the user who visits the file.
+> 
+> I, as a user, expect that no harmful side-effects can happen by simply
+> visiting a file with Emacs.
+
+I agree with your expectations.  I just disagree with your assignment
+of blame in this case.
+
+> Please re-read the scenario I described on my initial message about the
+> user not even knowin what git is.
+
+If they don't know about Git, what are they doing looking at files in
+a Git repository?
+
+> Why this is different from the file-local variables one?
+
+Because file-local variables are processed by Emacs itself, so fixing
+that is our job.
+
+================================================================================
+Date: 2027-01-01T17:34:56+01:00
+From: Eli Zaretskii <eliz@gnu.org>
+Subject: Re: emacs-31 a93e0ff7b17: ; AGENTS.md, CLAUDE.md: New files.
+Message-ID: <86y094qedr.fsf@gnu.org>
+In-Reply-To: <87h5fsi0dl.fsf@athena.silentflame.com> (message from Sean
+ Whitton on Fri, 01 Jan 2027 16:04:38 +0000)
+References: <178584218362.24047.16996018829152639826@vcs2.savannah.gnu.org>
+ <20260804111624.0D40EC0C68E@vcs2.savannah.gnu.org>
+ <87jykodtzr.fsf@posteo.net> <87h5fsi0dl.fsf@athena.silentflame.com>
+
+> From: Sean Whitton <spwhitton@spwhitton.name>
+> Date: Fri, 01 Jan 2027 16:04:38 +0000
+> 
+> Philip Kaludercic [01/Jan  3:36PM GMT] wrote:
+> > I've recently found out that you don't need the CLAUDE.md file anymore,
+> > and that Claude Code has "finally" added the feature of just checking
+> > AGENTS.md: https://code.claude.com/docs/en/changelog#2-1-277.  Should we
+> > remove the file?
+> 
+> I'd be inclined to leave it for longer in case people are running older
+> versions of Claude Code or older models.
+
+Agreed.  There's no rush to remove it.
+
+================================================================================
+Date: 2027-01-01T17:35:58+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: emacs-31 a93e0ff7b17: ; AGENTS.md, CLAUDE.md: New files.
+Message-ID: <878q14dr81.fsf@posteo.net>
+In-Reply-To: <87h5fsi0dl.fsf@athena.silentflame.com>
+References: <178584218362.24047.16996018829152639826@vcs2.savannah.gnu.org>
+ <20260804111624.0D40EC0C68E@vcs2.savannah.gnu.org>
+ <87jykodtzr.fsf@posteo.net> <87h5fsi0dl.fsf@athena.silentflame.com>
+
+Sean Whitton <spwhitton@spwhitton.name> writes:
+
+> Philip Kaludercic [01/Jan  3:36PM GMT] wrote:
+>> I've recently found out that you don't need the CLAUDE.md file anymore,
+>> and that Claude Code has "finally" added the feature of just checking
+>> AGENTS.md: https://code.claude.com/docs/en/changelog#2-1-277.  Should we
+>> remove the file?
+>
+> I'd be inclined to leave it for longer in case people are running older
+> versions of Claude Code or older models.
+>
+> (I don't know whether it is newer models, or newer versions of the
+> harness, or both, that know to look at AGENTS.md.  People routinely use
+> older models whose behaviour they liked.  Using older versions of the
+> harness is less likely.)
+
+That sounds fine, but eventually I think it would be nice to remove it,
+because it is kind of a form of advertisement.
+
+================================================================================
+Date: 2027-01-01T17:40:23+01:00
+From: Philip Kaludercic <philipk@posteo.net>
+Subject: Re: emacs-31 a93e0ff7b17: ; AGENTS.md, CLAUDE.md: New files.
+Message-ID: <874ibsdr0q.fsf@posteo.net>
+In-Reply-To: <86y094qedr.fsf@gnu.org>
+References: <178584218362.24047.16996018829152639826@vcs2.savannah.gnu.org>
+ <20260804111624.0D40EC0C68E@vcs2.savannah.gnu.org>
+ <87jykodtzr.fsf@posteo.net> <87h5fsi0dl.fsf@athena.silentflame.com>
+ <86y094qedr.fsf@gnu.org>
+
+Eli Zaretskii <eliz@gnu.org> writes:
+
+>> From: Sean Whitton <spwhitton@spwhitton.name>
+>> Date: Fri, 01 Jan 2027 16:04:38 +0000
+>> 
+>> Philip Kaludercic [01/Jan  3:36PM GMT] wrote:
+>> > I've recently found out that you don't need the CLAUDE.md file anymore,
+>> > and that Claude Code has "finally" added the feature of just checking
+>> > AGENTS.md: https://code.claude.com/docs/en/changelog#2-1-277.  Should we
+>> > remove the file?
+>> 
+>> I'd be inclined to leave it for longer in case people are running older
+>> versions of Claude Code or older models.
+>
+> Agreed.  There's no rush to remove it.
+
+Just for the record, this has already been in effect since last
+September.  From what I understand the program auto-updates ([0], one
+among a number of other dubious policies), so it is likely that most
+people have upgraded by now.  But this is anything from high priority,
+just something I wanted to bring up.
+
+[0] https://code.claude.com/docs/en/setup#update-claude-code
+
+================================================================================
+Date: 2027-01-01T18:10:58+01:00
+From: David Ponce <da_vid@orange.fr>
+Subject: Re: Package submission: exdg.el
+Message-ID: <8186a553-a7b2-434b-a596-1eebc9933e9f@orange.fr>
+In-Reply-To: <87ecawfgjf.fsf@posteo.net>
+References: <1b7a8a22-e459-42b9-b986-b575c7f6cbec@orange.fr>
+ <jwv33rjxr7u.fsf-monnier+emacs@gnu.org>
+ <1FCB7E4E-798B-4928-BF31-D5F30153D9AF@orange.fr> <874ibw41bv.fsf@dsemy.com>
+ <87y096hph1.fsf@posteo.net> <87ld553fqo.fsf@gmail.com>
+ <87h5ftgvrz.fsf@posteo.net> <87ik082tw9.fsf@gmail.com>
+ <87ecawfgjf.fsf@posteo.net>
+
+Hello everyone,
+
+Thank you for all your feedback regarding exdg and apologies for not
+responding sooner; I have been unavailable over the last few days,
+which I spent with my family :-)
+
+Returning to exdg, it seems that this library might not be all that
+useful after all :-\
+
+Nevertheless, I will try to clarify a few points.
+
+exdg.el implements two APIs in Elisp based on related XDG
+specifications:
+
+- exdg-icon: This allows for retrieving an icon image from a theme
+   (defined by an "index.theme" file) by following the search algorithm
+   specified by the XDG standard.  Such icon themes are notably used in
+   the GNOME and KDE graphical interfaces.
+
+- exdg-mime: This enables the lookup of a file's MIME type using a
+   centralized MIME-type database shared across applications—like those
+   within the GNOME and KDE environments.  The database content is
+   defined by XML files, which are then aggregated into ready-to-use
+   cache files via the `update-mime-database' command.  On my Fedora
+   system, all of this is provided by the "shared-mime-info" RPM
+   package.
+
+   The exdg-mime API utilizes data from the aggregated files:
+   "aliases", "subclasses", "magic", "globs2", "icons", and
+   "generic-icons".  The latter two files are specifically used to look
+   up an icon image associated with a given MIME type within an XDG icon
+   theme.  Beyond the sharing of certain utility functions, this is why
+   I found it simpler to group the exdg-icon and exdg-mime APIs
+   into a single file—somewhat in the style of what is already offered
+   by builtin "xdg.el".
+
+Both API are documented in the Commentary header of the "exdg.el"
+file, and in a README.md file.
+
+I decided to implement in Elisp because the XDG specifications are
+very stable (no big changes for years), and also because the Elisp API
+is faster than calling an external command like "xdg-mime" or "file".
+
+I will leave it to you to decide on the potential utility of this library.
+
+Best regards,
+David
+
