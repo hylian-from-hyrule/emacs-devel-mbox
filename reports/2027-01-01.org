@@ -1,0 +1,100 @@
+#+TITLE: Emacs-devel Daily Report — 1 de enero de 2027
+#+LANGUAGE: es
+#+DATE: 2027-01-01
+
+[[https://github.com/hylian-from-hyrule/emacs-devel-mbox/blob/main/daily/2027-01-01.txt][Correos originales]]
+Periodo original: 31/12/2026 18:15 — 01/01/2027 18:15 (Madrid).
+53 mensajes, ocho hilos, agrupados por referencias y cabeceras de respuesta.
+
+* IGC: congelación prolongada y finalizadores (4 mensajes)
+Sean Whitton propone prolongar la congelación de feature/igc3 hasta al menos mediados de enero debido a cambios sustanciales recientes. Helmut Eller acepta. Eli Zaretskii advierte que los problemas de finalización podrían afectar a módulos dinámicos y provocar fallos. Sean aclara que había creído erróneamente que ya existía una corrección: mientras no se confirme, no se puede fijar el final de la congelación.
+Estado: integración en master sin fecha confirmada; solucionar y probar los finalizadores es prioritario. No confundir este problema con los tests de asignaciones gigantes del siguiente hilo.
+
+* IGC: pruebas de asignación máxima en macOS (3 mensajes)
+Gerd Möllmann informa de resultados variables con HEAD 769f77e8659 y 48 GB de RAM. Ejecuta:
+#+begin_src sh
+make -C test src/igc-tests
+#+end_src
+La ejecución dura 154,12 segundos: 23 pruebas, 19 resultados esperados, tres inesperados y una omitida (igc-tests-finalization-4). Las pruebas de finalización ejecutadas pasan. También pasa la prueba de tamaño máximo de hash tables.
+| Prueba fallida | Duración (s) | Línea de igc-tests.el |
+|----------------+--------------+-----------------------|
+| igc-tests-find-largest-bool-vector-size | 22,62 | 213 |
+| igc-tests-find-largest-string-size | 18,07 | 187 |
+| igc-tests-find-largest-vector-size | 52,81 | 174 |
+Los subprocesos terminan con código 255 tras fallar la comprobación:
+#+begin_src elisp
+(should (< used2 (* used1 1.1)))
+#+end_src
+En la prueba de bool-vector, used2 es 25022808064 bytes frente a un límite de 34621030,4; en string, 25841729536 frente a 34639052,8; en vector, 25022922752 frente a 34639052,8. La búsqueda prueba tamaños enormes, reduciéndolos hasta encontrar asignaciones posibles. En otra ejecución la prueba de strings pasa.
+Helmut sospecha falsos punteros interiores reconocidos por el recolector y propone marcar las pruebas como fallos esperados; Gerd agradece la respuesta. Explicación técnica propia: un recolector conservador puede interpretar un valor ambiguo como dirección dentro de un objeto y retenerlo aunque no exista una referencia semántica real. Esto puede explicar memoria retenida tras una colección, pero no demuestra una fuga ni confirma la causa en este caso. Marcar un fallo como esperado no corrige la retención.
+Estado: hipótesis y cambio de expectativas de ERT propuesto, sin commit confirmado.
+
+* Emacs 31.2 y actualización de copyright (15 mensajes)
+Sean anuncia que Paul Eggert se adelantó a Philip Kaludercic en la actualización anual. Eli señala que emacs-31 aún no está actualizado. Sean planea publicar 31.2 el 2 de enero etiquetando exactamente el commit de 31.2-rc2, sin nuevo commit ni modificaciones. Eli duda de que se pueda publicar en 2027 con avisos de 2026; Sean argumenta que no hay cambios protegibles realizados en 2027. Eli recuerda que la práctica anual incluye archivos no modificados individualmente y pide consultar a Richard Stallman. Sean solicita su opinión y contempla aplazar la publicación si es necesario. No hay respuesta de RMS sobre este punto en el archivo.
+** etags
+Philip encuentra ambiguas las instrucciones de admin/notes/years: al ejecutar test/manual/etags/ aparecen archivos _update solo en algunos casos. Eli explica que si una prueba pasa no hay que modificar nada; si falla por diferencias esperadas tras actualizar los años, sustituir el resultado de referencia por el generado y repetir para detectar el siguiente fallo.
+#+begin_src sh
+mv ETAGS ETAGS.good_1
+#+end_src
+El ejemplo requiere comprobar previamente el diff y usar el nombre de referencia correspondiente; análogamente para CTAGS. Sean agradece aclaraciones a las notas, pero no consta cambio documental.
+Estado: lanzamiento previsto para mañana, condicionado a resolver la duda; no publicado aún según el archivo.
+
+* exdg.el: MIME, iconos y apertura externa (12 mensajes)
+Philip considera mailcap prácticamente obsoleto para código nuevo; Augusto recuerda que gnus-art.el aún lo utiliza para adjuntos. Eli distingue detectar un tipo MIME de abrir el archivo: xdg-open y shell-command-do-open consumen la información sin exponerla normalmente. Philip reconoce que había olvidado las funciones MIME de mailcap y que pensaba en mailcap-view-file.
+| Alternativa | Función |
+|-------------+---------|
+| file -b --mime FILENAME | Detección mediante proceso externo |
+| libmagic opcional con bindings Lisp | Alternativa sugerida por Eli |
+| Base de datos interna | Independencia de herramientas externas, sugerida por Eli |
+| exdg-mime | API Elisp sobre datos XDG |
+| xdg-open / shell-command-do-open | Apertura externa |
+| xdg-mime query default text/plain | Consulta de aplicación predeterminada |
+Augusto muestra que la última consulta devuelve emacsclient.desktop en su sistema. Señala que libmagic no resuelve la selección de aplicaciones y que XDG cubre escritorios libres modernos pero no todos los sistemas propietarios soportados. Eli quiere evitar dependencia excesiva de XDG y ampliar mecanismos existentes.
+David Ponce aclara al final del día que exdg-icon sigue el algoritmo de búsqueda de index.theme; exdg-mime utiliza aliases, subclasses, magic, globs2, icons y generic-icons, generados a partir de XML por update-mime-database (shared-mime-info en Fedora). Los dos últimos conectan MIME con temas de iconos, justificando agrupar ambas APIs junto con utilidades compartidas, al estilo de xdg.el. Documentación en Commentary y README.md. David afirma que Elisp es más rápido que invocar xdg-mime o file, sin aportar benchmarks. Deja a los mantenedores decidir su utilidad.
+Estado: sin decisión de admisión, separación o sustitución de mailcap.
+
+* http-server: comparación de servidores HTTP (5 mensajes)
+Madhu pregunta por la licencia Unlicense de https://github.com/skeeto/emacs-http-server, anterior a los LLM. Philip aclara que ya está en NonGNU ELPA como simple-httpd y que web-server está en GNU ELPA. Pide comparar y considerar contribuir a paquetes existentes.
+| Aspecto | simple-httpd | web-server | http-server |
+|---------+--------------+------------+-------------|
+| Estado | Un servidor global según Marten | No especificado | Servidores independientes según Marten |
+| API | No detallada | Acceso directo al proceso | Plists de entrada y salida |
+| Streaming | Chunked/SSE no disponibles según Marten | No determinado | Diferenciación por streaming |
+| Conexiones persistentes | Según Marten, no | Según Marten, no | Sí según Marten |
+Marten destaca separación entre representación Lisp y codificación de red, y logging debug/trace. Philip reconoce diferencias sustanciales, pero insiste en preguntar si pueden integrarse en proyectos existentes. Jean Louis señala los términos de Codeberg sobre LLM; Marten revisa las condiciones y considera volver a GitHub. No se verifica aquí la interpretación jurídica ni las prestaciones de los paquetes.
+Estado: NonGNU ELPA sigue siendo una posibilidad, sin admisión ni migración confirmadas.
+
+* Seguridad Git/VC (8 mensajes)
+Richard Stallman considera grave y urgente la ejecución inesperada de código al visitar archivos de árboles Git no confiables. Pregunta por el uso legítimo del hook post-index-change, si bastaría una regla de uso seguro y si convendría una corrección en Git. Sean comunica que el consenso de los mantenedores de Emacs es corregir Git y sugiere que las distribuciones consideren parches anticipados. Óscar Fuentes discrepa: el usuario puede desconocer que está en un repositorio, y visitar un archivo no debería implicar autorizar ejecución de código; compara con las variables locales inseguras. Eli comparte la expectativa de seguridad pero atribuye la responsabilidad de los efectos externos a Git y distingue las variables procesadas por Emacs. Óscar sostiene que Git ejecuta hooks legítimamente y que quien lo invoca debe controlar la confianza.
+Análisis propio: separar autorización de ejecución de detección de repositorios es una frontera de seguridad importante; no basta con asumir que visitar un archivo equivale a confiar en sus metadatos. Evitar abrir árboles de origen desconocido con integración automática de Git reduce exposición, sin garantizar seguridad general.
+Estado: desacuerdo sobre responsabilidad y ubicación de la solución; no hay parche validado ni CVE nuevo confirmado.
+
+* Crashes GTK: corrección de la expresión sed (1 mensaje)
+Madhu rectifica su propuesta del 27 de diciembre: eliminar la tercera regla y ampliar la segunda para admitir caracteres entre el paréntesis y la dirección.
+#+begin_src sh
+sed -En '
+  s/^([^ ("]+)\(\+(0x[[:xdigit:]]+)\).*/\1 \2/p
+  s/^([^ ("]+)\([^)]*\).*\[(0x[[:xdigit:]]+)].*/\1 \2/p
+' "$@"
+#+end_src
+Comunica otro crash y solicita confirmar si se produce en GTK/rsvg al cargar iconos, en vez de en Emacs propiamente dicho. Los adjuntos con script y backtrace no están en el texto diario. La extracción de direcciones no equivale a simbolización con addr2line.
+Estado: rectificación propuesta, diagnóstico y actualización del manual pendientes.
+
+* AGENTS.md y CLAUDE.md (5 mensajes)
+Philip propone eliminar CLAUDE.md (introducido junto a AGENTS.md en a93e0ff7b17 de emacs-31) porque Claude Code admite AGENTS.md según https://code.claude.com/docs/en/changelog#2-1-277. CLAUDE.md contiene únicamente @AGENTS.md. AGENTS.md explica la política contra contribuciones generadas por LLM y prefiere que los usuarios redacten sus propios informes y planes. Sean prefiere conservar compatibilidad con versiones o modelos antiguos; Eli coincide. Philip señala que la capacidad existe desde septiembre y que el programa se actualiza automáticamente; considera la referencia una forma de publicidad, pero de baja prioridad.
+Estado: conservar por ahora; sin cambio de política.
+
+* Balance
+| Hilo | Mensajes |
+|------+----------|
+| Copyright y lanzamiento | 15 |
+| XDG | 12 |
+| Git/VC | 8 |
+| HTTP | 5 |
+| AGENTS.md | 5 |
+| Congelación IGC | 4 |
+| Tests IGC | 3 |
+| Crashes | 1 |
+| Total | 53 |
+
+Fuente: archivo diario completo recuperado de GitHub, blob 5b7ac81e422c04025cfecb4e411a26e3a8db1a8d. Se condensan trazas repetitivas; no se ejecutan pruebas ni se inspeccionan adjuntos ausentes. La búsqueda pública complementaria no se utiliza para sustituir el archivo ni confirmar cambios posteriores.
